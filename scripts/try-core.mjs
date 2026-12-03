@@ -6,11 +6,12 @@
 //   list()            一覧: いまの中身(24時間で動いた順・色の段つき)
 //   pull()            1パック引く(同じ銘柄は1枚まで。どの銘柄が出るかは、同じ割合)
 //   detail(id, days)  銘柄のページ(線・売買されている場所・さいきんの売買)。見られるのは、いまの中身の銘柄だけ
+//   夜の値動き(screen121): 一覧と銘柄のページに、市場の様子(開いているか)と、閉まっている間の値動き・月の印を足す。月の印の銘柄を引くと、カードにも印が付く
 //   league.view(me)   週のリーグ(screen120): 今週のランキングと、自分のデッキ・順位。先週の結果
 //   league.enter(me, cards)  引いたカードから5枚で出る(週に1回。あとから変えられない)。出られるのは、名前の分かる人(本体では、ウォレットでログインした人)だけ
 import { randomInt, createHmac, timingSafeEqual } from "node:crypto";
 import * as S from "../sdk/stockdata.mjs";
-import { stockPage } from "./coingecko.mjs";
+import { stockPage, nightPage } from "./coingecko.mjs";
 
 /** 利用者に、そのまま見せてよいまちがい(status は、HTTP の番号) */
 export class TryError extends Error { constructor(message, status = 400) { super(message); this.status = status; this.explained = true; } }
@@ -18,7 +19,8 @@ export class TryError extends Error { constructor(message, status = 400) { super
 /**
  * src: {
  *   cg: CoinGecko の呼び出し口, lineup(): いまの中身の行, asOf(): 値段を読んだ時刻(ミリ秒), logos(): ロゴを出すか, on(): 開けているか,
- *   seen(): だれかが見た印(値段の読み直しを起こす), view: 銘柄のページの覚え書き(Map), rule(): 中身をえらぶ決まり(画面の説明用), app: 本体のゲームの場所
+ *   seen(): だれかが見た印(値段の読み直しを起こす), view: 銘柄のページの覚え書き(Map), rule(): 中身をえらぶ決まり(画面の説明用), app: 本体のゲームの場所,
+ *   night: 夜の値動きの覚え書き(scripts/coingecko.mjs の nightKeeper。無ければ、出さない), nightOn(): 夜の値動きを出すか(無ければ、出す)
  * }
  * rand(n): 0 以上 n 未満の整数(暗号用の乱数)。テストでは、決まった数を返すものに差しかえる
  */
@@ -26,27 +28,28 @@ export function tryApi(src, { rand = (n) => randomInt(n), now = () => Date.now()
   const ready = () => src.lineup().length > 0 && now() - src.asOf() <= D.staleMs;
   const league = src.league ? leagueApi(src, { now, L, ready }) : null;
   const rows = () => S.tryRows(src.lineup(), src.logos(), C);
+  const night = () => (src.night && (!src.nightOn || src.nightOn()) ? src.night.view(src.lineup(), src.asOf()) : null);
   const gate = () => { if (!src.on()) throw new TryError("お試しページは、いま準備中です。", 404); };
   return {
     list() {
       if (!src.on()) return { off: true };
-      src.seen(); const lineup = rows();
-      return { ready: ready(), lineup, counts: S.rankCounts(new Map(lineup.map((r) => [r.id, r.k]))), pack: C.pack, perDay: C.perDay, logos: src.logos(), asOf: src.asOf(), now: now(), rule: src.rule(), app: src.app,
+      src.seen(); const nv = night(), lineup = rows().map((r) => { const x = nv ? nv.moves.get(r.id) : null; return x ? { ...r, night: x.move, ...(x.moon ? { moon: true } : {}) } : r; }); // night: 夜の値動き(%)。moon: 月の印
+      return { ready: ready(), lineup, market: nv ? nv.market : null, counts: S.rankCounts(new Map(lineup.map((r) => [r.id, r.k]))), pack: C.pack, perDay: C.perDay, logos: src.logos(), asOf: src.asOf(), now: now(), rule: src.rule(), app: src.app,
         league: !!(league && src.league.on()) }; // league: 週のリーグを開けているか(閉じているときは、ページにタブを出さない)
     },
     pull() {
       gate(); src.seen();
       if (!ready()) throw new TryError("株のデータを取れていないため、いまは引けません。少し待ってから、もう一度お試しください。", 503);
-      const p = S.tryPack(rows(), rand, C), t = now();
+      const p = S.tryPack(rows(), rand, C), t = now(), nv = night(), moon = (r) => { const x = nv ? nv.moves.get(r.id) : null; return x && x.moon ? { moon: true } : {}; }; // 月の印の銘柄を引いたら、カードにも印が付く(見た目だけ)
       // 引いたカードに、サーバーの印を付ける(週のリーグに出すとき、ほんとうに引いたカードかを確かめる)
-      return { results: league ? p.results.map((r) => ({ ...r, rt: t, r: league.sign(r.id, t) })) : p.results, best: p.best, asOf: src.asOf(), now: t };
+      return { results: p.results.map((r) => ({ ...r, ...moon(r), ...(league ? { rt: t, r: league.sign(r.id, t) } : {}) })), best: p.best, asOf: src.asOf(), now: t };
     },
     async detail(idRaw, daysRaw) {
       gate(); const id = String(idRaw || "").slice(0, 80), row = src.lineup().find((r) => r.id === id);
       if (!row) throw new TryError("その銘柄は、見つかりません。", 404);
       src.seen(); const page = await stockPage(src.cg, row, daysRaw, src.view), logos = src.logos();
       return { id, symbol: row.symbol, name: row.name, type: row.type, k: S.moveRanks(src.lineup(), C).get(id) || 1, img: logos ? row.img || null : null, logos, live: true, price: row.price ?? null, ch24: row.ch24 ?? null, ch7: row.ch7 ?? null, liq: row.liq ?? null, vol: row.vol ?? null,
-        ...page, mine: null, asOf: src.asOf(), now: now() };
+        ...page, ...nightPage(night(), id, page), mine: null, asOf: src.asOf(), now: now() };
     },
     league,
   };

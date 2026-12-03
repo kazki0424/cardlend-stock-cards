@@ -122,6 +122,33 @@ button.gc-t{color:var(--ink);padding:0;cursor:pointer;width:100%}
 @keyframes gsCard{from{transform:translateY(30px) scale(.3,.25) rotate(-9deg);opacity:0}to{transform:none;opacity:1}}@keyframes gsPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}@keyframes gsFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes gsStamp{from{transform:rotate(12deg) scale(2.4);opacity:0}to{transform:rotate(12deg);opacity:1}}
 @media (max-height:640px){.gs-res{gap:8px;padding-top:calc(52px + env(safe-area-inset-top))}.gs .gc-badge{width:66px;height:66px}.gs .gc-sp{height:30px}.gs-res .gs-gauge{transform:scale(.8);transform-origin:center}}
 @media (prefers-reduced-motion:reduce){.gs-gauge i.on{animation:none}}
+.gn{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:1px 10px;align-items:center;width:100%;text-align:left;border:2px solid var(--ink);border-radius:16px;padding:12px 14px;overflow:hidden;background:#131A36;color:#fff;font:inherit;line-height:1.5;cursor:pointer}
+.gn::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(1.5px 1.5px at 12% 22%,#fff 99%,transparent),radial-gradient(1px 1px at 31% 64%,#fff 99%,transparent),radial-gradient(1.5px 1.5px at 58% 16%,#fff 99%,transparent),radial-gradient(1px 1px at 74% 52%,#fff 99%,transparent),radial-gradient(1px 1px at 90% 30%,#fff 99%,transparent),radial-gradient(1px 1px at 46% 84%,#fff 99%,transparent);opacity:.55}
+.gn>*{position:relative}.gn>svg{grid-row:1 / span 2;width:40px;height:40px;display:block}
+.gn>b{font-size:19px;font-weight:900;line-height:1.25}.gn>small{grid-column:2 / -1;font-size:11.5px;font-weight:500;opacity:.86;line-height:1.4;color:inherit}
+.gn>em{grid-row:1;grid-column:3;font-style:normal;font:900 13px/1.25 var(--num);background:#FFE14D;color:#16181D;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.gn-bar{grid-column:1 / -1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:9px;font:900 11px/1 var(--num)}
+.gn-bar i{position:relative;display:block;height:8px;border-radius:4px;background:#2A3360}.gn-bar i u{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#6E7DD9,#FFE14D)}
+.gn-bar i s{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#FFE14D;border:2px solid #131A36;box-shadow:0 0 0 2px rgba(255,225,77,.33)}
+.gn-top{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.gn-c{display:inline-flex;align-items:center;gap:5px;background:#fff;color:var(--ink);border-radius:999px;padding:1px 7px;font:900 11px/1.6 var(--num);white-space:nowrap}
+.gn.day{background:#FFF4B8;color:var(--ink)}.gn.day::before{display:none}.gn.day>em{background:var(--ink);color:#fff}.gn.day .gn-bar i{background:#EAD98A}.gn.day .gn-bar i u{background:linear-gradient(90deg,#FFB020,#F26B1D)}.gn.day .gn-bar i s{background:#F26B1D;border-color:#FFF4B8;box-shadow:none}
+.gc .gn{margin:0 0 12px}
+.gn-m{position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#131A36;border:1.5px solid #fff;display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--ink);font-style:normal}
+.gn-m svg{width:10px;height:10px;display:block;fill:#FFE14D}
+@media (max-width:359px){.gc-t>.gn-m,.ty-t>.gn-m{left:1px;top:1px;width:14px;height:14px;border-width:1px}.gc-t>.gn-m svg,.ty-t>.gn-m svg{width:8px;height:8px}}.gn-m.in{position:static;box-shadow:none;border:0;width:22px;height:22px;flex:none}.gn-m.in svg{width:13px;height:13px}
+.gc-own .gc-mini,.gc-ten .gc-mini{position:relative}.gc-own .gn-m{left:6px;top:6px;width:22px;height:22px}.gc-own .gn-m svg{width:13px;height:13px}.gc-ten .gn-m{left:1px;top:1px;width:14px;height:14px;border-width:1px;box-shadow:0 0 0 1px var(--ink)}.gc-ten .gn-m svg{width:8px;height:8px}
+.gc-card>.gn-m{left:-11px;top:-11px;width:40px;height:40px;border-width:3px;box-shadow:0 0 0 3px var(--ink)}.gc-card>.gn-m svg{width:22px;height:22px}
+.gn-lg{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);padding:8px 12px;font:inherit;font-size:12.5px;font-weight:900;line-height:1.4;cursor:pointer}.gn-lg small{display:block;font-size:11px;font-weight:500;color:var(--sub)}
+.gn-box{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;width:100%;text-align:left;border:2px solid var(--ink);border-radius:14px;background:#131A36;color:#fff;padding:9px 13px;margin:0 0 10px;font:inherit;font-size:12.5px;font-weight:900;line-height:1.5;cursor:pointer}
+.gn-box>span{display:flex;align-items:center;gap:7px}.gn-box>small{grid-column:1;font-size:11px;font-weight:500;opacity:.86;color:inherit}.gn-box>b{grid-row:1 / span 2;grid-column:2;font:900 30px/1 var(--num)}.gn-box .gc-up{color:#7BE495}.gn-box .gc-dn{color:#FF8A9B}
+.gn-key{display:flex;gap:14px;justify-content:flex-end;font-size:11px;color:var(--sub);margin:-4px 0 10px}.gn-key i{display:inline-block;width:14px;height:10px;border:1.5px solid var(--ink);border-radius:3px;margin-right:5px;vertical-align:-1px;background:#fff}.gn-key i.n{background:#C9D2F5}
+.gn-wk{border:2px solid var(--ink);border-radius:12px;background:#131A36;padding:12px 12px 8px;margin:12px 0 10px}.gn-wk svg{display:block;width:100%;height:auto}
+.gn-big{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;border:2px solid var(--ink);border-radius:12px;background:#FFF4B8;color:var(--ink);padding:10px 14px;margin:0 0 10px}
+.gn-big b{font:900 34px/1 var(--num);white-space:nowrap}.gn-big>span{font-size:13px;font-weight:900;line-height:1.45}.gn-big small{display:block;font-size:11px;font-weight:500;color:var(--sub)}
+.gn-li{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}.gn-li li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:9px;align-items:center;font-size:13px;line-height:1.5;font-weight:700}
+.gn-li li>i{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:900 12px/1 var(--num);font-style:normal;background:#fff}
+.gn-n{display:inline-flex;align-items:center;gap:3px;margin-left:8px;font:900 12px/1 var(--num);vertical-align:2px}
 .tip-h{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:12px;font-weight:900;color:var(--sub)}.tip-h::after{content:"";flex:1;height:1px;background:var(--line)}.dlg p.tip-h{margin:14px 0 8px;color:var(--sub)}
 .bi-snd{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));width:40px;height:40px;border:2px solid #fff;border-radius:50%;background:rgba(7,7,10,.55);display:grid;place-items:center;cursor:pointer;padding:0}
 .bi-snd svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.bi-snd svg path:first-child{fill:#fff}.bi-snd .x{display:none}.bi-snd[aria-pressed="false"] .w{display:none}.bi-snd[aria-pressed="false"] .x{display:block}
@@ -131,7 +158,7 @@ button.gc-t{color:var(--ink);padding:0;cursor:pointer;width:100%}
 .ty-col{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}.ty-col>*{min-width:0;margin:0}
 .ty .gc-m{margin-top:8px}
 .ty-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border:2px solid var(--ink);border-radius:12px;background:#fff}
-.ty-t{display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;height:76px;border:2px solid var(--ink);border-radius:10px;background:#E4E7EC;color:var(--ink);font:900 12px/1.15 var(--num);padding:0 1px;overflow:hidden}
+.ty-t{display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;height:76px;border:2px solid var(--ink);border-radius:10px;background:#E4E7EC;color:var(--ink);font:900 12px/1.15 var(--num);padding:0 1px;overflow:hidden;position:relative}
 .ty-t.k2{background:var(--rk2)}.ty-t.k3{background:var(--rk3)}.ty-t.k4{background:var(--rk4)}.ty-t.k5{background:var(--rk5)}
 .ty-t>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ty-t .mv,.gs .gc-mini small.mv{font:900 11px/1.4 var(--num);background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:0 6px;white-space:nowrap;color:var(--ink)}
@@ -210,21 +237,44 @@ const gcMiniLogo = (r, symbol) => `<i class="gc-ml" translate="no">${esc(String(
 const gcMove = (v) => (v == null ? `<span class="mv">–</span>` : `<span class="mv ${v >= 0 ? "gc-up" : "gc-dn"}">${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}%</span>`);
 const gkUsd = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M` : v >= 1e3 ? `$${Math.round(v / 1e3)}K` : `$${Math.round(v)}`);
 const gkAgo = (t, now) => { const m = Math.max(0, Math.round((now - t) / 60000)); return m < 1 ? "たったいま" : m < 60 ? `${m}分前` : `${Math.floor(m / 60)}時間前`; };
+const gnMoon = (cls = "") => `<i class="gn-m${cls ? ` ${cls}` : ""}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2z"/></svg></i>`;
+const gnBig = (open) => (open ? `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff" stroke="#16181D" stroke-width="2"/><circle cx="20" cy="20" r="7" fill="#F26B1D"/><g stroke="#F26B1D" stroke-width="2.4" stroke-linecap="round"><path d="M20 6.5v3.4M20 30.1v3.4M6.5 20h3.4M30.1 20h3.4M10.5 10.5l2.4 2.4M27.1 27.1l2.4 2.4M10.5 29.5l2.4-2.4M27.1 12.9l2.4-2.4"/></g></svg>` : `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1E2752" stroke="#fff" stroke-width="2"/><path d="M29 23.2A10.6 10.6 0 0 1 16.8 11 10.6 10.6 0 1 0 29 23.2z" fill="#FFE14D"/><circle cx="29.5" cy="11.5" r="1.4" fill="#fff"/><circle cx="33" cy="17" r="1" fill="#fff"/></svg>`);
+const gnClock = (t, now) => { const d = new Date(t), n = new Date(now), hm = `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; return d.toDateString() === n.toDateString() ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`; };
+const gnNow = (M) => { if (!M || !M.now) return Date.now(); if (!M.got) M.got = Date.now(); return M.now + (Date.now() - M.got); };
+const gnLeft = (ms) => { const m = Math.max(0, Math.ceil(ms / 60e3)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60); return d > 0 ? `あと ${d}日 ${h}時間` : h > 0 ? `あと ${h}時間 ${m % 60}分` : `あと ${m % 60}分`; };
 function sfxWake() {
   if (!SFX.on) return null;
   try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; if (!SFX.ctx) SFX.ctx = new AC(); if (SFX.ctx.state !== "running") { const q = SFX.ctx.resume(); if (q && q.catch) q.catch(() => {}); } return SFX.ctx; } catch { return null; }
 }
-function gkChart(pts) {
+function gnStrip(M, rows, now) {
+  if (!M || !M.since || !M.until) return "";
+  const done = Math.min(100, Math.max(0, Math.round(((now - M.since) / (M.until - M.since)) * 100))), tops = M.open ? [] : (rows || []).filter((r) => r.moon).sort((a, b) => Math.abs(b.night) - Math.abs(a.night));
+  return `<button type="button" class="gn${M.open ? " day" : ""}" data-gnrule data-gnstrip aria-label="夜の値動きの説明">${gnBig(M.open)}<b>${M.open ? "昼の時間" : "夜の時間"}</b><em>${gnLeft(M.until - now)}</em><small>${M.open ? "米国の市場が開いています · 閉まると月の印" : "米国の市場はお休み · Solana では動いています"}</small>
+    <span class="gn-bar"><span translate="no">${gnClock(M.since, now)}</span><i><u style="width:${done}%"></u><s style="left:${done}%"></s></i><span translate="no">${gnClock(M.until, now)}</span></span>${tops.length ? `<span class="gn-top">${gnMoon("in")}${tops.map((r) => `<span class="gn-c" translate="no">${esc(r.symbol)} ${gcPct(r.night)}</span>`).join("")}</span>` : ""}</button>`;
+}
+function gnRuleHtml(M) {
+  const diff = -new Date().getTimezoneOffset() - (M && Number.isFinite(M.ny) ? M.ny : -300), W = 320, H = 54, X = (min) => (Math.min(10080, Math.max(0, min)) / 10080) * W, hm = (min) => { const v = ((min % 1440) + 1440) % 1440; return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`; };
+  const wd = new Intl.DateTimeFormat(document.documentElement.lang || undefined, { weekday: "narrow", timeZone: "UTC" }), day = (i) => wd.format(new Date(Date.UTC(2024, 0, 1 + i)));
+  const svg = `<svg viewBox="0 0 ${W} ${H + 16}" aria-hidden="true"><rect x="0" y="6" width="${W}" height="${H - 12}" rx="8" fill="#2A3360"/>${[0, 1, 2, 3, 4].map((d) => `<rect x="${X(d * 1440 + 570 + diff).toFixed(1)}" y="6" width="${(X(d * 1440 + 960 + diff) - X(d * 1440 + 570 + diff)).toFixed(1)}" height="${H - 12}" rx="3" fill="#FFE14D"/>`).join("")}${[1, 2, 3, 4, 5, 6].map((i) => `<path d="M${X(i * 1440)} 2v${H - 4}" stroke="#fff" stroke-opacity=".28"/>`).join("")}${[0, 1, 2, 3, 4, 5, 6].map((i) => `<text x="${X(i * 1440 + 720)}" y="${H + 12}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">${esc(day(i))}</text>`).join("")}</svg>`;
+  return `<div class="gn-wk" translate="no">${svg}</div>
+    <div class="gn-big"><b translate="no">19%</b><span><span>1週間のうち、市場が開いている時間は、およそ これだけ</span><small><span>平日の</span> <span translate="no">${hm(570 + diff)}〜${hm(960 + diff)}</span> <span>(あなたの時刻)</span></small></span></div>
+    <ul class="gn-li"><li><i>1</i><span>Solana の株トークンは、市場がお休みの間も、売買されています</span></li><li><i>2</i><span>夜の値動きは、市場が閉まった時の、トークンの値段からの動きです</span></li><li><i>3</i><span>夜に、よく動いた3銘柄に、月の印が付きます。そのとき引いたカードにも、月の印が残ります</span></li></ul>
+    <p class="gc-box">市場の時間は、ニューヨークの通常の取引時間(9:30〜16:00)で数えます。週末と祝日は、お休みです。</p>
+    <p class="gc-box gc-w">月の印に、ごほうびは付きません。株トークンの値段は、上がることも下がることもあります。</p>${gcCg()}`;
+}
+function gkChart(pts, ses, night) {
   if (!pts || pts.length < 2) return `<div class="gk-ch"><p class="empty">線のデータを、取れませんでした。</p></div>`;
-  const ys = pts.map((q) => q[1]), lo = Math.min(...ys), hi = Math.max(...ys), sp = hi - lo || 1, W = 320, H = 120, up = ys[ys.length - 1] >= ys[0];
-  const xy = pts.map((q, i) => `${(6 + ((W - 12) * i) / (pts.length - 1)).toFixed(1)},${(H - 8 - ((q[1] - lo) / sp) * (H - 16)).toFixed(1)}`).join(" ");
-  return `<div class="gk-ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,${H} ${xy} ${W - 6},${H}" fill="${up ? "rgba(79,208,106,.22)" : "rgba(255,75,85,.16)"}"/><polyline fill="none" stroke="#16181D" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${xy}"/></svg><u class="hi">${gcUsd(hi)}</u><u class="lo">${gcUsd(lo)}</u></div>`;
+  const ys = pts.map((q) => q[1]), lo = Math.min(...ys), hi = Math.max(...ys), sp = hi - lo || 1, W = 320, H = 120, up = ys[ys.length - 1] >= ys[0], t0 = pts[0][0], t1 = pts[pts.length - 1][0], byT = t1 > t0, band = byT && Array.isArray(ses) && ses.length > 0;
+  const X = (t) => 6 + (W - 12) * Math.min(1, Math.max(0, (t - t0) / (t1 - t0))), xy = pts.map((q, i) => `${(byT ? X(q[0]) : 6 + ((W - 12) * i) / (pts.length - 1)).toFixed(1)},${(H - 8 - ((q[1] - lo) / sp) * (H - 16)).toFixed(1)}`).join(" ");
+  const bands = band ? `<rect x="6" y="0" width="${W - 12}" height="${H}" fill="#E4E9FA"/>${ses.map(([a, b]) => `<rect x="${X(a).toFixed(1)}" y="0" width="${Math.max(0, X(b) - X(a)).toFixed(1)}" height="${H}" fill="#fff"/>`).join("")}${night && night > t0 && night < t1 ? `<rect x="${X(night).toFixed(1)}" y="0" width="${(W - 6 - X(night)).toFixed(1)}" height="${H}" fill="#C9D2F5"/>` : ""}` : `<polygon points="6,${H} ${xy} ${W - 6},${H}" fill="${up ? "rgba(79,208,106,.22)" : "rgba(255,75,85,.16)"}"/>`;
+  return `<div class="gk-ch${band ? " gn-on" : ""}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${bands}<polyline fill="none" stroke="#16181D" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${xy}"/></svg><u class="hi">${gcUsd(hi)}</u><u class="lo">${gcUsd(lo)}</u></div>${band ? `<p class="gn-key"><span><i></i><span>開いている時間</span></span><span><i class="n"></i><span>夜(お休み)</span></span></p>` : ""}`;
 }
 function gkHtml(d) {
   const M = d.mine, day = (t) => { const x = new Date(t); return `${x.getMonth() + 1}/${x.getDate()}`; };
   return `<div class="gk"><div class="gk-h"><div class="gc-badge" translate="no">${esc(d.symbol)}${gcLogo(d)}</div><div><h3 id="dlgTitle" translate="no">${esc(d.symbol)}</h3><small><span translate="no">${esc(d.name)}</span> · <span>${d.type === "etf" ? "ETF のトークン" : "株のトークン"}</span></small></div></div>
     <div class="gk-p"><b>${gcUsd(d.price)}</b><span>24時間<i>${gcPct(d.ch24)}</i></span><span>7日<i>${gcPct(d.ch7)}</i></span></div>
-    <div class="gk-seg" role="group" aria-label="線の長さ">${[[1, "1日"], [7, "7日"], [30, "30日"]].map(([n, label]) => `<button type="button" data-gkdays="${n}" data-gkid="${esc(d.id)}" aria-pressed="${n === d.days}">${label}</button>`).join("")}</div>${gkChart(d.chart)}
+    <div class="gk-seg" role="group" aria-label="線の長さ">${[[1, "1日"], [7, "7日"], [30, "30日"]].map(([n, label]) => `<button type="button" data-gkdays="${n}" data-gkid="${esc(d.id)}" aria-pressed="${n === d.days}">${label}</button>`).join("")}</div>${gkChart(d.chart, d.sessions, d.market && !d.market.open ? d.market.since : 0)}
+    ${d.night ? `<button type="button" class="gn-box" data-gnrule><span>${gnMoon("in")}<span>夜の値動き</span></span><b>${gcPct(d.night.move)}</b><small><span>閉まった時</span> <span translate="no">${gcUsd(d.night.p)} → ${gcUsd(d.price)}</span></small></button>` : ""}
     ${M ? `<div class="gk-my"><span>もっているカード ×${M.n}</span><b>${gcPct(M.move)}</b>${M.p0 ? `<small>引いた時 ${gcUsd(M.p0)} · <span translate="no">${day(M.t0)}</span></small>` : ""}</div>` : ""}
     <div class="gk-st"><div><span>取引の厚み</span><b>${d.liq > 0 ? gkUsd(d.liq) : "–"}</b></div><div><span>24時間の売買</span><b>${d.vol > 0 ? gkUsd(d.vol) : "–"}</b></div></div>
     ${d.pools.length ? `${tipHead("売買されている場所(Solana)")}<table class="gk-tb"><tbody>${d.pools.map((q) => `<tr><td translate="no">${esc(q.dex)}<small>${esc(q.name)}</small></td><td class="n">${gkUsd(q.liq)}<small>厚み</small></td><td class="n">${gkUsd(q.vol)}<small>24時間の売買</small></td></tr>`).join("")}</tbody></table>` : ""}
@@ -460,16 +510,16 @@ async function tyApi(path, post, data) {
 /** 引いたカードを、いまの値段と合わせる(動いた順)。中身から外れた銘柄は、値段なし */
 function tyCards() {
   const by = new Map(((G && G.lineup) || []).map((r) => [r.id, r]));
-  return Object.entries(deck.cards).map(([id, c]) => { const r = by.get(id), price = r && r.price > 0 ? r.price : null; return { id, symbol: c.symbol, name: c.name, k: c.k, n: c.n, p0: c.p0, t0: c.t0, price, move: tyMove(c.p0, price), img: r ? r.img : null, live: !!r }; })
+  return Object.entries(deck.cards).map(([id, c]) => { const r = by.get(id), price = r && r.price > 0 ? r.price : null; return { id, symbol: c.symbol, name: c.name, k: c.k, n: c.n, p0: c.p0, t0: c.t0, price, move: tyMove(c.p0, price), img: r ? r.img : null, live: !!r, moon: !!c.moon }; })
     .sort((x, y) => (y.move == null ? -1e9 : y.move) - (x.move == null ? -1e9 : x.move) || y.k - x.k || (x.symbol < y.symbol ? -1 : 1));
 }
 function tyDeckHtml() {
-  const cards = tyCards(), left = tyLeft(), xs = cards.filter((c) => c.move !== null), total = cards.reduce((a, c) => a + c.n, 0);
+  const cards = tyCards(), left = tyLeft(), xs = cards.filter((c) => c.move !== null), total = cards.reduce((a, c) => a + c.n, 0), moonN = cards.filter((c) => c.moon).length;
   if (!cards.length) return `<p class="ty-h2" id="deck">引いたカード</p><div class="gc-own">${Array.from({ length: 6 }, () => `<div class="ty-slot"></div>`).join("")}</div><p class="ty-nt">引くと、ここに入ります。</p>`;
   const avg = xs.length ? Math.round((xs.reduce((a, c) => a + c.move, 0) / xs.length) * 10) / 10 : null, top = xs.reduce((m, c) => (Math.abs(c.move) >= 0.05 && (!m || Math.abs(c.move) > Math.abs(m.move)) ? c : m), null); // いちばん動いた1枚(まだ動いていないときは、出さない)
-  return `<p class="ty-h2" id="deck">引いたカード</p>
+  return `<p class="ty-h2" id="deck"><span>引いたカード</span>${moonN ? `<span class="gn-n">${gnMoon("in")}<span translate="no">×${moonN}</span></span>` : ""}</p>
     <div class="gw"><span>引いてからの値動き(平均)</span><b>${gcPct(avg)}</b><small>${cards.length}種類 · ${total}まい</small>${top ? `<small class="w">いちばん動いた <span translate="no">${esc(top.symbol)}</span> ${gcPct(top.move)}</small>` : ""}</div>
-    <div class="gc-own">${cards.map((c) => `<button type="button" class="gc-mini t-${TY_TIER[c.k] || "n"}" ${c.live ? `data-stock="${esc(c.id)}"` : "disabled"}>${gcMiniLogo(c, c.symbol)}<span translate="no">${esc(c.symbol)}${c.n > 1 ? ` ×${c.n}` : ""}</span>${gcMove(c.move)}<small>${c.price ? gcUsd(c.price) : "–"}</small></button>`).join("")}
+    <div class="gc-own">${cards.map((c) => `<button type="button" class="gc-mini t-${TY_TIER[c.k] || "n"}" ${c.live ? `data-stock="${esc(c.id)}"` : "disabled"}>${gcMiniLogo(c, c.symbol)}<span translate="no">${esc(c.symbol)}${c.n > 1 ? ` ×${c.n}` : ""}</span>${gcMove(c.move)}<small>${c.price ? gcUsd(c.price) : "–"}</small>${c.moon ? gnMoon() : ""}</button>`).join("")}
       <button type="button" class="ty-add" data-typull ${G && G.ready && left > 0 ? "" : "disabled"}>${left > 0 ? `<b>+</b><span>もう1パック</span>` : `<span>あした、また引けます</span>`}</button></div>
     <div class="ty-in"><span>カードは、このブラウザの中に のこります<small>つづきは、CARDLEND のゲームで</small></span><a class="btn primary" href="${esc((G && G.app) || "/app")}">ゲームへ</a></div>
     <p class="ty-nt">値動きは、引いた時の値段から。カードを押すと、線や売買の場所を見られます。</p>`;
@@ -483,13 +533,14 @@ function render() {
   if (!G.league) tyTab = "pack";
   const tabs = G.league ? `<div class="lg-tabs lg-wide" role="group" aria-label="ページの切りかえ"><button type="button" data-tytab="pack" aria-pressed="${tyTab !== "league"}">パック</button><button type="button" data-tytab="league" aria-pressed="${tyTab === "league"}">週のリーグ</button></div>` : "";
   if (tyTab === "league") { m.innerHTML = tabs + lgHtml(); return; }
-  const tiles = G.lineup.map((r) => `<button type="button" class="ty-t k${r.k}" translate="no" data-stock="${esc(r.id)}">${gcMiniLogo(r, r.symbol)}<span>${esc(r.symbol)}</span>${r.ch24 == null ? `<span class="mv">–</span>` : gcMove(r.ch24)}</button>`).join("");
+  const tiles = G.lineup.map((r) => `<button type="button" class="ty-t k${r.k}" translate="no" data-stock="${esc(r.id)}">${gcMiniLogo(r, r.symbol)}<span>${esc(r.symbol)}</span>${r.ch24 == null ? `<span class="mv">–</span>` : gcMove(r.ch24)}${r.moon ? gnMoon() : ""}</button>`).join("");
+  const M = G.market, moons = M && !M.open && G.lineup.some((r) => r.moon); // 夜の値動き(screen121): 帯と、月の印の説明
   const stale = G.ready ? "" : `<p class="gc-box gc-w">株のデータを取れていないため、いまは引けません。少し待ってから、もう一度お試しください。</p>`;
   m.innerHTML = `${tabs}<div class="ty-col">
-      <div class="gc-h"><b>株カード</b><button type="button" class="rb-q" data-tyrule aria-label="色の決まり">?</button></div>
+      ${gnStrip(M, G.lineup, gnNow(M))}<div class="gc-h"><b>株カード</b><button type="button" class="rb-q" data-tyrule aria-label="色の決まり">?</button></div>
       <p class="lead">Solana の株トークンが、カードになります。</p>
       <div class="gc-m"><span class="gc-free">ログインなし・無料</span><div class="ty-g">${tiles}</div><p class="gc-cnt">24時間で動いた順 · ${G.lineup.length}銘柄</p></div>
-      <div class="ty-lg"><span>色は、24時間の値動きの大きさ</span><em><span>小</span>${tyBars(5)}<span>大</span></em></div>${stale}
+      <div class="ty-lg"><span>色は、24時間の値動きの大きさ</span><em><span>小</span>${tyBars(5)}<span>大</span></em></div>${moons ? `<button type="button" class="gn-lg" data-gnrule>${gnMoon("in")}<span><span>月の印 = 夜に、よく動いた3銘柄</span><small>いま引くと、カードにも月の印が付きます</small></span></button>` : ""}${stale}
       <div class="gc-btns"><button class="gc-b f gc-full" data-typull ${G.ready && left > 0 ? "" : "disabled"}>無料で1パック 引く<small>${left > 0 ? `${G.pack}枚 · きょう のこり${left}パック` : "あした、また引けます"}</small></button>
         <button class="gc-b s" data-tyrule>色の決まり</button><button class="gc-b s" data-tydeck>引いたカード ${n}</button></div>
       ${gcCg(G.asOf)}<p class="ty-nt">お試しです。ごほうびは、つきません。株トークンの値段は、上がることも下がることもあります。</p>
@@ -497,13 +548,21 @@ function render() {
 }
 async function tyLoadData(quiet) {
   try { G = await tyApi("/api/try"); tyErr = ""; } catch (e) { if (quiet && G) return; tyErr = e.message; G = null; } // 読み直しに失敗したときは、前のデータのまま
+  // 夜の値動き: 市場が閉まった時の値段を、サーバーがまだ取っている途中なら、少し待って読み直す(3回まで)
+  if (G && G.market && !G.market.open && G.ready && !G.lineup.some((r) => r.night != null) && tyNightTry < 3) { tyNightTry++; setTimeout(() => { if (!tyBusy) tyLoadData(true); }, 8000); }
   if (dlg.open) tyDirty = true; else render(); // 窓を開いている間は、うしろのページを書きかえない(閉じたときに書く)
 }
-let tyDirty = false;
+let tyDirty = false, tyNightTry = 0;
+/** 夜の値動きの説明の窓 */
+function tyNight() {
+  if (!G || G.off) return; gsDrop();
+  body.innerHTML = `<h3 id="dlgTitle">夜の値動き</h3>${gnRuleHtml(G.market)}${tipClose}`;
+  $("#dlgClose").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+}
 /** 引いた結果を、覚え書きに足す(同じ銘柄は、枚数を足す。引いた時の値段は、はじめて引いた時のもの) */
 function tyKeep(j) {
   const day = tyToday(); if (deck.day !== day) { deck.day = day; deck.n = 0; } deck.n++;
-  for (const r of j.results) { const c = (deck.cards[r.id] ||= { symbol: r.symbol, name: r.name, k: r.k, p0: r.price > 0 ? r.price : null, t0: j.now || Date.now(), n: 0 }); c.n++; c.symbol = r.symbol; c.name = r.name; if (r.k > c.k) c.k = r.k; if (!(c.p0 > 0) && r.price > 0) { c.p0 = r.price; c.t0 = j.now || Date.now(); } if (r.r && r.rt) { c.r = r.r; c.rt = r.rt; } } // r・rt: サーバーが付けた印(週のリーグに出すときに見せる)
+  for (const r of j.results) { const c = (deck.cards[r.id] ||= { symbol: r.symbol, name: r.name, k: r.k, p0: r.price > 0 ? r.price : null, t0: j.now || Date.now(), n: 0 }); c.n++; c.symbol = r.symbol; c.name = r.name; if (r.k > c.k) c.k = r.k; if (!(c.p0 > 0) && r.price > 0) { c.p0 = r.price; c.t0 = j.now || Date.now(); } if (r.r && r.rt) { c.r = r.r; c.rt = r.rt; } if (r.moon) c.moon = 1; } // r・rt: サーバーが付けた印(週のリーグに出すときに見せる)。moon: 月の印(夜によく動いた銘柄を、そのとき引いた)
   const ids = Object.keys(deck.cards); if (ids.length > TY_MAX) for (const id of ids.sort((a, b) => (deck.cards[a].t0 || 0) - (deck.cards[b].t0 || 0)).slice(0, ids.length - TY_MAX)) delete deck.cards[id];
   tySave();
 }
@@ -518,7 +577,7 @@ async function tyPull() {
 /** 結果の中身(演出の画面に出す)。小さいカードを5枚ならべる(いちばん上の色のカードが光る)。下に、24時間でいちばん動いた1枚 */
 function gcShow(res) {
   const rs = res.results || [], best = res.best || 1, top = rs.filter((x) => x.ch24 != null).reduce((m, x) => (!m || Math.abs(x.ch24) > Math.abs(m.ch24) ? x : m), null);
-  return `<h3 id="dlgTitle" class="gs-ttl">${rs.length}枚 出ました</h3><div class="gc-ten">${rs.map((x, i) => `<div class="gc-mini t-${x.tier}${x.k === best && best > 1 ? " best" : ""}" style="animation-delay:${i * 110}ms">${gcMiniLogo(x, x.symbol)}<span translate="no">${esc(x.symbol)}</span>${x.ch24 == null ? `<small class="mv">–</small>` : `<small class="mv ${x.ch24 >= 0 ? "gc-up" : "gc-dn"}" translate="no">${tyPctText(x.ch24)}</small>`}</div>`).join("")}</div>
+  return `<h3 id="dlgTitle" class="gs-ttl">${rs.length}枚 出ました</h3><div class="gc-ten">${rs.map((x, i) => `<div class="gc-mini t-${x.tier}${x.k === best && best > 1 ? " best" : ""}" style="animation-delay:${i * 110}ms">${gcMiniLogo(x, x.symbol)}<span translate="no">${esc(x.symbol)}</span>${x.ch24 == null ? `<small class="mv">–</small>` : `<small class="mv ${x.ch24 >= 0 ? "gc-up" : "gc-dn"}" translate="no">${tyPctText(x.ch24)}</small>`}${x.moon ? gnMoon() : ""}</div>`).join("")}</div>
     ${top ? `<div class="gs-sum gs-late t2"><span>24時間で いちばん動いた1枚</span><b translate="no">${esc(top.symbol)} ${gcPct(top.ch24)}</b></div>` : ""}${gsGauge(best, "gs-late t2")}${gcCg(res.asOf)}
     <div class="gs-acts gs-late t2"><button type="button" class="gs-b" id="dlgClose">閉じる</button><button type="button" class="gs-b k" data-tydeck>カードを見る</button></div>`;
 }
@@ -612,13 +671,14 @@ async function tyStock(id, days = 7) {
   const top = dlg.scrollTop; body.innerHTML = gkHtml(d); close(); dlg.scrollTop = days === 7 && !top ? 0 : top;
 }
 document.addEventListener("click", (e) => {
-  const t = e.target.closest ? e.target.closest("[data-typull],[data-stock],[data-gkdays],[data-tyrule],[data-tydeck],[data-tyload],[data-tytab],[data-lgpick],[data-lgenter],[data-lgmore],[data-lglast],[data-lgload]") : null; if (!t) return;
+  const t = e.target.closest ? e.target.closest("[data-typull],[data-stock],[data-gkdays],[data-tyrule],[data-tydeck],[data-tyload],[data-tytab],[data-lgpick],[data-lgenter],[data-lgmore],[data-lglast],[data-lgload],[data-gnrule]") : null; if (!t) return;
   if (t.dataset.tytab) { tyTab = t.dataset.tytab === "league" ? "league" : "pack"; try { history.replaceState(null, "", tyTab === "league" ? "#league" : location.pathname + location.search); } catch {} render(); if (tyTab === "league") lgLoad(!!LG); window.scrollTo(0, 0); return; }
   if (t.dataset.lgpick) { if (!LG || LG.me) return; const id = t.dataset.lgpick, i = lgSel.indexOf(id); if (i >= 0) lgSel.splice(i, 1); else if (lgSel.length < LG.size) lgSel.push(id); render(); const f = document.querySelector(`[data-lgpick="${CSS.escape(id)}"]`); if (f) f.focus({ preventScroll: true }); return; }
   if (t.dataset.lgenter !== undefined) return lgEnter();
   if (t.dataset.lgmore !== undefined) { lgAll = !lgAll; return render(); }
   if (t.dataset.lglast !== undefined) return lgLast();
   if (t.dataset.lgload !== undefined) return void lgLoad(false);
+  if (t.dataset.gnrule !== undefined) return tyNight();
   if (t.dataset.typull !== undefined) return void tyPull();
   if (t.dataset.gkdays) return void tyStock(t.dataset.gkid, Number(t.dataset.gkdays));
   if (t.dataset.stock) return void tyStock(t.dataset.stock);
@@ -632,6 +692,7 @@ addEventListener("storage", (e) => { if (e.key === TY_KEY) { deck = tyLoad(); if
 addEventListener("hashchange", () => { const want = location.hash === "#league" ? "league" : "pack"; if (want === tyTab) return; tyTab = want; if (!dlg.open) render(); if (want === "league") lgLoad(!!LG); }); // アドレスの #league で、週のリーグのタブを開く
 setInterval(() => { if (document.visibilityState === "visible" && !tyBusy) tyLoadData(true); }, 120e3); // 値段の読み直し(見ている間だけ。サーバーは、覚えているものを返すだけ)
 setInterval(() => { if (document.visibilityState === "visible" && tyTab === "league" && !lgBusy) lgLoad(true); }, 60e3); // ランキングの読み直し(リーグを見ている間だけ)
+setInterval(() => { const el = $("[data-gnstrip]"); if (!el || !G || !G.market || dlg.open || document.visibilityState !== "visible") return; if (gnNow(G.market) >= G.market.until) return void tyLoadData(true); el.outerHTML = gnStrip(G.market, G.lineup, gnNow(G.market)); }, 30e3); // 夜の帯(見ている間だけ)
 render(); tyLoadData(false); if (tyTab === "league") lgLoad(false);
 </script>
 </body>

@@ -13,6 +13,7 @@
 //   LEAGUE_GUEST       週のリーグに、ゲスト(このブラウザの印)で出られるようにする。手元で動かすときは、はじめから入(PUBLIC=1 のときは、"1" と書いたときだけ)。
 //                      公開しているサイト(cardlend.io)では、ゲストは無く、ウォレットでログインした人だけが出られる
 //   LEAGUE             "off" にすると、週のリーグを出さない
+//   NIGHT              "off" にすると、夜の値動き(米国の市場が閉まっている間の値動きと、月の印)を出さない
 //
 // データの取り方: 起動したときと、毎日 9:00(日本時間)に、中身(どの銘柄をカードにするか)を見直す。値段は、だれかが見ている間だけ、10分ごとに読み直す。
 // 記録は、ファイルには書かない(引いたカードは、見ている人のブラウザの中にだけ残る。週のリーグの参加は、動いている間だけ覚えている)。
@@ -22,7 +23,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as S from "../sdk/stockdata.mjs";
-import { cgClient, stockFetchFull, stockFetchLight } from "./coingecko.mjs";
+import { cgClient, stockFetchFull, stockFetchLight, nightKeeper } from "./coingecko.mjs";
 import { tryApi, rateLimiter } from "./try-core.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -42,7 +43,7 @@ function refresh(kind) {
     try {
       if (full) { const r = await stockFetchFull(cg); data = { at: now, lightAt: now, rows: r.rows }; console.log(`中身を見直しました(発行元のトークン ${r.tokens}、入った銘柄 ${r.lineup.length})`); }
       else { await stockFetchLight(cg, data.rows); data.lightAt = now; }
-      lineup = data.rows.filter((r) => r.ok);
+      lineup = data.rows.filter((r) => r.ok); nightWake();
     } catch (e) { tryAt = now + (e?.status === 429 ? 10 : 3) * 60e3; console.error(scrub(`データを取れませんでした(${full ? "中身の見直し" : "値段"}): ${String(e?.message || e).slice(0, 160)}`)); }
     finally { busy = null; }
   })();
@@ -53,10 +54,14 @@ function tick() {
   const kind = S.stockRefreshDue(now, data.at) ? "full" : now - seenAt < 15 * 60e3 && now - data.lightAt >= S.STOCK_DATA.lightMs ? "light" : null;
   if (kind) refresh(kind);
 }
+// 夜の値動き(screen121): 市場が閉まった時の値段は、動いている間だけ覚える(止めると、次に見られた時に取り直す)
+const NIGHT_ON = process.env.NIGHT !== "off", night = nightKeeper(cg);
+function nightWake() { if (NIGHT_ON && lineup.length) night.ensure(lineup).catch(() => {}); }
 // 週のリーグ: 参加の記録は、動いている間だけ覚える。引いたカードの印を作る鍵は、起動のたびに作る(止めると、前に引いたカードは出せなくなる。引き直せば出せる)
 const LEAGUE_ON = process.env.LEAGUE !== "off", GUEST = process.env.LEAGUE_GUEST === "1" || (!PUBLIC && process.env.LEAGUE_GUEST !== "0"), BOOT_SECRET = randomBytes(32).toString("hex");
 const core = tryApi({ cg, lineup: () => lineup, asOf: () => data.lightAt, logos: () => process.env.LOGOS !== "off", on: () => true, view: new Map(), app: APP_URL,
-  seen: () => { seenAt = Date.now(); if (seenAt - data.lightAt >= S.STOCK_DATA.lightMs) tick(); },
+  seen: () => { seenAt = Date.now(); if (seenAt - data.lightAt >= S.STOCK_DATA.lightMs) tick(); nightWake(); },
+  night, nightOn: () => NIGHT_ON,
   rule: () => ({ minLiq: S.STOCK_DATA.minLiq, minVol: S.STOCK_DATA.minVol, hour: S.STOCK_DATA.refreshHourJst }),
   price: (id) => { const r = data.rows.find((x) => x.id === id); return r && r.price > 0 ? r.price : 0; },
   league: { on: () => LEAGUE_ON, state: { weeks: {} }, save: () => {}, secret: BOOT_SECRET } });

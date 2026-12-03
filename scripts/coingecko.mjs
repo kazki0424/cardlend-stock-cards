@@ -7,7 +7,7 @@
 //   /rwas/markets?issuer=…                             もとの資産(株か ETF か、名前)
 //   /onchain/networks/solana/tokens/multi/{addresses}  Solana の DEX での、値段・取引の厚み・1日の売買・ロゴ
 //   /coins/markets?ids=…&sparkline=true                値段・24時間と7日の動き・7日の線・ロゴ
-//   /coins/{id}/market_chart?days=…                    値段の線(1日・7日・30日)
+//   /coins/{id}/market_chart?days=…                    値段の線(1日・7日・30日)。夜の値動きの起点(市場が閉まった時の値段)も、ここから取る
 //   /onchain/networks/solana/tokens/{address}/pools    売買されている場所(プール)と、交換所の名前
 //   /onchain/networks/solana/pools/{pool}/trades       さいきんの売買
 // 画面でこのデータを出すところには「Data by CoinGecko API」と入れる。
@@ -116,4 +116,48 @@ export async function stockPage(cg, row, daysRaw, cache, V = S.STOCK_VIEW, C = S
   const trades = !top ? null : fresh(v.trades, V.ttl.trades) && v.trades.pool === top.address ? v.trades : await once("t", async () => (v.trades = { at: Date.now(), pool: top.address, list: await stockTrades(cg, top.address, C) })).catch(() => { miss.push("trades"); return v.trades && v.trades.pool === top.address ? v.trades : null; });
   return { days, chart: chart ? chart.pts : [], pools: pools ? pools.list.map((p) => ({ dex: p.dex, name: p.name, liq: p.liq, vol: p.vol })) : [], trades: trades ? trades.list : [],
     link: top ? `https://www.geckoterminal.com/${C.network}/pools/${top.address}` : null, miss };
+}
+
+// ---- 夜の値動き(screen121): 米国の株式市場が閉まっている間の、トークンの値動き。起点は、市場が閉まった時刻の値段(値段の線から、いちばん近い点を取る)
+/**
+ * 夜の値動きの、覚え書きと取り方。state: { close: いま数えている「閉まった時刻」, base: { 銘柄の ID: { p: その時の値段, t: 点の時刻 } } }(保存は、呼ぶ側がする。変わったら save() を呼ぶ)。
+ *   view(rows, asOf)  いまの様子: market(開いているか・いつから・いつまで)と、moves(銘柄ごとの値動きと月の印)。出すのは、閉まっている間で、値段を閉まったあとに読んでいるときだけ
+ *   ensure(rows)      起点が足りない銘柄の分を、CoinGecko から取る(閉まっている間だけ。1銘柄に1回。閉まって1日までは5分ごとの線、それより前は1時間ごとの線)
+ * 新しく閉まるたびに、起点は取り直す。呼ぶ回数は、1回閉まるごとに、銘柄の数だけ
+ */
+export function nightKeeper(cg, { state = {}, save = () => {}, now = () => Date.now(), M = S.US_MARKET } = {}) {
+  const st = state; st.close = Number(st.close) || 0; if (!st.base || typeof st.base !== "object") st.base = {};
+  const tried = new Map(); let job = null;
+  function view(rows, asOf) {
+    const t = now(), market = { ...S.marketNow(t, M), now: t }, ok = !market.open && !!market.since && st.close === market.since && asOf >= market.since; // now: サーバーの時計(画面の「あと◯時間」は、これに合わせる)
+    return { market, moves: ok ? S.nightMoves(rows, st.base, M) : new Map(), base: ok ? st.base : {} };
+  }
+  function ensure(rows) {
+    if (job) return job;
+    const t = now(), market = S.marketNow(t, M); if (market.open || !market.since) return Promise.resolve(false);
+    if (st.close !== market.since) { st.close = market.since; st.base = {}; tried.clear(); save(); }
+    const age = t - market.since, days = age < 23 * 3600e3 ? 1 : 7, close = market.since;
+    if (age < 3 * 60e3) return Promise.resolve(false); // 閉まってすぐは、その時刻の数字が、まだ線に入っていない
+    const want = (rows || []).filter((r) => !st.base[r.id] && t - (tried.get(r.id) || 0) >= M.retryMs).slice(0, M.perTick);
+    if (!want.length) return Promise.resolve(false);
+    job = (async () => {
+      let got = 0;
+      for (const r of want) {
+        tried.set(r.id, now());
+        try {
+          const pts = S.cgChart(await cg.get(`/coins/${encodeURIComponent(r.id)}/market_chart`, { vs_currency: "usd", days }), Infinity), b = S.nightBase(pts, close, M.tol[days]);
+          if (b && st.close === close) { st.base[r.id] = b; got++; }
+        } catch (e) { if (e?.status === 429) break; } // 呼び出しが多すぎると言われたら、ここでやめる(次の機会に、のこりを取る)
+      }
+      if (got) save(); return got > 0;
+    })().finally(() => { job = null; });
+    return job;
+  }
+  return { view, ensure, state: st };
+}
+/** 銘柄のページに足す分。market: 市場の様子。sessions: 線に重なる取引時間(1日と7日の線だけ。夜の帯を描く)。night: 夜の値動き(閉まった時の値段 p・その時刻 t・動き move) */
+export function nightPage(nv, id, page, M = S.US_MARKET) {
+  if (!nv) return {};
+  const pts = page.chart || [], x = nv.moves.get(id), b = nv.base[id];
+  return { market: nv.market, sessions: page.days <= 7 && pts.length > 1 ? S.marketSessions(pts[0][0], pts[pts.length - 1][0], M) : [], night: x && b ? { p: b.p, t: nv.market.since, move: x.move, moon: x.moon } : null };
 }

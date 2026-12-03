@@ -14,6 +14,7 @@ Built for **Long Tail: a CoinGecko API Hackathon on Solana** (CoinGecko API × S
 3. **Tap a card.** You get the stock's page: price, 1-day / 7-day / 30-day chart, the Solana pools where it trades, liquidity, 24-hour volume and the latest trades.
 4. **Come back later.** Your cards remember the price at the moment you pulled them and show the move since then.
 5. **Enter the Weekly League.** Pick five of the cards you pulled and enter them. Your score is how far those five stocks move, in percent, from the moment you enter until the week ends. Anyone can watch the leaderboard; entering takes a Solana wallet login.
+6. **Watch the night.** When the US market is closed, a strip shows the night hours, and the three stocks that moved most since the close wear a moon. Pull one then and your card keeps the moon.
 
 There are no payments and nothing to buy, and nothing of value is ever handed out. The cards are game cards; the numbers on them are real market data.
 
@@ -40,6 +41,16 @@ Every stock has the same chance of being in a pack, and a pack never holds the s
 - Cards are verified: every card from a pack carries a server-signed receipt, and an entry is accepted only if all five receipts check out.
 - The only reward is a badge for last week's top three. No points, tokens or money move.
 
+## The Night Move
+
+The US stock market is open about 19% of the week. Tokenized stocks on Solana trade the other 81% too — and that is data you can only get on-chain.
+
+- A strip at the top of the page shows whether the US market is in its **day hours** (open) or **night hours** (closed), and how long until that changes.
+- While the market is closed, every stock shows its **night move**: the change from the token's price at the moment the market closed to its price now.
+- The three stocks that moved most overnight get a **moon**. A card pulled while its stock wears the moon keeps it. The moon is cosmetic; it carries no reward.
+- On a stock's page, the 1-day and 7-day charts shade the hours when the market was closed, so you can see how much of the move happened off-hours.
+- Market hours are New York regular trading hours (9:30–16:00, Monday to Friday), with daylight saving time, holidays and early closes taken from the NYSE calendar for 2026–2028.
+
 ## The role of the CoinGecko API
 
 Everything on screen comes from the CoinGecko API. Seven endpoints are used:
@@ -50,7 +61,7 @@ Everything on screen comes from the CoinGecko API. Seven endpoints are used:
 | `/rwas/markets` | the underlying asset of each token: its name, and whether it is a stock or an ETF |
 | `/onchain/networks/solana/tokens/multi/{addresses}` | Solana DEX price, liquidity, 24-hour volume and token icon |
 | `/coins/markets` | price, 24-hour and 7-day change, 7-day sparkline and token icon |
-| `/coins/{id}/market_chart` | the 1-day / 7-day / 30-day price chart on a stock's page |
+| `/coins/{id}/market_chart` | the 1-day / 7-day / 30-day price chart on a stock's page, and each token's price at the moment the US market closed (the base of the night move) |
 | `/onchain/networks/solana/tokens/{address}/pools` | the Solana pools where the token trades, with DEX names |
 | `/onchain/networks/solana/pools/{pool}/trades` | the latest trades in the deepest pool |
 
@@ -58,7 +69,7 @@ How the data is handled:
 
 - **Which stocks become cards is decided by data, once a day.** A token is in the lineup only if its issuer publishes its Solana address, its Solana DEX liquidity is at least $250,000 and its 24-hour volume is at least $100,000. Up to 16 tokens, deepest liquidity first.
 - **The API key stays on the server.** The browser only talks to this app's own `/api/try…` endpoints. The key is never sent to the browser, never written to logs and never committed.
-- **Calls are budgeted.** The lineup is rebuilt once a day; prices are re-read every 10 minutes and only while someone is looking; a stock's chart, pools and trades are fetched on demand and cached per stock (5 minutes to 2 hours for charts, 10 minutes for pools, 1 minute for trades). Any number of visitors opening the same stock costs one upstream call per interval.
+- **Calls are budgeted.** The lineup is rebuilt once a day; prices are re-read every 10 minutes and only while someone is looking; a stock's chart, pools and trades are fetched on demand and cached per stock (5 minutes to 2 hours for charts, 10 minutes for pools, 1 minute for trades); the night move costs one chart call per stock per market close. Any number of visitors opening the same stock costs one upstream call per interval.
 - **Failures degrade, not break.** If one part of a stock's page can't be fetched, the rest is still shown.
 - **Attribution.** Every surface that shows data carries "Data by CoinGecko API".
 
@@ -78,7 +89,8 @@ CARDLEND (the game) existed before the hackathon. **Stock Cards is the new featu
 - the free pack whose colors follow each stock's 24-hour move,
 - the stock page (chart, Solana pools, recent trades),
 - "move since you pulled" tracking for the cards you hold,
-- the Weekly League (signed pack receipts, weekly scoring, leaderboard, badges).
+- the Weekly League (signed pack receipts, weekly scoring, leaderboard, badges),
+- the Night Move (US market calendar, off-hours price moves from on-chain data, moon marks, shaded charts).
 
 None of the game's other code is here.
 
@@ -100,6 +112,7 @@ Then open http://localhost:8787.
 | `PORT` | port to listen on (default `8787`) |
 | `PUBLIC` | set to `1` to listen on all interfaces (for hosting) |
 | `LEAGUE` | set to `off` to hide the Weekly League |
+| `NIGHT` | set to `off` to hide the Night Move |
 | `LEAGUE_GUEST` | the standalone server has no wallet login, so when you run it locally it lets you enter the league as a guest tied to a browser cookie. With `PUBLIC=1` this is off unless you set it to `1` |
 
 Run the tests:
@@ -112,8 +125,8 @@ npm test
 
 | Path | What it is |
 | --- | --- |
-| `sdk/stockdata.mjs` | pure functions: shape CoinGecko responses, pick the lineup, rank by 24-hour move, draw a pack, score the Weekly League |
-| `scripts/coingecko.mjs` | the CoinGecko API client (the only file that calls the API), with retries, host switching and per-stock caching |
+| `sdk/stockdata.mjs` | pure functions: shape CoinGecko responses, pick the lineup, rank by 24-hour move, draw a pack, score the Weekly League, the US market calendar and the night move |
+| `scripts/coingecko.mjs` | the CoinGecko API client (the only file that calls the API), with retries, host switching, per-stock caching and the night-move base prices |
 | `scripts/try-core.mjs` | the server actions: list the lineup, pull a pack, load a stock's page, view and enter the Weekly League |
 | `scripts/try-server.mjs` | a small standalone server for this page |
 | `web/try.html` | the page itself: one file, no framework, no build step needed to run it |

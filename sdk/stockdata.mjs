@@ -223,3 +223,78 @@ export function leagueBoard(entries, priceOf) {
   return Object.entries(entries || {}).map(([who, e]) => ({ who, name: e.name, t: e.t, score: leagueScore(e.cards, priceOf), cards: e.cards.map((c) => ({ id: c.id, symbol: c.symbol, k: c.k, move: r1(leagueMove(c.p0, priceOf(c.id))) })) }))
     .sort((a, b) => b.score - a.score || a.t - b.t || (a.who < b.who ? -1 : 1)).map((e, i) => ({ rank: i + 1, ...e }));
 }
+
+// ---- 夜の値動き(screen121): 米国の株式市場が閉まっている間も、Solana の株トークンは売買されている。その間の値動きを見せる
+// English: "night move" — how far a tokenized stock has moved on Solana since the US stock market last closed. The market calendar lives here (no network calls).
+/**
+ * 米国の株式市場(ニューヨーク)の、通常の取引時間。open・close・half: その日の 0:00 からの分(ニューヨークの時刻)。half は、早じまいの日の終わり(13:00)。
+ * holidays: 休みの日。halfDays: 早じまいの日。出どころは、NYSE が公表している 2026〜2028年の予定(nyse.com の Holidays & Trading Hours)。
+ * 表に無い年は、平日はぜんぶ開いているものとして数える(lastYear が近づいたら、表を足す。テストが知らせる)。夏時間は、Intl が数える。
+ * top: 月の印を付ける銘柄の数。minMove: これより小さい値動き(%)には、月の印を付けない。
+ * tol: 閉まった時刻と、線の中のいちばん近い点との、ゆるす ずれ(ミリ秒。線の長さ(日)ごと)。retryMs: 取れなかった銘柄を、やり直すまでの間。perTick: 1度に取る銘柄の数
+ */
+export const US_MARKET = {
+  tz: "America/New_York", open: 9 * 60 + 30, close: 16 * 60, half: 13 * 60,
+  holidays: ["2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25",
+    "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24",
+    "2028-01-17", "2028-02-21", "2028-04-14", "2028-05-29", "2028-06-19", "2028-07-04", "2028-09-04", "2028-11-23", "2028-12-25"],
+  halfDays: ["2026-11-27", "2026-12-24", "2027-11-26", "2028-07-03", "2028-11-24"],
+  lastYear: 2028, top: 3, minMove: 0.1, tol: { 1: 20 * 60e3, 7: 90 * 60e3 }, retryMs: 10 * 60e3, perTick: 20,
+};
+const TZ_FMT = {}, WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const tzFmt = (tz) => (TZ_FMT[tz] ||= new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short" }));
+/** その時刻(ミリ秒)の、ニューヨークの日付と時刻。wd: 曜日(0 = 日曜)。min: 0:00 からの分 */
+export function nyParts(ms, tz = US_MARKET.tz) {
+  const o = {}; for (const p of tzFmt(tz).formatToParts(new Date(ms))) o[p.type] = p.value;
+  return { y: Number(o.year), m: Number(o.month), d: Number(o.day), wd: WD.indexOf(o.weekday), min: (Number(o.hour) % 24) * 60 + Number(o.minute) };
+}
+/** ニューヨークの日付と時刻(0:00 からの分)を、ミリ秒の時刻にする(夏時間こみ) */
+export function nyToUtc(y, m, d, min, tz = US_MARKET.tz) {
+  const want = Date.UTC(y, m - 1, d, 0, min); let t = want + 5 * 3600e3;
+  for (let i = 0; i < 3; i++) { const p = nyParts(t, tz), got = Date.UTC(p.y, p.m - 1, p.d, 0, p.min); if (got === want) break; t += want - got; }
+  return t;
+}
+const ymdKey = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+/** その日(ニューヨークの日付)の取引時間 [開く時刻, 閉まる時刻](ミリ秒)。週末と休みの日は null */
+export function marketDay(y, m, d, M = US_MARKET) {
+  const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), key = ymdKey(y, m, d);
+  if (wd === 0 || wd === 6 || M.holidays.includes(key)) return null;
+  return [nyToUtc(y, m, d, M.open, M.tz), nyToUtc(y, m, d, M.halfDays.includes(key) ? M.half : M.close, M.tz)];
+}
+/** from〜to(ミリ秒)に重なる取引時間の一覧(古い順)。[[開く時刻, 閉まる時刻], …] */
+export function marketSessions(from, to, M = US_MARKET) {
+  const out = []; if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return out;
+  const p = nyParts(from - 86400e3, M.tz); let day = Date.UTC(p.y, p.m - 1, p.d);
+  for (let i = 0; i < 400 && day <= to + 2 * 86400e3; i++, day += 86400e3) {
+    const x = new Date(day), s = marketDay(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate(), M);
+    if (s && s[1] > from && s[0] < to) out.push(s);
+  }
+  return out;
+}
+/**
+ * いまの市場の様子。open: 開いているか。since: いまの様子になった時刻(開いた時刻か、閉まった時刻)。until: つぎに変わる時刻。
+ * ny: ニューヨークの時刻のずれ(分。UTC から。冬は -300、夏は -240)。画面で、見ている人の時刻に直すのに使う
+ */
+export function marketNow(now = Date.now(), M = US_MARKET) {
+  const list = marketSessions(now - 8 * 86400e3, now + 8 * 86400e3, M), cur = list.find((s) => now >= s[0] && now < s[1]), p = nyParts(now, M.tz);
+  const ny = Math.round((Date.UTC(p.y, p.m - 1, p.d, 0, p.min) - Math.floor(now / 60e3) * 60e3) / 60e3);
+  if (cur) return { open: true, since: cur[0], until: cur[1], ny };
+  const prev = list.filter((s) => s[1] <= now).pop(), next = list.find((s) => s[0] > now);
+  return { open: false, since: prev ? prev[1] : null, until: next ? next[0] : null, ny };
+}
+/** 閉まった時刻に、いちばん近い点の値段 { p, t }。points: [[時刻, 値段], …]。ずれが tol より大きいときは null(その時刻の数字が、まだ無い) */
+export function nightBase(points, closeMs, tol) {
+  let best = null;
+  for (const q of points || []) { if (!Array.isArray(q) || !(q[1] > 0)) continue; const d = Math.abs(q[0] - closeMs); if (!best || d < best.d) best = { d, t: q[0], p: q[1] }; }
+  return best && best.d <= tol ? { p: best.p, t: best.t } : null;
+}
+/**
+ * 夜の値動き: 市場が閉まった時の値段(base)から、いまの値段までの動き(%。小数1けた)。rows: 中身の行(id・price)。base: { 銘柄の ID: { p } }。
+ * 返すのは Map(銘柄の ID → { move, moon })。moon(月の印)は、動きの大きい順に top 個(上がった・下がったは区別しない。minMove より小さいものには付けない)
+ */
+export function nightMoves(rows, base, M = US_MARKET) {
+  const xs = [];
+  for (const r of rows || []) { const b = base ? base[r.id] : null; if (!b || !(b.p > 0) || !(r.price > 0)) continue; const raw = (r.price / b.p - 1) * 100; xs.push({ id: r.id, raw, move: Math.round(raw * 10) / 10 }); }
+  const moon = new Set([...xs].sort((a, b) => Math.abs(b.raw) - Math.abs(a.raw)).filter((x) => Math.abs(x.move) >= M.minMove).slice(0, M.top).map((x) => x.id));
+  return new Map(xs.map((x) => [x.id, { move: x.move, moon: moon.has(x.id) }]));
+}

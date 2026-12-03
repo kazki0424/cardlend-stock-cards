@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as S from "../sdk/stockdata.mjs";
-import { cgClient, CgError, stockFetchFull, stockFetchLight, stockPage, CG_HOSTS } from "../scripts/coingecko.mjs";
+import { cgClient, CgError, stockFetchFull, stockFetchLight, stockPage, nightKeeper, CG_HOSTS } from "../scripts/coingecko.mjs";
 import { tryApi, TryError, rateLimiter } from "../scripts/try-core.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -184,6 +184,71 @@ test("週のリーグの窓口: 引いたカードの印・出る(1人1回)・�
   assert.equal(Object.keys(state.weeks).filter((id) => state.weeks[id].final).length, S.LEAGUE.keepWeeks);
   // リーグを付けない(league なし)ときは、印も付かない
   const plain = tryApi({ ...src, league: undefined }); assert.equal(plain.league, null); assert.ok(plain.pull().results.every((r) => !("r" in r)));
+});
+
+// ---- 夜の値動き(screen121): 米国の株式市場が閉まっている間の値動き
+const T = (iso) => Date.parse(iso);
+test("夜の値動き: 市場の時間(ニューヨークの 9:30〜16:00。夏時間・週末・祝日・早じまい)", () => {
+  // 冬: 9:30 = 14:30 UTC、16:00 = 21:00 UTC
+  let m = S.marketNow(T("2026-12-03T12:03:00Z")); assert.deepEqual([m.open, m.since, m.until, m.ny], [false, T("2026-12-02T21:00:00Z"), T("2026-12-03T14:30:00Z"), -300]);
+  m = S.marketNow(T("2026-12-03T14:30:00Z")); assert.deepEqual([m.open, m.since, m.until], [true, T("2026-12-03T14:30:00Z"), T("2026-12-03T21:00:00Z")], "開く時刻ちょうどは、開いている");
+  m = S.marketNow(T("2026-12-03T21:00:00Z")); assert.deepEqual([m.open, m.since], [false, T("2026-12-03T21:00:00Z")], "閉まる時刻ちょうどは、閉まっている");
+  // 週末: 金曜の終わりから、月曜の始まりまで
+  m = S.marketNow(T("2026-12-05T03:00:00Z")); assert.deepEqual([m.open, m.since, m.until], [false, T("2026-12-04T21:00:00Z"), T("2026-12-07T14:30:00Z")]);
+  // 祝日(感謝祭)と、次の日の早じまい(13:00 まで)
+  m = S.marketNow(T("2026-11-26T18:00:00Z")); assert.deepEqual([m.open, m.since, m.until], [false, T("2026-11-25T21:00:00Z"), T("2026-11-27T14:30:00Z")]);
+  m = S.marketNow(T("2026-11-27T17:30:00Z")); assert.deepEqual([m.open, m.until], [true, T("2026-11-27T18:00:00Z")]);
+  // 夏時間: 9:30 = 13:30 UTC。夏時間に変わる週末(2027-03-14)をまたいでも、ずれない
+  m = S.marketNow(T("2026-07-01T14:00:00Z")); assert.deepEqual([m.open, m.since, m.until, m.ny], [true, T("2026-07-01T13:30:00Z"), T("2026-07-01T20:00:00Z"), -240]);
+  assert.equal(S.nyToUtc(2027, 3, 12, 570), T("2027-03-12T14:30:00Z")); assert.equal(S.nyToUtc(2027, 3, 15, 570), T("2027-03-15T13:30:00Z"));
+  assert.equal(S.marketDay(2026, 12, 25), null); assert.equal(S.marketDay(2026, 12, 26), null, "土曜"); assert.deepEqual(S.marketDay(2026, 12, 24), [T("2026-12-24T14:30:00Z"), T("2026-12-24T18:00:00Z")]);
+  // 線に重なる取引時間(祝日は入らない。早じまいの日は短い)
+  const ses = S.marketSessions(T("2026-11-26T12:00:00Z"), T("2026-12-03T12:00:00Z")); assert.equal(ses.length, 4); assert.deepEqual(ses[0], [T("2026-11-27T14:30:00Z"), T("2026-11-27T18:00:00Z")]);
+  assert.deepEqual(S.marketSessions(5, 1), []); assert.deepEqual(S.marketSessions(NaN, 1), []);
+  // 休みの表: 日付の形・平日・重なりなし
+  for (const d of [...S.US_MARKET.holidays, ...S.US_MARKET.halfDays]) { assert.match(d, /^20\d\d-\d\d-\d\d$/); const wd = new Date(`${d}T12:00:00Z`).getUTCDay(); assert.ok(wd >= 1 && wd <= 5, d); }
+  assert.equal(new Set([...S.US_MARKET.holidays, ...S.US_MARKET.halfDays]).size, S.US_MARKET.holidays.length + S.US_MARKET.halfDays.length);
+  assert.ok(S.US_MARKET.holidays.some((d) => d.startsWith(String(S.US_MARKET.lastYear))));
+  assert.ok(new Date().getUTCFullYear() <= S.US_MARKET.lastYear, "休みの表(sdk/stockdata.mjs の US_MARKET)に、新しい年を足してください");
+  // ふつうの1週間で開いているのは 32.5時間(約19%)。画面の説明の数字
+  const wk = S.marketSessions(T("2026-12-07T05:00:00Z"), T("2026-12-14T05:00:00Z")); assert.equal(wk.reduce((a, x) => a + (x[1] - x[0]), 0) / 3600e3, 32.5); assert.equal(Math.round((32.5 / 168) * 100), 19);
+});
+
+test("夜の値動き: 起点は、閉まった時刻にいちばん近い点。月の印は、動きの大きい上から3つ", () => {
+  const close = 1_800_000_000_000;
+  assert.deepEqual(S.nightBase([[close - 600e3, 10], [close - 60e3, 11], [close + 240e3, 12]], close, 20 * 60e3), { p: 11, t: close - 60e3 });
+  assert.equal(S.nightBase([[close - 3600e3, 10]], close, 20 * 60e3), null, "遠すぎる点は、使わない"); assert.equal(S.nightBase([], close, 1e9), null); assert.equal(S.nightBase([[close, 0], "x"], close, 1e9), null);
+  const rows = [row(0, 0, { price: 101 }), row(1, 0, { price: 97 }), row(2, 0, { price: 100.04 }), row(3, 0, { price: 100.6 }), row(4, 0, { price: 102 }), row(5, 0, { price: 0 }), row(6, 0, { price: 50 })];
+  const base = Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [`s${i}`, { p: 100 }])), m = S.nightMoves(rows, base);
+  assert.deepEqual([...m].map(([id, v]) => [id, v.move, v.moon]), [["s0", 1, true], ["s1", -3, true], ["s2", 0, false], ["s3", 0.6, false], ["s4", 2, true]], "値段や起点の無い銘柄は、出さない。下がった銘柄も、動きの大きさで数える");
+  assert.equal(S.nightMoves(rows, null).size, 0); assert.equal(S.US_MARKET.top, 3);
+});
+
+test("夜の値動きの取り方と窓口: 閉まっている間だけ・1銘柄に1回・値段は、閉まったあとに読んだもの", async () => {
+  const close = T("2026-12-02T21:00:00Z"), calls = [], saved = []; let t = T("2026-12-03T12:00:00Z"), fail = 0;
+  const cg = { get: async (p, q) => { calls.push([p, q.days]); if (fail) throw new CgError("x", { status: fail }); const i = Number(/\/s(\d)\//.exec(p)[1]); return { prices: [[close - 300e3, 99], [close, 100], [close + 300e3, 100.5], [t, 100 + i]] }; } };
+  const rows = [0, 1, 2, 3, 4].map((i) => row(i, i, { price: 100 + i })), K = nightKeeper(cg, { now: () => t, save: () => saved.push(1) }); // 閉まった時は 100。いまは 100〜104
+  assert.equal(K.view(rows, t).moves.size, 0, "起点を取るまでは、出さない");
+  assert.equal(await K.ensure(rows), true); assert.equal(calls.length, 5); assert.ok(calls.every(([p, d]) => /^\/coins\/s\d\/market_chart$/.test(p) && d === 1), "閉まって1日までは、5分ごとの線");
+  assert.equal(await K.ensure(rows), false); assert.equal(calls.length, 5, "同じ夜に、同じ銘柄を2度は取らない"); assert.ok(saved.length >= 1);
+  let v = K.view(rows, t); assert.deepEqual([v.market.open, v.market.since, v.market.now], [false, close, t]);
+  assert.deepEqual([...v.moves].map(([id, x]) => [id, x.move, x.moon]), [["s0", 0, false], ["s1", 1, false], ["s2", 2, true], ["s3", 3, true], ["s4", 4, true]]);
+  assert.equal(K.view(rows, close - 1).moves.size, 0, "閉まる前に読んだ値段では、出さない");
+  // 窓口: 一覧・引く・銘柄のページ。止めると、何も足さない
+  let on = true, x = 0; const api = tryApi({ cg: fakeCg().cg, lineup: () => rows, asOf: () => t, logos: () => true, on: () => true, seen: () => {}, view: new Map(), rule: () => ({}), app: "/app", night: K, nightOn: () => on }, { rand: (n) => x++ % n, now: () => t });
+  const L = api.list(); assert.equal(L.market.open, false); assert.deepEqual(L.lineup.filter((r) => r.moon).map((r) => r.id).sort(), ["s2", "s3", "s4"]); assert.equal(L.lineup.find((r) => r.id === "s1").night, 1);
+  assert.deepEqual(api.pull().results.filter((r) => r.moon).map((r) => r.id).sort(), ["s2", "s3", "s4"], "月の印の銘柄を引くと、カードにも印が付く");
+  const D = await api.detail("s4", 7); assert.deepEqual(D.night, { p: 100, t: close, move: 4, moon: true }); assert.equal(D.market.since, close); assert.ok(Array.isArray(D.sessions));
+  on = false; assert.equal(api.list().market, null); assert.ok(api.list().lineup.every((r) => r.night === undefined && !r.moon)); assert.ok(api.pull().results.every((r) => !r.moon)); assert.equal((await api.detail("s4", 7)).night, undefined);
+  // 開いている間: 出さない。取りにも行かない
+  t = T("2026-12-03T15:00:00Z"); v = K.view(rows, t); assert.equal(v.market.open, true); assert.equal(v.moves.size, 0); assert.equal(await K.ensure(rows), false); assert.equal(calls.length, 5);
+  // 次に閉まったら、起点を取り直す。閉まってすぐは、線に数字が入るのを待つ
+  t = T("2026-12-03T21:01:00Z"); assert.equal(await K.ensure(rows), false); assert.equal(K.state.close, T("2026-12-03T21:00:00Z")); assert.deepEqual(K.state.base, {}); assert.equal(calls.length, 5);
+  t = T("2026-12-03T21:10:00Z"); assert.equal(await K.ensure(rows), true); assert.equal(calls.length, 10); assert.equal(K.state.base.s3.p, 103);
+  // 週末(閉まって1日より後)は、1時間ごとの線。その時刻の点が無ければ、起点にしない。少し待ってから、やり直す
+  t = T("2026-12-06T12:00:00Z"); assert.equal(await K.ensure(rows), false); assert.equal(calls.length, 15); assert.ok(calls.slice(10).every(([, d]) => d === 7)); assert.equal(K.view(rows, t).moves.size, 0);
+  assert.equal(await K.ensure(rows), false); assert.equal(calls.length, 15, "取れなかった銘柄は、すぐには取り直さない");
+  t += S.US_MARKET.retryMs; fail = 429; assert.equal(await K.ensure(rows), false); assert.equal(calls.length, 16, "呼び出しが多すぎると言われたら、そこでやめる");
 });
 
 test("回数の数え方: 1分に max 回まで", () => {
