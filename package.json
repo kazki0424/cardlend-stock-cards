@@ -1,0 +1,14 @@
+{
+  "name": "cardlend-stock-cards",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tokenized stocks on Solana, as collectible cards. A free pack whose colors follow each stock's 24-hour price move. Data by CoinGecko API.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node scripts/try-server.mjs",
+    "test": "node --test tests/stockcards.test.mjs"
+  }
+}

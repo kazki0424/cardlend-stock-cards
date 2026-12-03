@@ -1,0 +1,144 @@
+// 株カード(お試しページ)のテスト。公開用のリポジトリにも入れる(このファイルは、公開するファイルだけを読む)。
+// English: unit tests for the stock-card data rules, the CoinGecko client and the trial page's server actions. Run with: npm test
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as S from "../sdk/stockdata.mjs";
+import { cgClient, CgError, stockFetchFull, stockFetchLight, stockPage, CG_HOSTS } from "../scripts/coingecko.mjs";
+import { tryApi, TryError, rateLimiter } from "../scripts/try-core.mjs";
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (...p) => fs.readFileSync(path.join(root, ...p), "utf8");
+const A = (n) => "Stk" + String(n).padStart(2, "0").replace(/\d/g, (d) => "abcdefghij"[d]) + "x".repeat(39); // Solana のアドレスの形をした見本(44文字。0・O・I・l は使えない)
+const row = (i, ch24, extra = {}) => ({ id: `s${i}`, symbol: `S${i}x`, name: `Stock ${i}`, type: "stock", address: A(i), price: 100 + i, ch24, ch7: ch24 * 2, liq: 1e6, vol: 1e6, img: null, ok: true, ...extra });
+
+test("色の段: 24時間の値動きの大きさの順(上がった・下がったは区別しない)", () => {
+  const rows = [row(1, 0.4), row(2, -6.2), row(3, 2.9), row(4, -4.1), row(5, 0.02), row(6, null), row(7, 1.8), row(8, -1.5), row(9, 1.1), row(10, 0.9), row(11, -0.6), row(12, 0.3)];
+  const k = S.moveRanks(rows);
+  assert.equal(k.get("s2"), 5, "いちばん動いた銘柄(下がっていても)が、レインボー"); assert.equal(k.get("s4"), 4); assert.deepEqual([k.get("s3"), k.get("s7")], [3, 3]); assert.deepEqual([k.get("s8"), k.get("s9"), k.get("s10")], [2, 2, 2]);
+  assert.equal(k.get("s5"), 1, "ほとんど動いていない銘柄は、白"); assert.equal(k.get("s6"), 1, "値動きが分からない銘柄は、白");
+  assert.deepEqual(S.rankCounts(k), { 1: 5, 2: 3, 3: 2, 4: 1, 5: 1 });
+  assert.equal(S.moveRanks([row(1, 0), row(2, 0.01)]).get("s2"), 1, "どれも動いていなければ、ぜんぶ白");
+  assert.deepEqual(S.rankCounts(S.moveRanks(Array.from({ length: 16 }, (_, i) => row(i, i + 1)))), { 1: 7, 2: 4, 3: 3, 4: 1, 5: 1 });
+  assert.equal(S.moveRanks([]).size, 0);
+  // 同じ大きさのときは、ID の順(だれが見ても、同じ色)
+  assert.equal(S.moveRanks([row(2, 3), row(1, -3)]).get("s1"), 5);
+});
+
+test("一覧: 動いた順に並ぶ。ロゴを切ると、絵の場所は出ない", () => {
+  const rows = [row(1, 0.4, { img: "https://assets.coingecko.com/a.png" }), row(2, -6.2, { img: "https://assets.coingecko.com/b.png" }), row(3, 2.9)];
+  const list = S.tryRows(rows);
+  assert.deepEqual(list.map((r) => r.id), ["s2", "s3", "s1"]); assert.deepEqual(list.map((r) => r.k), [5, 4, 3]);
+  assert.deepEqual(Object.keys(list[0]).sort(), ["ch24", "ch7", "id", "img", "k", "name", "price", "symbol", "type"], "アドレスや取引の数字は、一覧には出さない");
+  assert.equal(list[0].img, "https://assets.coingecko.com/b.png"); assert.ok(S.tryRows(rows, false).every((r) => r.img === null));
+});
+
+test("1パック: 5枚・同じ銘柄は入らない・どの銘柄も同じ割合", () => {
+  const list = S.tryRows(Array.from({ length: 12 }, (_, i) => row(i, (i % 2 ? -1 : 1) * (i + 1))));
+  let seed = 7; const rand = (n) => { seed = (seed * 16807) % 2147483647; return seed % n; };
+  const count = new Map();
+  for (let i = 0; i < 6000; i++) {
+    const p = S.tryPack(list, rand);
+    assert.equal(p.results.length, 5); assert.equal(new Set(p.results.map((r) => r.id)).size, 5);
+    assert.equal(p.best, Math.max(...p.results.map((r) => r.k))); assert.ok(p.results.every((r, j) => j === 0 || p.results[j - 1].k >= r.k), "上の色から並ぶ");
+    for (const r of p.results) count.set(r.id, (count.get(r.id) || 0) + 1);
+  }
+  for (const [id, n] of count) assert.ok(Math.abs(n / 6000 - 5 / 12) < 0.03, `${id}: ${n}`);
+  assert.equal(S.tryPack(list.slice(0, 3), rand).results.length, 3, "中身が5より少ないときは、ある分だけ");
+  assert.deepEqual(S.tryPack([], rand), { results: [], best: 1 });
+  assert.equal(S.tryPack(list, () => 999).results.length, 5, "乱数がおかしくても、落ちない"); assert.equal(S.tryPack(list, () => -3).results.length, 5);
+});
+
+test("CoinGecko の答えを、使う形にそろえる(形のおかしいものは、捨てる)", () => {
+  const tokens = S.cgIssuerTokens({ tokens: [{ id: "tesla-xstock", symbol: "tslax", name: "Tesla xStock", platforms: { solana: A(1), ethereum: "0xabc" } }, { id: "bad id", symbol: "x", platforms: { solana: A(2) } }, { id: "no-solana", symbol: "n", platforms: { ethereum: "0x1" } }, { id: "tesla-xstock", symbol: "dup", platforms: { solana: A(3) } }] }, "xstocks-ecosystem");
+  assert.deepEqual(tokens, [{ id: "tesla-xstock", symbol: "TSLAx", name: "Tesla xStock", address: A(1), issuer: "xstocks-ecosystem" }]);
+  const rwa = S.cgRwaIndex([{ id: "tesla", symbol: "TSLA", name: "Tesla", asset_type: "stock" }]);
+  const chain = S.cgOnchain({ data: [{ attributes: { address: A(1), price_usd: "412.3", total_reserve_in_usd: "4100000", volume_usd: { h24: "9800000" }, image_url: "https://assets.geckoterminal.com/t.png" } }, { attributes: { address: "nope" } }] });
+  const markets = S.cgMarkets([{ id: "tesla-xstock", current_price: 412.5, price_change_percentage_24h_in_currency: 0.76, price_change_percentage_7d_in_currency: 3.8, sparkline_in_7d: { price: [1, 2, 3] }, image: "https://coin-images.coingecko.com/x/missing_large.png" }]);
+  const [r] = S.stockRows(tokens, rwa, chain, markets);
+  assert.equal(r.name, "Tesla"); assert.equal(r.type, "stock"); assert.equal(r.price, 412.5); assert.equal(r.liq, 4100000); assert.equal(r.ch24, 0.76);
+  assert.equal(r.img, "https://assets.geckoterminal.com/t.png", "絵が無い印(missing)は使わず、もう1つのほうを使う");
+  for (const bad of ["http://assets.coingecko.com/a.png", "https://evil.example/a.png", "https://coingecko.com.evil.example/a.png", "javascript:alert(1)", "https://assets.coingecko.com/a.png\"onerror=\"x", ""]) assert.equal(S.stockImg(bad), null, bad);
+  const sel = S.stockSelect([{ ...r, id: "a", liq: 3e5, vol: 2e5 }, { ...r, id: "b", liq: 1e5 }, { ...r, id: "c", vol: 5e4 }, { ...r, id: "d", type: "commodity" }, { ...r, id: "e", price: null }]);
+  assert.deepEqual(sel.lineup, ["a"]); assert.deepEqual(Object.fromEntries(sel.rows.map((x) => [x.id, x.why])), { a: null, b: "liq", c: "vol", d: "type", e: "price" });
+});
+
+test("銘柄のページのデータ: 線・売買されている場所・さいきんの売買", () => {
+  assert.equal(S.cgChart({ prices: Array.from({ length: 500 }, (_, i) => [1e12 + i * 6e4, 100 + i]) }).length, S.STOCK_VIEW.points);
+  assert.deepEqual(S.cgChart({ prices: [[1, 2], ["x", 3], [4, -1], [5, 6]] }), [[1, 2], [5, 6]]);
+  const pools = S.cgPools({ data: [{ attributes: { address: A(5), name: "TSLAx / USDC", reserve_in_usd: "100", volume_usd: { h24: "7" } }, relationships: { dex: { data: { id: "raydium-clmm" } } } }, { attributes: { address: A(6), name: "TSLAx / SOL", reserve_in_usd: "900" }, relationships: { dex: { data: { id: "orca" } } } }, { attributes: { address: A(7), reserve_in_usd: "0" } }], included: [{ id: "orca", type: "dex", attributes: { name: "Orca" } }] });
+  assert.deepEqual(pools.map((p) => [p.dex, p.liq]), [["Orca", 900], ["Raydium clmm", 100]]);
+  const trades = S.cgTrades({ data: [{ attributes: { block_timestamp: "2026-12-01T00:00:10Z", kind: "buy", volume_in_usd: "12.345" } }, { attributes: { block_timestamp: "2026-12-01T00:00:20Z", kind: "sell", volume_in_usd: "5" } }, { attributes: { block_timestamp: "bad", kind: "buy", volume_in_usd: "1" } }, { attributes: { block_timestamp: "2026-12-01T00:00:30Z", kind: "swap", volume_in_usd: "1" } }] });
+  assert.deepEqual(trades.map((t) => [t.kind, t.usd]), [["sell", 5], ["buy", 12.35]]);
+  assert.equal(S.stockMove(100, 103.14), 3.1); assert.equal(S.stockMove(0, 5), null);
+});
+
+// CoinGecko の見本(呼ばれた場所を数える)
+function fakeCg({ fail = {} } = {}) {
+  const calls = [];
+  const fetchFn = async (url, opt) => {
+    const u = new URL(url), p = u.pathname.replace("/api/v3", ""); calls.push({ p, key: opt.headers["x-cg-pro-api-key"] || opt.headers["x-cg-demo-api-key"], host: u.host });
+    const send = (status, body) => ({ ok: status < 400, status, json: async () => body });
+    for (const [k, v] of Object.entries(fail)) if (p.includes(k)) return send(v, { status: { error_code: v } });
+    if (p.startsWith("/rwas/issuers/")) return send(200, { tokens: Array.from({ length: 8 }, (_, i) => ({ id: `s${i}`, symbol: `s${i}x`, name: `Stock ${i} xStock`, platforms: { solana: A(i) } })) });
+    if (p === "/rwas/markets") return send(200, Array.from({ length: 8 }, (_, i) => ({ id: `u${i}`, symbol: `s${i}`, name: `Stock ${i}`, asset_type: i === 7 ? "commodity" : "stock" })));
+    if (p.includes("/tokens/multi/")) return send(200, { data: p.split("/multi/")[1].split(",").map((a, i) => ({ attributes: { address: a, price_usd: String(50 + i), total_reserve_in_usd: i === 6 ? "1000" : "900000", volume_usd: { h24: "800000" } } })) });
+    if (p === "/coins/markets") return send(200, u.searchParams.get("ids").split(",").map((id, i) => ({ id, current_price: 50 + i, price_change_percentage_24h_in_currency: (i % 2 ? -1 : 1) * (i + 1) * 0.7, price_change_percentage_7d_in_currency: i, sparkline_in_7d: { price: [1, 2, 3] } })));
+    if (p.endsWith("/market_chart")) return send(200, { prices: [[1, 10], [2, 11]] });
+    if (p.endsWith("/pools")) return send(200, { data: [{ attributes: { address: A(50), name: "P", reserve_in_usd: "5000", volume_usd: { h24: "100" } }, relationships: { dex: { data: { id: "meteora" } } } }] });
+    if (p.endsWith("/trades")) return send(200, { data: [{ attributes: { block_timestamp: new Date().toISOString(), kind: "buy", volume_in_usd: "3" } }] });
+    return send(404, {});
+  };
+  return { calls, cg: cgClient({ key: "test-key", fetchFn, gapMs: 0 }) };
+}
+
+test("データの取り方: 中身の見直し → 値段の読み直し。鍵は、ヘッダーにだけ付ける", async () => {
+  const { cg, calls } = fakeCg(), full = await stockFetchFull(cg);
+  assert.equal(full.tokens, 8); assert.equal(full.lineup.length, 6, "厚みが足りない銘柄と、株でも ETF でもない銘柄は、入らない");
+  assert.deepEqual(calls.map((c) => c.p.replace(/multi\/.*/, "multi/…")), ["/rwas/issuers/xstocks-ecosystem", "/rwas/markets", "/onchain/networks/solana/tokens/multi/…", "/coins/markets"]);
+  assert.ok(calls.every((c) => c.key === "test-key" && c.host === new URL(CG_HOSTS.pro).host));
+  const n = calls.length; await stockFetchLight(cg, full.rows); assert.equal(calls.length, n + 2, "値段の読み直しは、2回の呼び出し");
+  await assert.rejects(() => stockFetchFull(fakeCg({ fail: { "/rwas/issuers/": 429 } }).cg), (e) => e instanceof CgError && e.retry && !/test-key/.test(e.message));
+});
+
+test("お試しページの窓口: 一覧・引く・銘柄のページ。記録は、書かない", async () => {
+  const { cg, calls } = fakeCg(), rows = (await stockFetchFull(cg)).rows.filter((r) => r.ok); let at = Date.now(), open = true, seen = 0, logos = true;
+  const view = new Map(), src = { cg, lineup: () => rows, asOf: () => at, logos: () => logos, on: () => open, seen: () => { seen++; }, view, rule: () => ({ minLiq: 1, minVol: 2, hour: 9 }), app: "/app" };
+  let x = 0; const api = tryApi(src, { rand: (n) => x++ % n });
+  const L = api.list();
+  assert.equal(L.ready, true); assert.equal(L.lineup.length, 6); assert.equal(L.pack, 5); assert.equal(L.perDay, 3); assert.equal(L.lineup[0].k, 5); assert.equal(Object.values(L.counts).reduce((a, b) => a + b, 0), 6);
+  assert.ok(Math.abs(L.lineup[0].ch24) >= Math.abs(L.lineup[1].ch24)); assert.ok(!JSON.stringify(L).includes(A(0).slice(0, 8)), "トークンのアドレスは、一覧に出さない");
+  const P = api.pull(); assert.equal(P.results.length, 5); assert.equal(new Set(P.results.map((r) => r.id)).size, 5); assert.equal(P.best, Math.max(...P.results.map((r) => r.k)));
+  assert.ok(P.results.every((r) => L.lineup.find((q) => q.id === r.id).k === r.k), "引いたカードの色は、一覧の色と同じ");
+  // 銘柄のページ: 中身の銘柄だけ。同じ銘柄を2回開いても、CoinGecko を呼ぶのは1回ずつ
+  const n = calls.length, D = await api.detail(rows[0].id, "30"); assert.equal(D.days, 30); assert.equal(D.chart.length, 2); assert.equal(D.pools[0].dex, "Meteora"); assert.equal(D.trades.length, 1); assert.equal(D.mine, null);
+  assert.match(D.link, /^https:\/\/www\.geckoterminal\.com\/solana\/pools\//); assert.ok(!/jup\.ag|raydium\.io|swap/i.test(JSON.stringify(D)), "買う画面へのリンクは、作らない");
+  await api.detail(rows[0].id, 30); assert.equal(calls.length, n + 3, "2回めは、覚えているものを返す");
+  assert.equal((await api.detail(rows[0].id, "999")).days, 7, "日数は、1・7・30 だけ");
+  await assert.rejects(() => api.detail("s7", 7), (e) => e instanceof TryError && e.status === 404, "中身に無い銘柄は、見られない");
+  await assert.rejects(() => api.detail("../../etc", 7), TryError);
+  // 取れなかった部分は、空で返す(ほかの部分は出す)
+  const bad = fakeCg({ fail: { "/pools": 500 } }), api2 = tryApi({ ...src, cg: bad.cg, view: new Map() }), D2 = await api2.detail(rows[1].id, 1);
+  assert.deepEqual(D2.miss, ["pools"]); assert.equal(D2.chart.length, 2); assert.deepEqual(D2.pools, []); assert.equal(D2.link, null);
+  // ロゴを切る・データが古い・閉じている
+  logos = false; assert.ok(api.list().lineup.every((r) => r.img === null)); logos = true;
+  at = Date.now() - S.STOCK_DATA.staleMs - 1; assert.equal(api.list().ready, false); assert.throws(() => api.pull(), (e) => e instanceof TryError && e.status === 503); at = Date.now();
+  open = false; assert.deepEqual(api.list(), { off: true }); assert.throws(() => api.pull(), (e) => e.status === 404); await assert.rejects(() => api.detail(rows[0].id, 7), (e) => e.status === 404);
+  assert.ok(seen > 0);
+});
+
+test("回数の数え方: 1分に max 回まで", () => {
+  const tooMany = rateLimiter(60e3); for (let i = 0; i < 3; i++) assert.equal(tooMany("a", 3), false);
+  assert.equal(tooMany("a", 3), true); assert.equal(tooMany("b", 3), false);
+});
+
+test("ページ: データの出どころを書く。鍵は、どこにも書かない", () => {
+  const page = read("web", "try.html"), all = page + read("scripts", "try-server.mjs") + read("scripts", "try-core.mjs") + read("scripts", "coingecko.mjs") + read("sdk", "stockdata.mjs");
+  assert.match(page, /Data by <b>CoinGecko API<\/b>/); assert.ok(!/CG-[A-Za-z0-9]{20,}/.test(all) && !/COINGECKO_API_KEY=[A-Za-z0-9]/.test(all));
+  assert.ok(!/x-cg-(pro|demo)-api-key/.test(page) && !/pro-api\.coingecko\.com|api\.coingecko\.com/.test(page), "画面は、CoinGecko を直接は呼ばない(サーバーだけが呼ぶ)");
+  assert.match(page, /fetch\(path, post \? \{ method: "POST"/); assert.equal((page.match(/\/api\/try/g) || []).length >= 3, true);
+  assert.deepEqual([...new Set([...page.matchAll(/localStorage\.setItem\(([^,]+),/g)].map((m) => m[1]))].sort(), ["\"cardlend_sfx\"", "TY_KEY"], "ブラウザに残すのは、音の入・切と、引いたカードだけ");
+  assert.match(page, /お試しです。ごほうびは、つきません。/); assert.ok(!/稼げる|必ずもらえる|利回り|配当|値上がり/.test(page), "もうけを約束することばは、書かない");
+});

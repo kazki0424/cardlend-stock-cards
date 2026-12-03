@@ -1,0 +1,96 @@
+// お試しページを、それだけで動かす小さなサーバー(screen119)。本体のゲーム(scripts/web.mjs)が無くても、株カードのお試しページだけを出せる。
+// English: a small standalone server for the stock-card trial page. It needs only Node.js 20+ and a CoinGecko API key.
+//
+//   COINGECKO_API_KEY=(あなたの鍵) node scripts/try-server.mjs      →  http://localhost:8787
+//
+// 設定(環境変数):
+//   COINGECKO_API_KEY  CoinGecko API の鍵(必ず要る)。サーバーの中だけで使う。画面にも、記録(ログ)にも、出さない
+//   COINGECKO_PLAN     "demo" にすると、無料の鍵の接続先を使う(はじめは "pro"。合わないときは、自動で1度だけ切りかえる)
+//   PORT               待ち受ける番号(はじめは 8787)
+//   PUBLIC             "1" にすると、外からも開ける(Render などに置くとき)。はじめは、このコンピューターの中からだけ
+//   APP_URL            「ゲームへ」のボタンの行き先(はじめは https://cardlend.io/app)
+//   COINGECKO_BASE     接続先の付けかえ(手元の確かめ用の見本サーバー。ふだんは使わない)
+//
+// データの取り方: 起動したときと、毎日 9:00(日本時間)に、中身(どの銘柄をカードにするか)を見直す。値段は、だれかが見ている間だけ、10分ごとに読み直す。
+// 記録は、どこにも書かない(引いたカードは、見ている人のブラウザの中にだけ残る)。
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as S from "../sdk/stockdata.mjs";
+import { cgClient, stockFetchFull, stockFetchLight } from "./coingecko.mjs";
+import { tryApi, rateLimiter } from "./try-core.mjs";
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const KEY = (process.env.COINGECKO_API_KEY || "").trim(), BASE = process.env.COINGECKO_BASE ? process.env.COINGECKO_BASE.replace(/\/+$/, "") : null;
+const PORT = Number(process.env.PORT) || 8787, PUBLIC = process.env.PUBLIC === "1", APP_URL = /^https:\/\/[\w.-]+(\/[\w./-]*)?$/.test(process.env.APP_URL || "") ? process.env.APP_URL : "https://cardlend.io/app";
+if (!KEY && !BASE) { console.error("COINGECKO_API_KEY が入っていません。\n  COINGECKO_API_KEY=(あなたの鍵) node scripts/try-server.mjs\nSet COINGECKO_API_KEY to your CoinGecko API key and run again."); process.exit(1); }
+const scrub = (t) => (KEY.length >= 8 ? String(t).split(KEY).join("(鍵)") : String(t)); // 記録に鍵がまぎれても、消す
+
+const cg = cgClient({ key: KEY, plan: process.env.COINGECKO_PLAN === "demo" ? "demo" : "pro", base: BASE, gapMs: BASE ? 0 : 350 });
+let data = { at: 0, lightAt: 0, rows: [] }, busy = null, seenAt = 0, tryAt = 0, lineup = [];
+/** CoinGecko からデータを取る。full: 中身の見直し(1日1回)、light: 値段だけ。同時には1つだけ */
+function refresh(kind) {
+  if (busy) return busy;
+  const full = kind === "full" || !data.rows.length;
+  busy = (async () => {
+    const now = Date.now();
+    try {
+      if (full) { const r = await stockFetchFull(cg); data = { at: now, lightAt: now, rows: r.rows }; console.log(`中身を見直しました(発行元のトークン ${r.tokens}、入った銘柄 ${r.lineup.length})`); }
+      else { await stockFetchLight(cg, data.rows); data.lightAt = now; }
+      lineup = data.rows.filter((r) => r.ok);
+    } catch (e) { tryAt = now + (e?.status === 429 ? 10 : 3) * 60e3; console.error(scrub(`データを取れませんでした(${full ? "中身の見直し" : "値段"}): ${String(e?.message || e).slice(0, 160)}`)); }
+    finally { busy = null; }
+  })();
+  return busy;
+}
+function tick() {
+  if (busy) return; const now = Date.now(); if (now < tryAt) return;
+  const kind = S.stockRefreshDue(now, data.at) ? "full" : now - seenAt < 15 * 60e3 && now - data.lightAt >= S.STOCK_DATA.lightMs ? "light" : null;
+  if (kind) refresh(kind);
+}
+const core = tryApi({ cg, lineup: () => lineup, asOf: () => data.lightAt, logos: () => process.env.LOGOS !== "off", on: () => true, view: new Map(), app: APP_URL,
+  seen: () => { seenAt = Date.now(); if (seenAt - data.lightAt >= S.STOCK_DATA.lightMs) tick(); },
+  rule: () => ({ minLiq: S.STOCK_DATA.minLiq, minVol: S.STOCK_DATA.minVol, hour: S.STOCK_DATA.refreshHourJst }) });
+
+// 出してよいファイル(決めたものだけ)
+const FILES = { "/": "try.html", "/try": "try.html", "/try/": "try.html", "/i18n.js": "i18n.js", "/i18n/try-en.js": "i18n/try-en.js", "/i18n/try-zh.js": "i18n/try-zh.js", "/i18n/try-ko.js": "i18n/try-ko.js", "/brand/cardlend-mark.png": "brand/cardlend-mark.png" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".png": "image/png" };
+const tooMany = rateLimiter(), json = (v) => JSON.stringify(v);
+// 接続元の見分け方。中継(Render・Cloudflare)の後ろで動いているとき(RENDER が入っているか、TRUST_PROXY=1)だけ、中継が付けた値を使う:
+// cf-connecting-ip、なければ X-Forwarded-For のいちばん後ろ(先頭は、利用者が自分で書き込めるので信じない)。それ以外は、接続そのものの相手
+const IP_OK = /^[0-9a-fA-F:.]{3,45}$/, PROXIED = !!process.env.RENDER || process.env.TRUST_PROXY === "1";
+function ipOf(req) {
+  if (PROXIED) { const h = String(req.headers["cf-connecting-ip"] || "").trim(); if (IP_OK.test(h)) return h; const last = String(req.headers["x-forwarded-for"] || "").split(",").pop().trim(); if (IP_OK.test(last)) return last; }
+  return req.socket.remoteAddress || "?";
+}
+const sameOrigin = (req) => { try { return new URL(req.headers.origin || "").host === req.headers.host; } catch { return false; } };
+const BUSY = "操作が多すぎます。1分ほど待ってから、もう一度お試しください。";
+
+const server = http.createServer(async (req, res) => {
+  const reply = (code, body, type = "application/json; charset=utf-8", cache = "no-store") => { res.writeHead(code, { "content-type": type, "cache-control": cache, "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "strict-origin-when-cross-origin", "content-security-policy": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" }); res.end(typeof body === "string" ? scrub(body) : body); };
+  try {
+    const url = new URL(req.url, "http://localhost"), p = url.pathname, post = req.method === "POST", ip = ipOf(req);
+    if (p === "/healthz") return reply(200, "ok", "text/plain; charset=utf-8");
+    if (p.startsWith("/api/")) {
+      if (tooMany(`a:${ip}`, 120)) return reply(429, json({ error: BUSY }));
+      if (!post && req.method !== "GET") return reply(405, json({ error: "使えない方法です。" }));
+      if (post && (!/^application\/json/.test(req.headers["content-type"] || "") || !sameOrigin(req))) return reply(403, json({ error: "この画面からの操作だけを受け付けます。" }));
+      const fail = (e, text) => reply(e?.explained ? e.status : 502, json({ error: e?.explained ? e.message : text }));
+      if (p === "/api/try" && !post) return reply(200, json(core.list()));
+      if (p === "/api/try/pull" && post) { if (tooMany(`p:${ip}`, S.TRY.perMin)) return reply(429, json({ error: BUSY })); try { return reply(200, json(core.pull())); } catch (e) { return fail(e, "引けませんでした。少し待ってから、もう一度お試しください。"); } }
+      if (p === "/api/try/stock" && !post) { if (tooMany(`k:${ip}`, S.TRY.viewPerMin)) return reply(429, json({ error: BUSY })); try { return reply(200, json(await core.detail(url.searchParams.get("id"), url.searchParams.get("days")))); } catch (e) { return fail(e, "銘柄のデータを読み込めませんでした。少し待ってから、もう一度お試しください。"); } }
+      return reply(404, json({ error: "見つかりません。" }));
+    }
+    if (req.method !== "GET" && req.method !== "HEAD") return reply(405, "使えない方法です", "text/plain; charset=utf-8");
+    if (p === "/app" || p === "/app/") { res.writeHead(302, { location: APP_URL, "cache-control": "no-store" }); return res.end(); } // 「ゲームへ」は、本体のゲームへ送る
+    const rel = FILES[p]; if (!rel) return reply(404, "見つかりません", "text/plain; charset=utf-8");
+    const file = path.join(root, "web", rel); if (!fs.existsSync(file)) return reply(404, "見つかりません", "text/plain; charset=utf-8");
+    return reply(200, fs.readFileSync(file), TYPES[path.extname(file)], path.extname(file) === ".png" ? "public, max-age=3600" : "no-store");
+  } catch (e) { reply(500, json({ error: "読み取りに失敗しました。" })); console.error(scrub(String(e?.message || e).slice(0, 200))); }
+});
+server.on("error", (e) => { console.error(e.code === "EADDRINUSE" ? `ポート${PORT}は使用中です。PORT=8788 のように、別の番号を付けて、もう一度実行してください。` : `起動に失敗しました: ${e.message}`); process.exit(1); });
+process.on("unhandledRejection", (e) => { console.error(scrub(`思わぬまちがい: ${String(e?.message || e).slice(0, 200)}`)); });
+await refresh("full");
+setInterval(tick, 60e3).unref?.();
+server.listen(PORT, PUBLIC ? "0.0.0.0" : "127.0.0.1", () => console.log(PUBLIC ? `株カードのお試しページを起動しました: ポート ${PORT}` : `株カードのお試しページを開きました: http://localhost:${PORT}\n止めるときは Control + C を押します。`));

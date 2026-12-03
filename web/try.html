@@ -1,0 +1,529 @@
+<!doctype html>
+<!-- 自動で作ったファイルです(scripts/try-build.mjs)。直すときは web/try.src.html か、本体(web/index.html)の株カードの部品を直して、作り直します。 -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script src="/i18n.js" data-dict="/i18n/try-"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Tokenized stocks on Solana, as cards. Pull a free pack with no login. Card colors follow each stock's 24-hour price move. Data by CoinGecko API.">
+<link rel="icon" type="image/png" href="/brand/cardlend-mark.png">
+<title>CARDLEND Stock Cards</title>
+<style>
+/* お試しページ(screen119)。ここは web/try.src.html(ひな形)。「@css」「@js」の印のところに、本体(web/index.html)の株カードの部品を、scripts/try-build.mjs が写して、web/try.html を作る */
+:root{
+  --paper:#FFFFFF; --wash:#F5F6F7; --ink:#16181D; --sub:#5C6370; --line:#E3E5E9; --line2:#C9CDD4;
+  --label:#C8102E; --labelbg:#FCEBEE;
+  --num:"Avenir Next","Helvetica Neue","Hiragino Sans",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;line-height:1.65;font-size:15px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+a{color:inherit}
+:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+header.top{border-bottom:3px solid var(--label);background:var(--paper);position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;min-height:60px;padding:0 20px}
+.logo{font-family:var(--num);font-weight:700;font-size:19px;letter-spacing:.14em;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:inherit}.logo img{width:24px;height:24px;flex:none}
+.langslot{margin-left:auto;display:flex;align-items:center}
+.btn{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--line2);background:var(--paper);font-weight:600;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:hover:not(:disabled){background:#2B2F38}
+header.top .btn{min-height:38px;padding:0 14px;font-size:14px}
+.lead{color:var(--sub);font-size:13px;margin:0}
+.rb-q{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:var(--paper);font:700 17px/1 var(--num);color:var(--ink)}.rb-q:hover{border-color:var(--ink)}
+.empty{display:grid;place-content:center;justify-items:center;gap:10px;min-height:130px;border:1px dashed var(--line2);border-radius:10px;color:var(--sub);font-size:14px;text-align:center;padding:16px}
+.err{background:var(--labelbg);color:var(--label);border-radius:6px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+dialog{border:0;border-top:4px solid var(--label);border-radius:10px;padding:0;width:min(440px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(22,24,29,.28);color:var(--ink)}
+dialog::backdrop{background:rgba(22,24,29,.45)}
+.dlg{padding:24px}
+.dlg h3{margin:0 0 6px;font-size:19px}
+.dlg p{margin:0 0 14px;color:var(--sub);font-size:14px}
+.dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+/* ---- ここから、本体(web/index.html)から写した部品 */
+:root{--rk2:#45B6FF;--rk3:#4FD06A;--rk4:#FF4B55;--rk5:linear-gradient(120deg,#FF4B55,#FFB02E,#FFE14D,#4FD06A,#45B6FF,#A070FF,#FF6AC1)}
+.gc{max-width:560px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.gc>*{min-width:0;margin:0}
+.gc-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.gc-h b{font-size:22px;font-weight:900;line-height:1.3}
+.gc-m{position:relative;border:2px solid var(--ink);border-radius:16px;background:linear-gradient(#FFF7CC,#FFE14D);padding:14px 12px 12px;margin-top:8px}
+.gc-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px;border:2px solid var(--ink);border-radius:12px;background:#fff}
+.gc-t{display:grid;place-content:center;justify-items:center;min-width:0;height:52px;border:2px solid var(--ink);border-radius:10px;background:#E9EBEE;font:900 12px/1.15 var(--num);overflow:hidden}.gc-t small{font:500 9px/1.2 var(--num);color:var(--sub)}.gc-t.t-real{background:var(--rk5);font-family:inherit}.gc-t{gap:1px}.gc-tl{position:relative;display:block;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;overflow:hidden}
+.gc-seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}.gc-seg button{min-height:44px;padding:4px 6px;border:0;border-radius:0;background:#fff;color:var(--ink);font-size:13px;font-weight:900;line-height:1.3}.gc-seg button+button{border-left:2px solid var(--ink)}.gc-seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.gc-m.g{background:linear-gradient(#E9F9DD,#9BE36D)}
+.gc-free{position:absolute;right:12px;top:-12px;background:var(--label);color:#fff;font-size:11px;font-weight:900;line-height:1.5;border-radius:999px;padding:2px 10px;border:2px solid var(--ink)}
+.gc-cnt{font-size:12px;color:var(--ink);font-weight:700;text-align:right;margin-top:8px}
+.gc-v{border:3px solid transparent;border-radius:14px;padding:8px 11px;background:linear-gradient(#fff,#fff) padding-box,var(--rk5) border-box}.gc-v{margin:0 0 8px}.gc-v .gc-vh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;font-weight:900}.gc-v .gc-vh b{font:900 18px/1.2 var(--num);white-space:nowrap}.gc-v small{display:block;font-size:11px;color:var(--sub);margin-top:5px}
+.gc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.gc-chip{display:inline-block;font:900 11px/1.5 var(--num);border:1.5px solid var(--ink);border-radius:999px;padding:1px 9px;background:#fff;white-space:nowrap}
+.gc-chip.t-n{background:#fff}.gc-chip.t-r{background:var(--rk2)}.gc-chip.t-sr{background:var(--rk3)}.gc-chip.t-lend{background:var(--rk4);color:#fff}.gc-chip.t-real{background:var(--rk5)}
+.gc-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.gc-btns .gc-full{grid-column:1 / -1}
+.gc-b{display:block;width:100%;min-height:54px;padding:6px 8px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font-weight:900;font-size:15px;line-height:1.3;text-align:center}
+.gc-b small{display:block;font-size:11px;font-weight:500;opacity:.85}.gc-b.k{background:var(--ink);color:#fff}.gc-b.f{background:var(--label);color:#fff}.gc-b:disabled{opacity:.4}.gc-b.s{min-height:44px;font-size:14px}
+.gc-cg{font-size:10.5px;color:var(--sub);text-align:right;margin:8px 0 0}.gc-cg b{color:var(--ink)}.gc-cg a{color:inherit;text-decoration:none}
+.gc-up{color:#0B7A3B}.gc-dn{color:var(--label)}
+.gc-box{border:2px solid var(--ink);border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.65;background:#fff;margin:0 0 8px}.gc-box.gc-w{background:#FFF0F3;border-color:var(--label)}.dlg p.gc-box{margin:0 0 8px}
+.gc-win{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border:3px solid transparent;border-radius:14px;padding:7px 9px 7px 11px;background:linear-gradient(#fff,#fff) padding-box,var(--rk5) border-box;color:var(--ink);font-size:13px}.gc-win b{font:900 15px/1.3 var(--num)}.gc-win small{display:block;font-size:11px;opacity:.8}.gc-win .btn{min-height:40px;border-color:var(--ink)}.gc-win em{font-style:normal;font-size:12px;font-weight:900;white-space:nowrap}
+.gc-card{position:relative;width:100%;max-width:290px;border:3px solid var(--ink);border-radius:20px;padding:9px;background:#E4E7EC;margin:14px auto 10px;color:var(--ink)}.gc-card.t-r{background:var(--rk2)}.gc-card.t-sr{background:var(--rk3)}.gc-card.t-lend{background:var(--rk4)}.gc-card.t-real{background:var(--rk5)}
+.gc-in{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:1px;border:2.5px solid var(--ink);border-radius:13px;background:#fff;padding:9px 12px 11px}.gc-top{display:flex;align-items:center;gap:8px;width:100%;min-height:22px}
+.gc-rar{font:900 12px/1.5 var(--num);background:var(--ink);color:#fff;border-radius:7px;padding:1px 8px;white-space:nowrap}
+.gs-bars{display:inline-flex;align-items:flex-end;gap:2px;height:17px;padding-left:3px}.gs-bars i{display:block;width:8px;border:1.5px solid var(--ink);border-radius:1px;background:#fff;transform:skewX(-13deg)}.gs-bars i:nth-child(1){height:7px}.gs-bars i:nth-child(2){height:9.5px}.gs-bars i:nth-child(3){height:12px}.gs-bars i:nth-child(4){height:14.5px}.gs-bars i:nth-child(5){height:17px}
+.gs-bars i.on:nth-child(1){background:#AEB4BF}.gs-bars i.on:nth-child(2){background:var(--rk2)}.gs-bars i.on:nth-child(3){background:var(--rk3)}.gs-bars i.on:nth-child(4){background:var(--rk4)}.gs-bars i.on:nth-child(5){background:var(--rk5)}
+.gc-badge{position:relative;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;border:3px solid var(--ink);background:#fff;margin:2px auto 0;font:900 19px/1 var(--num);letter-spacing:.01em;overflow:hidden}.gc-lg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff;border-radius:50%}
+.gc-card h4{font:900 27px/1.2 var(--num);margin:3px 0 0;text-align:center;overflow-wrap:anywhere}.gc-card .gc-tk{font-size:12px;font-weight:500;color:var(--sub);text-align:center;margin:0;overflow-wrap:anywhere}
+.gc-sp{display:block;width:100%;height:40px;margin:3px 0 0}
+.gc-px{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;font:900 18px/1.3 var(--num);margin:1px 0 6px}.gc-px span{font-size:14px}
+.gc-pz{width:100%;border-radius:10px;background:var(--ink);color:#fff;font:900 21px/1.25 var(--num);text-align:center;padding:8px 6px;overflow-wrap:anywhere}.gc-pz b{display:block;font-size:17px;color:#FFE14D}.gc-pz small{display:block;font:500 11px/1.4 var(--num);opacity:.9}.gc-card.t-r .gc-pz{color:var(--rk2)}.gc-card.t-sr .gc-pz{color:var(--rk3)}.gc-card.t-lend .gc-pz{color:#FF8A91}
+.gc-stamp{position:absolute;right:-13px;top:-13px;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#C8102E;color:#fff;font-weight:900;font-size:15px;line-height:1;border:3px solid var(--ink);box-shadow:0 0 0 3px #fff;transform:rotate(12deg)}
+.gc-kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;font-size:13px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:9px 12px;margin:0}.gc-kv dt{margin:0}.gc-kv dd{margin:0;font-weight:900;text-align:right;font-family:var(--num);white-space:nowrap}
+.gc-ten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 10px}
+.gc-mini{display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;min-height:62px;padding:5px 2px;border:2px solid var(--ink);border-radius:10px;background:#E4E7EC;color:var(--ink);font:900 11px/1.2 var(--num);text-align:center;overflow:hidden}.gc-mini small{font:700 10px/1.2 var(--num)}
+.gc-ml{position:relative;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;overflow:hidden;font:900 11px/1 var(--num);font-style:normal}
+.gc-mini.t-r{background:var(--rk2)}.gc-mini.t-sr{background:var(--rk3)}.gc-mini.t-lend{background:var(--rk4)}.gc-mini.t-real{background:var(--rk5)}
+.gc-own{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 10px}.gc-own .gc-mini{min-height:78px;font-size:13px}.gc-own .gc-mini small{font-weight:500}
+.gc-tb{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;margin:4px 0 8px}.gc-tb .n{width:80px}.gc-tb.o .n{width:70px}.gc-tb .gc-chip{white-space:normal}.gc-tb td{overflow-wrap:anywhere}.gc-tb th,.gc-tb td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}.gc-tb th{font-size:11px;color:var(--sub);font-weight:700}.gc-tb td.n{text-align:right;font:900 13px/1.3 var(--num);white-space:nowrap}.gc-tb th.n{text-align:right}
+.dlg label.gc-ck,label.gc-ck{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;font-size:13px;font-weight:500;line-height:1.6;margin:10px 0;color:var(--ink)}.dlg label.gc-ck input,label.gc-ck input{width:22px;height:22px;min-height:0;margin:1px 0 0;padding:0}
+.gc-mini>*{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media (max-width:399px){.gc-ten .gc-mini{font-size:10px;letter-spacing:-.02em}.gc-ten .gc-mini small{font-size:9px}}
+@media (max-width:359px){.gc-ten{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.gc-own .gc-mini{font-size:12px}.gc-mini small{font-size:9px}.gc-badge{width:72px;height:72px;font-size:16px}.gc-b{font-size:14px}.gc-t{font-size:11px}}
+.gw{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;background:var(--wash);margin:12px 0 10px}
+.gw>span{font-size:12px;font-weight:900}.gw>b{font:900 30px/1.15 var(--num);grid-row:span 2;white-space:nowrap}.gw small{font-size:11.5px;color:var(--sub)}.gw small b,.gw small span{font:900 12px/1.3 var(--num)}.gw small.w{grid-column:1 / -1;border-top:1px solid var(--line2);margin-top:6px;padding-top:6px}
+.gc-own button.gc-mini{cursor:pointer;min-height:104px;gap:3px;padding:7px 3px;color:var(--ink);width:100%}.gc-own .gc-mini .mv{font:900 16px/1.2 var(--num);white-space:nowrap}.gc-own .gc-mini .mv.gc-up,.gc-own .gc-mini .mv.gc-dn{background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:0 7px}
+button.gc-t{color:var(--ink);padding:0;cursor:pointer;width:100%}
+.gk-h{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;align-items:center;margin:2px 0 10px}.gk-h .gc-badge{width:60px;height:60px;margin:0;font-size:13px}.gk-h h3{font:900 26px/1.2 var(--num);margin:0;overflow-wrap:anywhere}.gk-h small{font-size:12px;color:var(--sub)}
+.gk-p{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 0 10px}.gk-p>b{font:900 32px/1.1 var(--num)}.gk-p>span{font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap}.gk-p i{font:900 14px/1 var(--num);font-style:normal;margin-left:4px}
+.gk-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink);border-radius:10px;overflow:hidden;margin:0 0 8px}.gk-seg button{min-height:38px;border:0;border-radius:0;background:#fff;color:var(--ink);font-size:13px;font-weight:900;padding:0}.gk-seg button+button{border-left:2px solid var(--ink)}.gk-seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.gk-ch{position:relative;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:8px 8px 4px;margin:0 0 10px;min-height:146px}.gk-ch svg{display:block;width:100%;height:130px}.gk-ch.wait svg{opacity:.3}.gk-ch u{position:absolute;right:10px;font:700 10.5px/1 var(--num);color:var(--sub);text-decoration:none;background:rgba(255,255,255,.85);padding:1px 3px;border-radius:4px}.gk-ch u.hi{top:8px}.gk-ch u.lo{bottom:8px}.gk-ch .empty{padding:44px 8px;font-size:12.5px}
+.gk-my{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;border:3px solid transparent;border-radius:14px;padding:7px 11px;background:linear-gradient(#fff,#fff) padding-box,var(--rk5) border-box;margin:0 0 10px;font-size:12px;font-weight:900}.gk-my>b{font:900 22px/1.2 var(--num);grid-row:span 2}.gk-my small{font-size:11px;font-weight:500;color:var(--sub)}
+.gk-st{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 4px}.gk-st div{border:2px solid var(--ink);border-radius:12px;padding:7px 10px;background:#fff;min-width:0}.gk-st span{display:block;font-size:11px;font-weight:700;color:var(--sub)}.gk-st b{font:900 19px/1.25 var(--num)}
+.gk-tb{width:100%;border-collapse:collapse;font-size:12.5px;margin:0 0 4px;table-layout:fixed}.gk-tb td{padding:7px 3px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;text-align:left}.gk-tb td:first-child{font-weight:900}.gk-tb td.n{text-align:right;font:900 12.5px/1.3 var(--num);white-space:nowrap}.gk-tb td small{display:block;font-size:10.5px;color:var(--sub);font-weight:500;white-space:normal}
+.gk-buy{display:inline-block;min-width:38px;text-align:center;font-size:11px;font-weight:900;border-radius:999px;padding:1px 8px;border:1.5px solid var(--ink)}.gk-buy.b{background:#9BE36D}.gk-buy.s{background:#FFD0D6}
+@media (max-width:359px){.gc-own .gc-mini .mv{font-size:13px}.gc-own .gc-mini .mv.gc-up,.gc-own .gc-mini .mv.gc-dn{padding:0 5px}.gw>b{font-size:25px}.gk-p>b{font-size:28px}}
+.gk-ln{margin:10px 0}.gk-ln .btn{display:grid;place-items:center;min-height:44px;text-decoration:none}.gk-nt,.dlg p.gk-nt{font-size:11px;line-height:1.55;color:var(--sub);margin:0 0 6px}
+.gs{position:fixed;inset:0;z-index:60;overflow-x:hidden;overflow-y:auto;background:#0D0F13;color:#fff;display:grid;grid-template-columns:minmax(0,1fr);-webkit-tap-highlight-color:transparent;outline:0}
+.gs canvas{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.gs-top{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;z-index:2}.gs .bi-snd{position:static}
+.gs-skip{min-height:40px;padding:0 16px;border:2px solid #fff;border-radius:20px;background:rgba(7,7,10,.55);color:#fff;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.gs.done .gs-skip,.gs.done .gs-g0{display:none}.gs.off .gs-top,.gs.off .gs-g0{visibility:hidden}
+.gs-gauge{display:flex;align-items:flex-end;gap:7px;height:46px;padding-left:6px}.gs-gauge i{display:block;width:32px;border:2.5px solid;border-radius:2px;background:#1C1F26;transform:skewX(-11deg);transform-origin:bottom}
+.gs-gauge i:nth-child(1){height:18px;border-color:rgba(255,255,255,.55)}.gs-gauge i:nth-child(2){height:25px;border-color:rgba(69,182,255,.55)}.gs-gauge i:nth-child(3){height:32px;border-color:rgba(79,208,106,.55)}.gs-gauge i:nth-child(4){height:39px;border-color:rgba(255,75,85,.55)}.gs-gauge i:nth-child(5){height:46px;border-color:rgba(160,112,255,.55)}
+.gs-gauge i.on{border-color:#fff;animation:gsLit .32s ease-out}.gs-gauge i.on:nth-child(1){background:#fff;box-shadow:0 0 18px rgba(255,255,255,.7)}.gs-gauge i.on:nth-child(2){background:var(--rk2);box-shadow:0 0 18px rgba(69,182,255,.8)}.gs-gauge i.on:nth-child(3){background:var(--rk3);box-shadow:0 0 18px rgba(79,208,106,.8)}.gs-gauge i.on:nth-child(4){background:var(--rk4);box-shadow:0 0 18px rgba(255,75,85,.85)}.gs-gauge i.on:nth-child(5){background:var(--rk5);box-shadow:0 0 20px rgba(255,225,77,.85)}
+@keyframes gsLit{0%{transform:skewX(-11deg) scaleY(1)}45%{transform:skewX(-11deg) scaleY(1.45)}100%{transform:skewX(-11deg) scaleY(1)}}
+.gs-g0{position:fixed;left:50%;top:70vh;transform:translateX(-50%);z-index:1}
+.gs-res{position:relative;z-index:1;align-self:center;justify-self:center;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;width:min(340px,calc(100vw - 32px));padding:calc(58px + env(safe-area-inset-top)) 0 calc(18px + env(safe-area-inset-bottom))}.gs-res[hidden]{display:none}
+.gs-res>*{min-width:0;margin:0}.gs-ttl{font-size:21px;font-weight:900;line-height:1.3;text-align:center;color:#fff;text-shadow:0 2px 0 #16181D,0 0 12px rgba(0,0,0,.6)}
+.gs .gc-card{box-shadow:0 0 0 4px #fff;margin:4px auto 2px}.gs .gc-ten{width:100%;margin:4px 0;gap:8px}.gs .gc-mini{min-height:84px;gap:3px;box-shadow:0 0 0 2px #fff}.gs .gc-ml{width:28px;height:28px;font-size:12px}.gs .gc-mini.best{box-shadow:0 0 0 2px #fff,0 0 22px 4px rgba(255,255,255,.75)}.gs .gc-win{width:100%}
+.gs .gc-cg{color:#C9CDD4;margin:0;text-align:center}.gs .gc-cg b{color:#fff}.gs-note{font-size:12.5px;line-height:1.6;color:#fff;text-align:center;background:rgba(13,15,19,.6);border-radius:10px;padding:6px 10px}
+.gs-sum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 10px;width:100%;border-radius:14px;padding:9px 14px;background:#fff;color:var(--ink);font-size:13px;font-weight:900}.gs-sum b{font:900 20px/1.25 var(--num);margin-left:auto;white-space:nowrap}
+.gs-acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%}.gs-b{min-height:50px;padding:4px 8px;border:2px solid #fff;border-radius:25px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:900;font-size:15px;line-height:1.3;cursor:pointer}.gs-b.k{background:#fff;color:var(--ink)}.gs-b.y{background:#FFE14D;border-color:#FFE14D;color:var(--ink)}.gs-b:disabled{opacity:.4;cursor:default}
+.gs-res.in .gc-card{animation:gsCard .5s cubic-bezier(.2,1.4,.4,1) both}.gs-res.in .gc-pz{animation:gsPop .3s cubic-bezier(.2,1.4,.4,1) .63s both}.gs-res.in .gc-stamp{animation:gsStamp .26s ease-out .9s both}.gs-res.in .gs-ttl{animation:gsFade .3s .3s both}
+.gs-res.in .gc-ten .gc-mini{animation:gsCard .32s cubic-bezier(.2,1.4,.4,1) both}.gs-res.in .gs-late{animation:gsFade .3s 1.1s both}.gs-res.in .gs-late.t2{animation-delay:1.6s}.gs-res.in .gc-cg{animation:gsFade .3s 1.1s both}
+@keyframes gsCard{from{transform:translateY(30px) scale(.3,.25) rotate(-9deg);opacity:0}to{transform:none;opacity:1}}@keyframes gsPop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}@keyframes gsFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes gsStamp{from{transform:rotate(12deg) scale(2.4);opacity:0}to{transform:rotate(12deg);opacity:1}}
+@media (max-height:640px){.gs-res{gap:8px;padding-top:calc(52px + env(safe-area-inset-top))}.gs .gc-badge{width:66px;height:66px}.gs .gc-sp{height:30px}.gs-res .gs-gauge{transform:scale(.8);transform-origin:center}}
+@media (prefers-reduced-motion:reduce){.gs-gauge i.on{animation:none}}
+.tip-h{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:12px;font-weight:900;color:var(--sub)}.tip-h::after{content:"";flex:1;height:1px;background:var(--line)}.dlg p.tip-h{margin:14px 0 8px;color:var(--sub)}
+.bi-snd{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top));width:40px;height:40px;border:2px solid #fff;border-radius:50%;background:rgba(7,7,10,.55);display:grid;place-items:center;cursor:pointer;padding:0}
+.bi-snd svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.bi-snd svg path:first-child{fill:#fff}.bi-snd .x{display:none}.bi-snd[aria-pressed="false"] .w{display:none}.bi-snd[aria-pressed="false"] .x{display:block}
+/* ---- ここまで */
+/* ここから下が、お試しページだけの部品(ty-) */
+.ty{max-width:560px;margin:0 auto;padding:14px 14px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.ty-col{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}.ty-col>*{min-width:0;margin:0}
+.ty .gc-m{margin-top:8px}
+.ty-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border:2px solid var(--ink);border-radius:12px;background:#fff}
+.ty-t{display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;height:76px;border:2px solid var(--ink);border-radius:10px;background:#E4E7EC;color:var(--ink);font:900 12px/1.15 var(--num);padding:0 1px;overflow:hidden}
+.ty-t.k2{background:var(--rk2)}.ty-t.k3{background:var(--rk3)}.ty-t.k4{background:var(--rk4)}.ty-t.k5{background:var(--rk5)}
+.ty-t>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ty-t .mv,.gs .gc-mini small.mv{font:900 11px/1.4 var(--num);background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:0 6px;white-space:nowrap;color:var(--ink)}
+.ty-t .mv.gc-up,.gs .gc-mini small.mv.gc-up{color:#0B7A3B}.ty-t .mv.gc-dn,.gs .gc-mini small.mv.gc-dn{color:var(--label)}
+.ty-lg{display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:8px 12px;font-size:12.5px;font-weight:900;line-height:1.4}
+.ty-lg .gs-bars{height:22px;gap:3px;padding:0}.ty-lg .gs-bars i{width:13px}.ty-lg .gs-bars i:nth-child(1){height:9px}.ty-lg .gs-bars i:nth-child(2){height:12px}.ty-lg .gs-bars i:nth-child(3){height:15.5px}.ty-lg .gs-bars i:nth-child(4){height:19px}.ty-lg .gs-bars i:nth-child(5){height:22px}
+.ty-lg em{display:flex;align-items:center;gap:7px;font-style:normal;font-size:11px;color:var(--sub);white-space:nowrap}
+.ty-nt{font-size:11.5px;line-height:1.6;color:var(--sub);text-align:center}
+.ty-h2{font-size:15px;font-weight:900;margin:0 0 -2px;scroll-margin-top:76px;line-height:1.4}
+.ty .gw,.ty .gc-own{margin:0}
+.ty-add{display:grid;place-content:center;justify-items:center;gap:2px;min-height:104px;border:2px dashed var(--ink);border-radius:10px;background:#fff;color:var(--ink);font-size:12px;font-weight:900;line-height:1.3;padding:4px;text-align:center}.ty-add b{font:900 26px/1 var(--num)}
+.ty-add:disabled{border-color:var(--line2);color:var(--sub);opacity:1}
+.ty-slot{min-height:64px;border:2px dashed var(--line2);border-radius:10px;background:var(--wash)}.ty-slot:nth-child(n+4){display:none}
+.ty-in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;border:3px solid transparent;border-radius:14px;padding:10px 10px 10px 13px;background:linear-gradient(#fff,#fff) padding-box,var(--rk5) border-box;font-size:13px;font-weight:900;line-height:1.45}
+.ty-in small{display:block;font-size:11px;font-weight:500;color:var(--sub)}.ty-in .btn{border-color:var(--ink)}
+.ty-rk{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 10px}.ty-rk td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.ty-rk td.n{text-align:right;font-weight:900;white-space:normal;line-height:1.4}.ty-rk .gs-bars{vertical-align:middle;margin-right:6px}
+@media (min-width:900px){
+  .ty{max-width:1000px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start;padding-top:22px}
+  .ty-h2{display:flex;align-items:center;min-height:44px;margin:0}.ty-slot{min-height:104px}.ty-slot:nth-child(n+4){display:block}
+}
+@media (max-width:480px){header.top{padding:0 14px;gap:6px}.logo{font-size:17px;letter-spacing:.1em}header.top .btn{padding:0 12px}}
+@media (max-width:359px){.ty-t{font-size:11px;height:72px}.ty-t .mv{font-size:10px;padding:0 4px}.ty-lg{font-size:11.5px;padding:8px 9px}header.top{padding:0 10px}.logo{font-size:16px;letter-spacing:.06em}.logo img{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/" aria-label="CARDLEND" translate="no"><img src="/brand/cardlend-mark.png" alt="" width="24" height="24">CARDLEND</a>
+  <span class="langslot" data-langsel></span>
+  <a class="btn" id="appLink" href="/app">ゲームへ</a>
+</header>
+<main class="ty" id="main"><div class="empty">読み込んでいます…</div></main>
+<dialog id="dlg" aria-labelledby="dlgTitle"><div class="dlg" id="dlgBody"></div></dialog>
+<script>
+"use strict";
+// お試しページ(screen119): ログインなしで、株カードを1パック(5枚)引ける。色は、24時間の値動きの大きさの順(サーバーが CoinGecko API のデータから決める)。
+// ごほうびは、つかない。引いたカードは、このブラウザの中にだけ残る(サーバーには、記録を書かない)。
+const $ = (s, el = document) => el.querySelector(s);
+// ---- ここから、本体(web/index.html)から写した部品
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SFX = { ctx: null, on: (() => { try { return localStorage.getItem("cardlend_sfx") !== "0"; } catch { return true; } })() };
+const tipHead = (text) => `<p class="tip-h">${text}</p>`;
+const tipClose = `<div class="acts"><button class="btn primary" id="dlgClose">閉じる</button></div>`;
+const gcUsd = (v) => (v == null ? "–" : `$${Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+const gcBig = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M` : `$${Math.round(v / 1e3)}K`);
+const gcPct = (v) => (v == null ? "–" : `<span class="${v >= 0 ? "gc-up" : "gc-dn"}">${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}%</span>`);
+const gcCg = (asOf) => `<p class="gc-cg" translate="no"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by <b>CoinGecko API</b></a>${asOf ? ` · ${new Date(asOf).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}</p>`;
+const gcMiniLogo = (r, symbol) => `<i class="gc-ml" translate="no">${esc(String(symbol || "").slice(0, 1))}${gcLogo(r)}</i>`;
+const gcMove = (v) => (v == null ? `<span class="mv">–</span>` : `<span class="mv ${v >= 0 ? "gc-up" : "gc-dn"}">${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}%</span>`);
+const gkUsd = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M` : v >= 1e3 ? `$${Math.round(v / 1e3)}K` : `$${Math.round(v)}`);
+const gkAgo = (t, now) => { const m = Math.max(0, Math.round((now - t) / 60000)); return m < 1 ? "たったいま" : m < 60 ? `${m}分前` : `${Math.floor(m / 60)}時間前`; };
+function sfxWake() {
+  if (!SFX.on) return null;
+  try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; if (!SFX.ctx) SFX.ctx = new AC(); if (SFX.ctx.state !== "running") { const q = SFX.ctx.resume(); if (q && q.catch) q.catch(() => {}); } return SFX.ctx; } catch { return null; }
+}
+function gkChart(pts) {
+  if (!pts || pts.length < 2) return `<div class="gk-ch"><p class="empty">線のデータを、取れませんでした。</p></div>`;
+  const ys = pts.map((q) => q[1]), lo = Math.min(...ys), hi = Math.max(...ys), sp = hi - lo || 1, W = 320, H = 120, up = ys[ys.length - 1] >= ys[0];
+  const xy = pts.map((q, i) => `${(6 + ((W - 12) * i) / (pts.length - 1)).toFixed(1)},${(H - 8 - ((q[1] - lo) / sp) * (H - 16)).toFixed(1)}`).join(" ");
+  return `<div class="gk-ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="6,${H} ${xy} ${W - 6},${H}" fill="${up ? "rgba(79,208,106,.22)" : "rgba(255,75,85,.16)"}"/><polyline fill="none" stroke="#16181D" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${xy}"/></svg><u class="hi">${gcUsd(hi)}</u><u class="lo">${gcUsd(lo)}</u></div>`;
+}
+function gkHtml(d) {
+  const M = d.mine, day = (t) => { const x = new Date(t); return `${x.getMonth() + 1}/${x.getDate()}`; };
+  return `<div class="gk"><div class="gk-h"><div class="gc-badge" translate="no">${esc(d.symbol)}${gcLogo(d)}</div><div><h3 id="dlgTitle" translate="no">${esc(d.symbol)}</h3><small><span translate="no">${esc(d.name)}</span> · <span>${d.type === "etf" ? "ETF のトークン" : "株のトークン"}</span></small></div></div>
+    <div class="gk-p"><b>${gcUsd(d.price)}</b><span>24時間<i>${gcPct(d.ch24)}</i></span><span>7日<i>${gcPct(d.ch7)}</i></span></div>
+    <div class="gk-seg" role="group" aria-label="線の長さ">${[[1, "1日"], [7, "7日"], [30, "30日"]].map(([n, label]) => `<button type="button" data-gkdays="${n}" data-gkid="${esc(d.id)}" aria-pressed="${n === d.days}">${label}</button>`).join("")}</div>${gkChart(d.chart)}
+    ${M ? `<div class="gk-my"><span>もっているカード ×${M.n}</span><b>${gcPct(M.move)}</b>${M.p0 ? `<small>引いた時 ${gcUsd(M.p0)} · <span translate="no">${day(M.t0)}</span></small>` : ""}</div>` : ""}
+    <div class="gk-st"><div><span>取引の厚み</span><b>${d.liq > 0 ? gkUsd(d.liq) : "–"}</b></div><div><span>24時間の売買</span><b>${d.vol > 0 ? gkUsd(d.vol) : "–"}</b></div></div>
+    ${d.pools.length ? `${tipHead("売買されている場所(Solana)")}<table class="gk-tb"><tbody>${d.pools.map((q) => `<tr><td translate="no">${esc(q.dex)}<small>${esc(q.name)}</small></td><td class="n">${gkUsd(q.liq)}<small>厚み</small></td><td class="n">${gkUsd(q.vol)}<small>24時間の売買</small></td></tr>`).join("")}</tbody></table>` : ""}
+    ${d.trades.length ? `${tipHead("さいきんの売買(新しい順)")}<table class="gk-tb"><tbody>${d.trades.map((t) => `<tr><td>${gkAgo(t.t, d.now)}</td><td><span class="gk-buy ${t.kind === "buy" ? "b" : "s"}">${t.kind === "buy" ? "買い" : "売り"}</span></td><td class="n">${gcUsd(t.usd)}</td></tr>`).join("")}</tbody></table>` : ""}
+    ${d.link ? `<p class="gk-ln"><a class="btn" href="${esc(d.link)}" target="_blank" rel="noopener">GeckoTerminal で見る</a></p>` : ""}
+    <p class="gc-box gc-w">カードは、ゲームの中のカードです。株トークンの値段は、上がることも下がることもあります。</p>${d.logos ? `<p class="gk-nt">ロゴは、銘柄を見分けるための印です。各社とは、関係ありません。</p>` : ""}${gcCg(d.asOf)}</div>${tipClose}`;
+}
+// ---- ここまで
+const dlg = $("#dlg"), body = $("#dlgBody");
+const GS_RANK = { n: 1, r: 2, sr: 3, lend: 4, real: 5 }, GS_COL = [null, "#FFFFFF", "#45B6FF", "#4FD06A", "#FF4B55", null], GS_RGB = [null, "214,219,228", "69,182,255", "79,208,106", "255,75,85", "255,225,77"], GS_RB = ["#FF4B55", "#FFB02E", "#FFE14D", "#4FD06A", "#45B6FF", "#A070FF", "#FF6AC1"];
+const GS_SHUT = { fold: 260, black: 1300, beats: [660, 1110], line: 200, on: 150 };
+function gsPlan(k) {
+  const P = { land: 520, steps: [] }; let t = 720;
+  for (let to = 2; to <= Math.min(k, 3); to++) { P.steps.push({ to, hold: t, off: t + 520, up: t + 520, shut: false }); t += 990; }
+  if (k >= 4) { const off = t + 520, up = off + GS_SHUT.fold + GS_SHUT.black; P.steps.push({ to: k, hold: t, off, up, shut: true }); t = up + 470; }
+  P.last = t; P.open = t + 560; P.card = P.open + 130; P.prize = P.open + 760; P.end = P.open + 5200;
+  return P;
+}
+const gsGauge = (lit, cls = "") => `<div class="gs-gauge ${cls}" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= lit ? "on" : ""}"></i>`).join("")}</div>`;
+const gsBars = (k) => `<span class="gs-bars" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= k ? "on" : ""}"></i>`).join("")}</span>`;
+const gcLogo = (r) => (r && r.img ? `<img class="gc-lg" src="${esc(r.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-gclogo>` : "");
+document.addEventListener("error", (e) => { const t = e.target; if (!(t && t.tagName === "IMG" && t.dataset && "gclogo" in t.dataset)) return; const w = t.parentElement; t.remove(); if (w && w.classList.contains("gc-tl")) w.remove(); }, true);
+function gsSfx(ctx) {
+  const out = ctx.createGain(), comp = ctx.createDynamicsCompressor(), pre = ctx.createGain(); out.gain.value = 0.55; out.connect(comp); comp.connect(ctx.destination); pre.connect(out);
+  const env = (g, t, a, peak, d) => { g.gain.setValueAtTime(0.0001, t); if (a >= 0.3) g.gain.linearRampToValueAtTime(peak, t + a); else g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+  const tone = (to, type, f0, f1, t, a, d, peak) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + a + d); env(g, t, a, peak, d); o.connect(g); g.connect(to); o.start(t); o.stop(t + a + d + 0.05); };
+  const nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), ch = nb.getChannelData(0); let sd = 31337; for (let i = 0; i < ch.length; i++) { sd = (sd * 1103515245 + 12345) >>> 0; ch[i] = sd / 2147483648 - 1; }
+  const noise = (to, type, f0, f1, t, a, d, peak) => { const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = nb; n.loop = true; f.type = type; f.Q.value = 0.7; f.frequency.setValueAtTime(f0, t); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + a + d); env(g, t, a, peak, d); n.connect(f); f.connect(g); g.connect(to); n.start(t, (t * 7.3) % 0.9); n.stop(t + a + d + 0.05); };
+  const bell = (to, f, t, d, peak) => { tone(to, "sine", f, f, t, 0.004, d, peak); tone(to, "sine", f * 2.76, f * 2.76, t, 0.003, d * 0.3, peak * 0.4); };
+  const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const C5 = 523.25, E5 = 659.25, G5 = 783.99, B5 = 987.77, C6 = 1046.5, D6 = 1174.66, E6 = 1318.5, FS6 = 1479.98, G6 = 1567.98, C7 = 2093, UP = { 2: [E5, B5], 3: [G5, D6], 4: [B5, FS6], 5: [C6, G6] };
+  return {
+    drop(at) { noise(pre, "bandpass", 1800, 300, at + 0.06, 0.2, 0.2, 0.16); tone(pre, "sine", 150, 52, at + 0.52, 0.004, 0.2, 0.55); noise(pre, "highpass", 1200, 1200, at + 0.52, 0.002, 0.03, 0.18); },
+    run(at, T, k, ten) {
+      const s = (ms) => at + ms / 1000;
+      [...T.steps.map((st) => [st.hold, st.off]), [T.last, T.open]].forEach(([h0, h1], i) => { for (let x = h0; x < h1 - 30; x += 64) noise(pre, "highpass", 2200, 2200, s(x), 0.002, 0.014, 0.07 + (0.11 * (x - h0)) / (h1 - h0) + 0.015 * i); });
+      for (const st of T.steps) {
+        const up = s(st.up), to = st.to, v = 0.2 + 0.035 * to;
+        if (st.shut) {
+          const off = s(st.off); pre.gain.setValueAtTime(1, off - 0.001); pre.gain.setValueAtTime(0, off); pre.gain.setValueAtTime(1, up);
+          tone(out, "sine", 2900, 95, off, 0.002, 0.3, 0.5); tone(out, "sine", 4350, 140, off, 0.002, 0.15, 0.22); tone(out, "sine", 150, 45, off, 0.002, 0.1, 0.6); noise(out, "highpass", 3000, 3000, off, 0.001, 0.008, 0.4);
+          for (const bt of GS_SHUT.beats) { tone(out, "sine", 74, 40, off + bt / 1000, 0.004, 0.24, 0.9); tone(out, "sine", 62, 38, off + bt / 1000 + 0.12, 0.004, 0.2, 0.5); }
+          noise(out, "highpass", 900, 4000, up - 0.45, 0.43, 0.02, 0.16); tone(out, "sawtooth", 260, 1900, up - 0.45, 0.43, 0.02, 0.05);
+          tone(pre, "sine", 170, 34, up, 0.004, 1.0, 0.9); noise(pre, "lowpass", 7000, 150, up, 0.004, 0.6, 0.5);
+          if (to === 4) tone(pre, "sawtooth", B5 / 2, B5 / 2, up, 0.01, 0.3, 0.07);
+          if (to === 5) { [C6, E6, G6, C7].forEach((f, j) => bell(pre, f, up + 0.02 * j, 0.9, 0.14)); noise(pre, "highpass", 4000, 4000, up, 0.004, 1.2, 0.09); }
+        } else { noise(pre, "bandpass", 600, 5000, up - 0.05, 0.16, 0.1, 0.14); tone(pre, "sine", 120, 55, up, 0.004, 0.16, 0.4); }
+        bell(pre, UP[to][0], up, 0.42, v); bell(pre, UP[to][1], up + 0.075, 0.6, v * 1.1);
+      }
+      const op = s(T.open); noise(pre, "highpass", 1800, 1800, op - 0.03, 0.003, 0.16, 0.2);
+      if (k === 1) tone(pre, "triangle", 392, 392, op + 0.06, 0.004, 0.2, 0.2);
+      if (k === 2) { bell(pre, C5, op + 0.05, 0.5, 0.26); bell(pre, E5, op + 0.17, 0.7, 0.28); }
+      if (k === 3) { [C5, E5, G5, C6].forEach((f, j) => bell(pre, f, op + 0.05 + 0.09 * j, 0.7, 0.25)); for (let j = 0; j < 8; j++) bell(pre, [G6, C7, E6 * 2][j % 3], op + 0.5 + rnd(j) * 0.9, 0.3, 0.04); }
+      if (k === 4) { tone(pre, "sine", 170, 34, op, 0.004, 0.9, 0.8); [[C5, 0.1], [E5, 0.1], [G5, 0.1], [C6, 0.62]].forEach(([f, d], j) => { tone(pre, "sawtooth", f, f, op + 0.06 + 0.1 * j, 0.012, d, 0.06); bell(pre, f * 2, op + 0.06 + 0.1 * j, 0.5, 0.1); }); if (!ten) for (let j = 0; j < 14; j++) bell(pre, 2600 + rnd(j + 20) * 1600, op + 0.15 + rnd(j + 40), 0.16, 0.05); }
+      if (k === 5) {
+        tone(pre, "sine", 170, 34, op, 0.004, 1.3, 1); [C5, E5, G5, C6, E6, G6, C7].forEach((f, j) => bell(pre, f, op + 0.05 + 0.075 * j, 0.9, 0.2));
+        for (const f of [261.6, 329.6, 392, 523.25]) { tone(pre, "triangle", f, f, op + 0.5, 0.3, 2.3, 0.07); tone(pre, "triangle", f * 1.005, f * 1.005, op + 0.5, 0.3, 2.3, 0.05); }
+        noise(pre, "highpass", 5000, 5000, op, 0.004, 2.4, 0.07); for (let j = 0; j < 26; j++) bell(pre, [C6, E6, G6, C7, E6 * 2, G6 * 2][j % 6], op + 0.7 + rnd(j + 60) * 2.6, 0.4, 0.045);
+      }
+      if (ten) { for (let j = 0; j < ten.length; j++) { bell(pre, 480 + 170 * ten[j], s(T.card) + j * 0.11, 0.16, 0.1 + 0.03 * ten[j]); noise(pre, "highpass", 3000, 3000, s(T.card) + j * 0.11, 0.001, 0.012, 0.06); } bell(pre, E6, s(T.card) + 0.2 + ten.length * 0.11, 0.3, 0.16); bell(pre, C7, s(T.card) + 0.28 + ten.length * 0.11, 0.5, 0.16); }
+      else if (k === 1) noise(pre, "highpass", 1500, 1500, s(T.prize), 0.002, 0.02, 0.12);
+      else { bell(pre, E6, s(T.prize), 0.25, 0.13); bell(pre, k < 5 ? G6 : C7, s(T.prize) + 0.07, 0.45, 0.14); if (k === 5) { tone(pre, "sine", 130, 58, s(T.prize) + 0.4, 0.003, 0.14, 0.6); noise(pre, "highpass", 1500, 1500, s(T.prize) + 0.4, 0.002, 0.03, 0.2); } }
+    },
+    hush(sec = 0.03) { try { out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(0, ctx.currentTime, sec); } catch {} },
+  };
+}
+let gsNow = null;
+function gsDrop() { if (gsNow) gsNow.end(); }
+function gcStage() {
+  gsDrop();
+  const box = document.createElement("div"); box.className = "gs"; box.tabIndex = -1;
+  box.innerHTML = `<canvas aria-hidden="true"></canvas>${gsGauge(0, "gs-g0")}<div class="gs-top"><button type="button" class="bi-snd" aria-pressed="${SFX.on}" aria-label="効果音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button><button type="button" class="gs-skip">とばす</button></div><p class="sr" role="status">引いています…</p><div class="gs-res" hidden></div>`;
+  dlg.appendChild(box);
+  const cv = box.firstElementChild, g = cv.getContext("2d"), oc = document.createElement("canvas"), og = oc.getContext("2d"), g0 = box.querySelector(".gs-g0"), panel = box.querySelector(".gs-res"), TAU = Math.PI * 2, INK = "#16181D", PW = 300, PH = 420;
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, q) => a + (b - a) * q, seg = (t, a, d) => clamp((t - a) / d), eOut = (q) => 1 - Math.pow(1 - q, 3), eIn = (q) => q * q * q, eBack = (q) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(q - 1, 3) + c * Math.pow(q - 1, 2); }, rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const FONT = (w, px, it) => `${it ? "italic " : ""}${w} ${px}px "Avenir Next","Helvetica Neue",Arial,sans-serif`;
+  let vw = 1, vh = 1, z = 1, U = 1, px = 0, py = 0, fx = 0, fy = 0;
+  const fit = () => { vw = Math.max(1, innerWidth); vh = Math.max(1, innerHeight); z = Math.max(0.75, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / (vw * vh)))); cv.width = oc.width = Math.round(vw * z); cv.height = oc.height = Math.round(vh * z); U = Math.min(vw / 720, vh / 1280) * (vw > vh ? 1.15 : 1); px = fx = vw / 2; py = fy = vh * 0.43; g0.style.top = `${Math.round(py + 290 * U)}px`; };
+  fit();
+  const still = calm(); let T = null, K = 1, res = null, ten = null, base = 0, over = false, shown = false, skipAsk = false, lit = -1, snapFor = null; const t0 = performance.now();
+  const ac = SFX.on && !still ? sfxWake() : null; let sfx = null; const mk = () => { try { if (!sfx && SFX.on && ac && ac.state === "running") sfx = gsSfx(ac); } catch { sfx = null; } return sfx; };
+  try { if (mk()) sfx.drop(ac.currentTime + 0.03); } catch {}
+  const hush = (sec) => { if (sfx) sfx.hush(sec); };
+  const rb = (x0, y0, x1, y1, ph = 0) => { const dx = x1 - x0, dy = y1 - y0, o = ((ph % 1) + 1) % 1, gr = g.createLinearGradient(x0 - dx * o, y0 - dy * o, x0 - dx * o + dx * 2, y0 - dy * o + dy * 2), n = GS_RB.length; for (let i = 0; i <= n * 2; i++) gr.addColorStop(i / (n * 2), GS_RB[i % n]); return gr; };
+  const fillOf = (k, x0, y0, x1, y1, t) => (k === 5 ? rb(x0, y0, x1, y1, t / 1600) : GS_COL[k]);
+  const rgbOf = (k, t) => { if (k !== 5) return GS_RGB[k]; const h = GS_RB[Math.floor(t / 170) % GS_RB.length]; return `${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)}`; };
+  const txt = (s, x, y, font, fill, stroke, sw) => { g.font = font; g.textAlign = "center"; g.textBaseline = "middle"; if (stroke) { g.lineJoin = "round"; g.lineWidth = sw; g.strokeStyle = stroke; g.strokeText(s, x, y); } g.fillStyle = fill; g.fillText(s, x, y); };
+  const at = (x, y, fn) => { g.save(); g.translate(x, y); g.scale(U, U); fn(); g.restore(); };
+  const far = () => Math.hypot(vw, vh);
+  function rays(ax, ay, t, k, alpha) {
+    if (alpha <= 0) return; const n = 16, len = far(); g.save(); g.translate(ax, ay); g.rotate(t / 5200);
+    for (let i = 0; i < n; i++) { const a0 = (i / n) * TAU, wd = (TAU / n) * (i % 2 ? 0.42 : 0.56); g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a0) * len, Math.sin(a0) * len); g.lineTo(Math.cos(a0 + wd) * len, Math.sin(a0 + wd) * len); g.closePath();
+      if (k === 5) { g.globalAlpha = alpha * 0.62; g.fillStyle = GS_RB[i % GS_RB.length]; } else { g.globalAlpha = 1; g.fillStyle = `rgba(${GS_RGB[k]},${alpha * (i % 2 ? 0.2 : 0.36)})`; } g.fill(); }
+    g.restore(); g.globalAlpha = 1; const r = Math.max(vw, vh), v = g.createRadialGradient(ax, ay, r * 0.2, ax, ay, r * 0.72); v.addColorStop(0, "rgba(13,15,19,0)"); v.addColorStop(1, "rgba(13,15,19,.92)"); g.fillStyle = v; g.fillRect(0, 0, vw, vh);
+  }
+  const packPath = (w, h) => { const x0 = -w / 2, y0 = -h / 2, n = 11, tw = w / n, d = 12; g.beginPath(); g.moveTo(x0, y0 + d); for (let i = 0; i < n; i++) { g.lineTo(x0 + tw * (i + 0.5), y0); g.lineTo(x0 + tw * (i + 1), y0 + d); } g.lineTo(x0 + w, y0 + h - d); for (let i = n - 1; i >= 0; i--) { g.lineTo(x0 + tw * (i + 0.5), y0 + h); g.lineTo(x0 + tw * i, y0 + h - d); } g.closePath(); };
+  function packPart(k, t, part) {
+    const w = PW, h = PH, x0 = -w / 2, y0 = -h / 2, cut = y0 + 48; g.save();
+    if (part) { g.beginPath(); if (part === 1) g.rect(x0 - 30, y0 - 30, w + 60, 78); else g.rect(x0 - 30, cut, w + 60, h + 60); g.clip(); }
+    packPath(w, h); g.lineJoin = "round"; g.lineWidth = 24; g.strokeStyle = "#fff"; g.stroke(); g.lineWidth = 13; g.strokeStyle = INK; g.stroke(); g.fillStyle = k === 1 ? "#F4F5F7" : fillOf(k, x0, y0, x0 + w, y0 + h, t); g.fill();
+    g.save(); packPath(w, h); g.clip();
+    g.fillStyle = "rgba(22,24,29,.1)"; g.fillRect(x0, y0, w, 48); g.fillRect(x0, y0 + h - 48, w, 48); g.fillStyle = "rgba(22,24,29,.15)"; for (let x = x0 + 5; x < x0 + w; x += 12) { g.fillRect(x, y0, 3, 48); g.fillRect(x, y0 + h - 48, 3, 48); }
+    g.save(); g.transform(1, 0, -0.45, 1, 0, 0); g.fillStyle = "rgba(255,255,255,.34)"; g.fillRect(x0 + 34, y0, 50, h); g.fillStyle = "rgba(255,255,255,.2)"; g.fillRect(x0 + 106, y0, 18, h); g.restore();
+    g.fillStyle = INK; g.fillRect(x0, cut - 2, w, 4); g.fillRect(x0, y0 + h - 50, w, 4); g.restore();
+    if (part !== 1) { txt("CARDLEND", 0, y0 + 92, FONT(900, 30), INK); g.beginPath(); g.arc(0, 14, 80, 0, TAU); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke();
+      g.beginPath(); g.moveTo(-42, 38); g.lineTo(-14, 10); g.lineTo(6, 28); g.lineTo(40, -12); g.moveTo(16, -14); g.lineTo(41, -13); g.lineTo(40, 12); g.lineWidth = 11; g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = INK; g.stroke(); txt("STOCK CARD", 0, y0 + h - 88, FONT(900, 24), INK); }
+    g.restore();
+  }
+  function pack(k, t, rot, open, sc) {
+    g.save(); g.rotate(rot); g.scale(sc, sc);
+    if (open > 0) { const e = eOut(open); g.globalAlpha = 1 - eIn(open); g.save(); g.translate(150 * e, -330 * e); g.rotate(0.9 * e); packPart(k, t, 1); g.restore(); g.save(); g.translate(0, 300 * e); packPart(k, t, 2); g.restore(); }
+    else packPart(k, t, 0);
+    g.restore(); g.globalAlpha = 1;
+  }
+  const spark = (x, y, r, col) => { if (r < 1) return; const q = r * 0.2; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + q, y - q); g.lineTo(x + r, y); g.lineTo(x + q, y + q); g.lineTo(x, y + r); g.lineTo(x - q, y + q); g.lineTo(x - r, y); g.lineTo(x - q, y - q); g.closePath(); g.fillStyle = col; g.fill(); };
+  function upBurst(tt, st) {
+    const u = seg(tt, st.up, 470); if (u <= 0 || u >= 1) return; const k = st.to, c = rgbOf(k, tt);
+    g.fillStyle = `rgba(${c},${0.6 * (1 - eOut(seg(tt, st.up, 240)))})`; g.fillRect(0, 0, vw, vh);
+    at(px, py, () => {
+      g.beginPath(); g.arc(0, 0, 210 + 400 * eOut(u), 0, TAU); g.lineWidth = lerp(30, 3, u); g.strokeStyle = k === 5 ? rb(-360, -540, 360, 540, tt / 500) : `rgba(${c},1)`; g.globalAlpha = 1 - u; g.stroke(); g.globalAlpha = 1;
+      for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU + rnd(i + k * 9) * 0.3, d = 230 + (230 + rnd(i * 3 + k) * 200) * eOut(u); spark(Math.cos(a) * d, Math.sin(a) * d, (16 + rnd(i + 40) * 16) * (1 - u), k === 5 ? GS_RB[i % 7] : GS_COL[k]); }
+      const s = 0.45 + 0.55 * eBack(seg(tt, st.up, 190)), al = 1 - seg(tt, st.up + 330, 140); g.save(); g.translate(0, -290); g.rotate(-0.09); g.scale(s, s); g.globalAlpha = al;
+      txt("RANK UP!", 0, 0, FONT(900, 88, true), "#fff", "#fff", 26); txt("RANK UP!", 0, 0, FONT(900, 88, true), k === 5 ? rb(-230, 0, 230, 0, tt / 600) : GS_COL[k], INK, 13); g.restore(); g.globalAlpha = 1;
+    });
+  }
+  function twinkle(tt, k, a0, n) { if (tt < a0) return; at(fx, fy, () => { for (let i = 0; i < n; i++) { const p = ((tt - a0) / (900 + rnd(i) * 700) + rnd(i + 5)) % 1, a = rnd(i + 11) * TAU, d = 300 + rnd(i + 23) * 200; spark(Math.cos(a) * d * 0.86, Math.sin(a) * d * 1.12, (10 + rnd(i + 31) * 20) * Math.sin(Math.PI * p), k === 5 ? GS_RB[i % 7] : i % 3 ? GS_COL[k] : "#fff"); } }); }
+  function coins(tt, a0) { const dt = (tt - a0) / 1000; if (dt <= 0 || dt > 1.7) return; at(fx, fy, () => { for (let i = 0; i < 14; i++) { const a = -Math.PI / 2 + (rnd(i + 3) - 0.5) * 2.5, v = 620 + rnd(i + 9) * 520, r = 24 + rnd(i + 2) * 10;
+    g.save(); g.translate(Math.cos(a) * v * dt, Math.sin(a) * v * dt + 1350 * dt * dt); g.scale(0.25 + 0.75 * Math.abs(Math.cos(dt * 9 + i)), 1); g.globalAlpha = clamp((1.7 - dt) * 3); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fillStyle = "#FF4B55"; g.fill(); g.lineWidth = 5; g.strokeStyle = "#fff"; g.stroke(); txt("L", 0, 1, FONT(900, r * 1.1), "#fff"); g.restore(); } }); g.globalAlpha = 1; }
+  function confetti(tt, a0) { const dt = (tt - a0) / 1000; if (dt <= 0) return; for (let i = 0; i < 90; i++) { const y = -40 - rnd(i + 3) * vh * 0.9 + dt * (240 + rnd(i + 7) * 300) * Math.max(0.7, vh / 900); if (y > vh + 30) continue;
+    g.save(); g.translate(rnd(i) * vw + Math.sin(dt * 2 + i) * 14, y); g.rotate(dt * (2 + rnd(i + 5) * 5) + i); g.scale(1, Math.cos(dt * 6 + i)); g.fillStyle = GS_RB[i % 7]; g.fillRect(-5, -8, 10, 16); g.restore(); } }
+  function scene(t, tt) {
+    const steps = T ? T.steps : []; let stage = 1; for (const s of steps) if (tt >= s.up) stage = s.to;
+    const opened = !!T && tt >= T.open, ou = opened ? seg(tt, T.open, 420) : 0, cur = steps.find((s) => tt >= s.hold && tt < s.off), ret = steps.find((s) => s.shut && tt >= s.up && tt < s.up + 380), after = opened && shown, ax = after ? fx : px, ay = after ? fy : py;
+    g.setTransform(z, 0, 0, z, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+    const sh = (ret ? (1 - seg(tt, ret.up, 380)) * 18 : opened && K >= 4 ? (1 - seg(tt, T.open, 420)) * (K === 5 ? 20 : 13) : 0) * U; if (sh > 0.2) g.translate((Math.random() - 0.5) * 2 * sh, (Math.random() - 0.5) * 2 * sh);
+    const power = opened ? (K === 1 ? 0.12 : 0.5 + 0.1 * K) * eOut(ou) + (stage - 1) * 0.08 * (1 - ou) : (stage - 1) * 0.11, c = rgbOf(stage, tt), R = Math.max(vw, vh) * 0.75;
+    g.fillStyle = "#0D0F13"; g.fillRect(-40, -40, vw + 80, vh + 80); const bg = g.createRadialGradient(ax, ay, 10, ax, ay, R); bg.addColorStop(0, `rgba(${c},${(stage === 1 ? 0.1 : 0.2) + 0.36 * power})`); bg.addColorStop(0.5, `rgba(${c},${0.04 + 0.13 * power})`); bg.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = bg; g.fillRect(-40, -40, vw + 80, vh + 80);
+    rays(ax, ay, tt, stage, opened ? (K === 1 ? 0 : (0.45 + 0.14 * K) * eOut(ou)) : stage >= 2 ? 0.16 * (stage - 1) : 0);
+    if (!opened || ou < 1) {
+      const du = seg(t, 0, 520), bounce = du < 1 ? 1 - Math.pow(1 - du, 2.2) : 1, hop = t > 520 ? Math.max(0, Math.sin(seg(t, 520, 200) * Math.PI)) * -26 : 0, hs = cur ? cur.hold : T && tt >= T.last && !opened ? T.last : null;
+      let x = 0, y = lerp(-(py / U) - PH, 0, bounce) + hop + (T ? 0 : Math.sin(t / 320) * 5), rot = T ? 0 : Math.sin(t / 410) * 0.02, sc = 1;
+      if (hs != null) { const he = cur ? cur.off : T.open, hu = (tt - hs) / (he - hs), amp = (7 + stage * 2.6) * (0.35 + 0.65 * hu); x += Math.sin(tt * 0.052) * amp; rot = Math.sin(tt * 0.047 + 1) * (0.05 + 0.02 * stage) * (0.4 + 0.6 * hu); }
+      for (const s of steps) { const q = seg(tt, s.up, 300); if (q > 0 && q < 1) sc = 1 + (s.shut ? 0.3 : 0.2) * Math.sin(Math.PI * q) * (1 - q); }
+      at(px, py, () => {
+        if (!opened) { g.fillStyle = "rgba(0,0,0,.38)"; g.beginPath(); g.ellipse(0, PH / 2 + 34, 150 * (0.4 + 0.6 * bounce), 20, 0, 0, TAU); g.fill(); const gl = g.createRadialGradient(x, y, 90, x, y, 330); gl.addColorStop(0, `rgba(${c},${stage === 1 ? 0.16 : 0.42})`); gl.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gl; g.fillRect(x - 340, y - 340, 680, 680); }
+        g.translate(x, y); pack(stage, tt, rot, opened ? ou : 0, sc);
+      });
+    }
+    for (const s of steps) upBurst(tt, s);
+    if (opened) {
+      if (K === 5) confetti(tt, T.open + 100);
+      if (!ten) { if (K >= 3) twinkle(tt, K, T.card + 200, K === 3 ? 7 : K === 4 ? 11 : 16); if (K === 4) coins(tt, T.open + 60); }
+      const fl = (1 - seg(tt, T.open, K === 1 ? 200 : 330)) * (K === 1 ? 0.4 : 0.95); if (fl > 0) { g.fillStyle = K === 5 || K === 1 ? `rgba(255,255,255,${fl})` : `rgba(${GS_RGB[K]},${fl})`; g.fillRect(-40, -40, vw + 80, vh + 80); }
+      if (K >= 2) { const u = seg(tt, T.open, 520); if (u < 1) at(ax, ay, () => { g.beginPath(); g.arc(0, 0, 120 + 560 * eOut(u), 0, TAU); g.lineWidth = lerp(34, 2, u); g.globalAlpha = 1 - u; g.strokeStyle = K === 5 ? rb(-360, -540, 360, 540, tt / 400) : GS_COL[K]; g.stroke(); g.globalAlpha = 1; }); }
+    }
+    return stage;
+  }
+  function draw(t, tt) {
+    const st = T ? T.steps.find((s) => s.shut && tt >= s.off && tt < s.up + GS_SHUT.on) : null; if (!st) return scene(t, tt);
+    if (tt >= st.up) { const stage = scene(t, tt), e = eOut(seg(tt, st.up, GS_SHUT.on)); g.setTransform(z, 0, 0, z, 0, 0); g.fillStyle = "#000"; g.fillRect(0, 0, vw, py * (1 - e)); g.fillRect(0, py + (vh - py) * e, vw, vh); return stage; }
+    const u = tt - st.off;
+    if (snapFor !== st) { scene(t, st.off - 1); og.setTransform(1, 0, 0, 1, 0, 0); og.drawImage(cv, 0, 0); snapFor = st; }
+    g.setTransform(z, 0, 0, z, 0, 0); g.globalAlpha = 1; g.fillStyle = "#000"; g.fillRect(0, 0, vw, vh);
+    if (u < GS_SHUT.fold) { const a = seg(u, 0, 130), b = seg(u, 130, 130), w = Math.max(6, vw * (1 - eIn(b))), h = vh * lerp(1, 0.007, eOut(a));
+      g.drawImage(oc, 0, 0, oc.width, oc.height, px - w / 2, py - h / 2, w, h); g.fillStyle = `rgba(255,255,255,${0.9 * a})`; g.fillRect(px - w / 2, py - h / 2, w, h);
+      const r = 260 * U, gl = g.createRadialGradient(px, py, 2, px, py, r); gl.addColorStop(0, `rgba(255,255,255,${0.5 * a})`); gl.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gl; g.fillRect(0, py - r, vw, r * 2); }
+    else { const d = seg(u, GS_SHUT.fold, 150); if (d < 1) { g.beginPath(); g.arc(px, py, (7 * (1 - d) + 1) * U, 0, TAU); g.fillStyle = `rgba(255,255,255,${1 - d})`; g.fill(); }
+      for (const bt of GS_SHUT.beats) { const q = seg(u, bt, 420); if (q > 0 && q < 1) { const r = (110 + 250 * eOut(q)) * U, gl = g.createRadialGradient(px, py, 0, px, py, r); gl.addColorStop(0, `rgba(255,255,255,${0.22 * (1 - q)})`); gl.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gl; g.fillRect(0, 0, vw, vh); } }
+      const ln = seg(tt, st.up - GS_SHUT.line, GS_SHUT.line); if (ln > 0) { const w = vw * eOut(ln), r = 300 * U, gl = g.createRadialGradient(px, py, 2, px, py, r); gl.addColorStop(0, `rgba(255,255,255,${0.4 * ln})`); gl.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gl; g.fillRect(0, py - r, vw, r * 2); g.fillStyle = "#fff"; g.fillRect(px - w / 2, py - 2, w, 4); } }
+    return -1;
+  }
+  const setLit = (n) => { if (n === lit) return; lit = n; box.classList.toggle("off", n < 0); if (n >= 0) [...g0.children].forEach((el, i) => el.classList.toggle("on", i < n)); };
+  function show(anim) {
+    if (shown || over) return; shown = true; box.classList.add("done"); panel.innerHTML = gcShow(res); panel.hidden = false; if (anim) panel.classList.add("in"); const st = box.querySelector("[role=status]"); if (st) st.remove();
+    const cl = panel.querySelector("#dlgClose"); if (cl) cl.onclick = () => dlg.close();
+    const aim = panel.querySelector(".gc-card, .gc-ten"), q = aim && aim.getBoundingClientRect(); if (q && q.width) { fx = q.left + q.width / 2; fy = q.top + q.height / 2; }
+    const first = panel.querySelector(".gs-b.k, .gs-b.y, #dlgClose"); if (first) first.focus({ preventScroll: true });
+  }
+  function end() { if (over) return; over = true; hush(0.03); removeEventListener("resize", onSize); dlg.removeEventListener("cancel", onCancel); box.remove(); if (gsNow === me) gsNow = null; }
+  function skip() { if (over || shown) return; if (!T) { skipAsk = true; return; } hush(0.03); base = performance.now() - t0 - (T.open + 1400); setLit(K); show(false); }
+  const onCancel = (e) => { if (!shown && !over) { e.preventDefault(); skip(); } };
+  const onSize = () => { fit(); snapFor = null; const aim = shown && panel.querySelector(".gc-card, .gc-ten"), q = aim && aim.getBoundingClientRect(); if (q && q.width) { fx = q.left + q.width / 2; fy = q.top + q.height / 2; } if (over || !T || still || performance.now() - t0 - base >= T.end) drawStill(); };
+  const drawStill = () => { if (T) { setLit(K); scene(1e6, T.end); } else { setLit(1); scene(1e6, 700); } };
+  box.addEventListener("click", (e) => { if (!shown && !e.target.closest(".bi-snd")) skip(); });
+  box.querySelector(".bi-snd").onclick = (e) => { e.stopPropagation(); SFX.on = !SFX.on; try { localStorage.setItem("cardlend_sfx", SFX.on ? "1" : "0"); } catch {} e.currentTarget.setAttribute("aria-pressed", String(SFX.on)); if (!SFX.on) { hush(0.02); sfx = null; } };
+  dlg.addEventListener("cancel", onCancel); addEventListener("resize", onSize);
+  function frame() {
+    if (over) return; if (!dlg.open || !box.isConnected) return end();
+    const t = performance.now() - t0, tt = T ? t - base : Math.min(t, 700), stage = draw(t, tt); setLit(T && t >= 440 ? stage : t >= 440 ? 1 : 0);
+    if (T && !shown && tt >= T.card) show(true);
+    if (T && tt >= T.end) return;
+    requestAnimationFrame(frame);
+  }
+  const me = {
+    feed(r) {
+      if (over) return; res = r; const rs = r.results || []; K = Math.max(1, Math.min(5, Number(r.best) || rs.reduce((m, x) => Math.max(m, GS_RANK[x.tier] || 1), 1))); ten = rs.length > 1 ? rs.map((x) => GS_RANK[x.tier] || 1) : null; T = gsPlan(K);
+      if (still || skipAsk) { base = performance.now() - t0 - (T.open + 1400); setLit(K); show(false); if (still) drawStill(); hush(0.03); return; }
+      base = Math.max(0, performance.now() - t0 - 700); try { if (mk()) sfx.run(ac.currentTime + 0.02 - (performance.now() - t0 - base) / 1000, T, K, ten); } catch {}
+    },
+    end,
+  };
+  gsNow = me; box.focus({ preventScroll: true }); if (still) drawStill(); else requestAnimationFrame(frame);
+  return me;
+}
+// ---- 写した部品は、ここまで
+// ---- ここから下が、お試しページだけのコード
+const TY_TIER = ["", "n", "r", "sr", "lend", "real"]; // 色の段(1〜5)→ 色の名前(本体のカードと同じ色の部品を使う)
+const TY_KEY = "cardlend_try_v1", TY_MAX = 60;
+let G = null, tyErr = "", tyBusy = false;
+const tyToday = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+/** 引いたカードの覚え書き(このブラウザの中)。{ day: 引いた日, n: その日に引いたパックの数, cards: { 銘柄の ID: { symbol, name, k: いちばん上の色, p0: 引いた時の値段, t0: 引いた時刻, n: 枚数 } } } */
+function tyLoad() {
+  try { const v = JSON.parse(localStorage.getItem(TY_KEY) || "null"); if (v && typeof v === "object" && v.cards && typeof v.cards === "object") return { day: String(v.day || ""), n: Math.max(0, Math.floor(Number(v.n) || 0)), cards: v.cards }; } catch {}
+  return { day: "", n: 0, cards: {} };
+}
+let deck = tyLoad();
+const tySave = () => { try { localStorage.setItem(TY_KEY, JSON.stringify(deck)); } catch {} };
+const tyLeft = () => Math.max(0, (G && G.perDay ? G.perDay : 3) - (deck.day === tyToday() ? deck.n : 0));
+const tyMove = (p0, price) => (p0 > 0 && price > 0 ? Math.round((price / p0 - 1) * 1000) / 10 : null);
+const tyPctText = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}%`;
+const tyBars = (k) => gsBars(k);
+async function tyApi(path, post) {
+  const r = await fetch(path, post ? { method: "POST", headers: { "content-type": "application/json" }, body: "{}" } : { headers: { accept: "application/json" } });
+  let j = null; try { j = await r.json(); } catch {}
+  if (!r.ok) throw new Error((j && j.error) || "読み込みに失敗しました。少し待ってから、もう一度お試しください。");
+  return j;
+}
+/** 引いたカードを、いまの値段と合わせる(動いた順)。中身から外れた銘柄は、値段なし */
+function tyCards() {
+  const by = new Map(((G && G.lineup) || []).map((r) => [r.id, r]));
+  return Object.entries(deck.cards).map(([id, c]) => { const r = by.get(id), price = r && r.price > 0 ? r.price : null; return { id, symbol: c.symbol, name: c.name, k: c.k, n: c.n, p0: c.p0, t0: c.t0, price, move: tyMove(c.p0, price), img: r ? r.img : null, live: !!r }; })
+    .sort((x, y) => (y.move == null ? -1e9 : y.move) - (x.move == null ? -1e9 : x.move) || y.k - x.k || (x.symbol < y.symbol ? -1 : 1));
+}
+function tyDeckHtml() {
+  const cards = tyCards(), left = tyLeft(), xs = cards.filter((c) => c.move !== null), total = cards.reduce((a, c) => a + c.n, 0);
+  if (!cards.length) return `<p class="ty-h2" id="deck">引いたカード</p><div class="gc-own">${Array.from({ length: 6 }, () => `<div class="ty-slot"></div>`).join("")}</div><p class="ty-nt">引くと、ここに入ります。</p>`;
+  const avg = xs.length ? Math.round((xs.reduce((a, c) => a + c.move, 0) / xs.length) * 10) / 10 : null, top = xs.reduce((m, c) => (Math.abs(c.move) >= 0.05 && (!m || Math.abs(c.move) > Math.abs(m.move)) ? c : m), null); // いちばん動いた1枚(まだ動いていないときは、出さない)
+  return `<p class="ty-h2" id="deck">引いたカード</p>
+    <div class="gw"><span>引いてからの値動き(平均)</span><b>${gcPct(avg)}</b><small>${cards.length}種類 · ${total}まい</small>${top ? `<small class="w">いちばん動いた <span translate="no">${esc(top.symbol)}</span> ${gcPct(top.move)}</small>` : ""}</div>
+    <div class="gc-own">${cards.map((c) => `<button type="button" class="gc-mini t-${TY_TIER[c.k] || "n"}" ${c.live ? `data-stock="${esc(c.id)}"` : "disabled"}>${gcMiniLogo(c, c.symbol)}<span translate="no">${esc(c.symbol)}${c.n > 1 ? ` ×${c.n}` : ""}</span>${gcMove(c.move)}<small>${c.price ? gcUsd(c.price) : "–"}</small></button>`).join("")}
+      <button type="button" class="ty-add" data-typull ${G && G.ready && left > 0 ? "" : "disabled"}>${left > 0 ? `<b>+</b><span>もう1パック</span>` : `<span>あした、また引けます</span>`}</button></div>
+    <div class="ty-in"><span>カードは、このブラウザの中に のこります<small>つづきは、CARDLEND のゲームで</small></span><a class="btn primary" href="${esc((G && G.app) || "/app")}">ゲームへ</a></div>
+    <p class="ty-nt">値動きは、引いた時の値段から。カードを押すと、線や売買の場所を見られます。</p>`;
+}
+function render() {
+  const m = $("#main"); if (!m) return;
+  if (!G) { m.innerHTML = tyErr ? `<div class="ty-col"><div class="err">${esc(tyErr)}</div><button class="btn" data-tyload>もう一度 読み込む</button></div>` : `<div class="empty">読み込んでいます…</div>`; return; }
+  if (G.off) { m.innerHTML = `<div class="ty-col"><div class="gc-h"><b>株カード</b></div><div class="empty">お試しページは、いま準備中です。</div></div>`; return; }
+  const left = tyLeft(), n = Object.values(deck.cards).reduce((a, c) => a + (c.n || 0), 0), app = $("#appLink"); if (app && G.app) app.href = G.app;
+  const tiles = G.lineup.map((r) => `<button type="button" class="ty-t k${r.k}" translate="no" data-stock="${esc(r.id)}">${gcMiniLogo(r, r.symbol)}<span>${esc(r.symbol)}</span>${r.ch24 == null ? `<span class="mv">–</span>` : gcMove(r.ch24)}</button>`).join("");
+  const stale = G.ready ? "" : `<p class="gc-box gc-w">株のデータを取れていないため、いまは引けません。少し待ってから、もう一度お試しください。</p>`;
+  m.innerHTML = `<div class="ty-col">
+      <div class="gc-h"><b>株カード</b><button type="button" class="rb-q" data-tyrule aria-label="色の決まり">?</button></div>
+      <p class="lead">Solana の株トークンが、カードになります。</p>
+      <div class="gc-m"><span class="gc-free">ログインなし・無料</span><div class="ty-g">${tiles}</div><p class="gc-cnt">24時間で動いた順 · ${G.lineup.length}銘柄</p></div>
+      <div class="ty-lg"><span>色は、24時間の値動きの大きさ</span><em><span>小</span>${tyBars(5)}<span>大</span></em></div>${stale}
+      <div class="gc-btns"><button class="gc-b f gc-full" data-typull ${G.ready && left > 0 ? "" : "disabled"}>無料で1パック 引く<small>${left > 0 ? `${G.pack}枚 · きょう のこり${left}パック` : "あした、また引けます"}</small></button>
+        <button class="gc-b s" data-tyrule>色の決まり</button><button class="gc-b s" data-tydeck>引いたカード ${n}</button></div>
+      ${gcCg(G.asOf)}<p class="ty-nt">お試しです。ごほうびは、つきません。株トークンの値段は、上がることも下がることもあります。</p>
+    </div><div class="ty-col">${tyDeckHtml()}</div>`;
+}
+async function tyLoadData(quiet) {
+  try { G = await tyApi("/api/try"); tyErr = ""; } catch (e) { if (quiet && G) return; tyErr = e.message; G = null; } // 読み直しに失敗したときは、前のデータのまま
+  if (dlg.open) tyDirty = true; else render(); // 窓を開いている間は、うしろのページを書きかえない(閉じたときに書く)
+}
+let tyDirty = false;
+/** 引いた結果を、覚え書きに足す(同じ銘柄は、枚数を足す。引いた時の値段は、はじめて引いた時のもの) */
+function tyKeep(j) {
+  const day = tyToday(); if (deck.day !== day) { deck.day = day; deck.n = 0; } deck.n++;
+  for (const r of j.results) { const c = (deck.cards[r.id] ||= { symbol: r.symbol, name: r.name, k: r.k, p0: r.price > 0 ? r.price : null, t0: j.now || Date.now(), n: 0 }); c.n++; c.symbol = r.symbol; c.name = r.name; if (r.k > c.k) c.k = r.k; if (!(c.p0 > 0) && r.price > 0) { c.p0 = r.price; c.t0 = j.now || Date.now(); } }
+  const ids = Object.keys(deck.cards); if (ids.length > TY_MAX) for (const id of ids.sort((a, b) => (deck.cards[a].t0 || 0) - (deck.cards[b].t0 || 0)).slice(0, ids.length - TY_MAX)) delete deck.cards[id];
+  tySave();
+}
+/** 引く。押したら、すぐ演出が始まる(パックが落ちてくる)。結果が来たら、色が上がり始める。2度押しても、引くのは1回 */
+async function tyPull() {
+  if (tyBusy || !G || !G.ready || tyLeft() <= 0) return; tyBusy = true;
+  body.innerHTML = ""; if (!dlg.open) dlg.showModal(); const stage = gcStage();
+  try { const j = await tyApi("/api/try/pull", true); tyKeep(j); stage.feed({ results: j.results.map((r) => ({ ...r, tier: TY_TIER[r.k] || "n" })), best: j.best, asOf: j.asOf }); }
+  catch (e) { stage.end(); body.innerHTML = `<h3 id="dlgTitle">引けませんでした</h3><div class="err">${esc(e.message)}</div>${tipClose}`; $("#dlgClose").onclick = () => dlg.close(); }
+  finally { tyBusy = false; render(); }
+}
+/** 結果の中身(演出の画面に出す)。小さいカードを5枚ならべる(いちばん上の色のカードが光る)。下に、24時間でいちばん動いた1枚 */
+function gcShow(res) {
+  const rs = res.results || [], best = res.best || 1, top = rs.filter((x) => x.ch24 != null).reduce((m, x) => (!m || Math.abs(x.ch24) > Math.abs(m.ch24) ? x : m), null);
+  return `<h3 id="dlgTitle" class="gs-ttl">${rs.length}枚 出ました</h3><div class="gc-ten">${rs.map((x, i) => `<div class="gc-mini t-${x.tier}${x.k === best && best > 1 ? " best" : ""}" style="animation-delay:${i * 110}ms">${gcMiniLogo(x, x.symbol)}<span translate="no">${esc(x.symbol)}</span>${x.ch24 == null ? `<small class="mv">–</small>` : `<small class="mv ${x.ch24 >= 0 ? "gc-up" : "gc-dn"}" translate="no">${tyPctText(x.ch24)}</small>`}</div>`).join("")}</div>
+    ${top ? `<div class="gs-sum gs-late t2"><span>24時間で いちばん動いた1枚</span><b translate="no">${esc(top.symbol)} ${gcPct(top.ch24)}</b></div>` : ""}${gsGauge(best, "gs-late t2")}${gcCg(res.asOf)}
+    <div class="gs-acts gs-late t2"><button type="button" class="gs-b" id="dlgClose">閉じる</button><button type="button" class="gs-b k" data-tydeck>カードを見る</button></div>`;
+}
+/** 色の決まりの窓 */
+function tyRule() {
+  if (!G || G.off) return; gsDrop();
+  const c = G.counts || {}, R = G.rule || {}, row = (k, name, text) => `<tr><td>${tyBars(k)}<span class="gc-chip t-${TY_TIER[k]}">${name}</span></td><td class="n">${text}</td></tr>`;
+  body.innerHTML = `<h3 id="dlgTitle">色の決まり</h3>
+    <table class="ty-rk"><tbody>${row(5, "レインボー", "24時間で、いちばん動いた1銘柄")}${row(4, "赤", `つぎの ${c[4] || 0}銘柄`)}${row(3, "緑", `つぎの ${c[3] || 0}銘柄`)}${row(2, "青", `つぎの ${c[2] || 0}銘柄`)}${row(1, "白", `のこりの ${c[1] || 0}銘柄`)}</tbody></table>
+    <p class="gc-box">色は、24時間の値動きの大きさの順で決まります。上がった・下がったは、区別しません。</p>
+    <p class="gc-box">1パックは ${G.pack}枚です。どの銘柄のカードが出るかは、同じ割合です。1パックに、同じ銘柄は入りません。</p>
+    ${tipHead("中身をえらぶ決まり")}<p class="gc-box">取引の厚みが ${gcBig(R.minLiq || 0)} 以上、1日の売買が ${gcBig(R.minVol || 0)} 以上の銘柄だけを入れます。毎日 ${R.hour}:00(日本時間)に見直します。発行元が公表しているアドレスのトークンだけを数えます。</p>
+    <p class="gc-box gc-w">お試しです。ごほうびは、つきません。カードは、ゲームの中のカードです。株トークンの値段は、上がることも下がることもあります。</p>${G.logos ? `<p class="gk-nt">ロゴは、銘柄を見分けるための印です。各社とは、関係ありません。</p>` : ""}${gcCg(G.asOf)}${tipClose}`;
+  $("#dlgClose").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+}
+let tySeq = 0;
+/** 銘柄のページを開く(本体と同じ形)。days: 線の長さ(1・7・30)。引いたカードがあれば、引いてからの値動きも出す */
+async function tyStock(id, days = 7) {
+  const my = ++tySeq, close = () => { $("#dlgClose").onclick = () => dlg.close(); }; gsDrop();
+  if (dlg.open && body.querySelector(".gk")) { for (const el of body.querySelectorAll("[data-gkdays]")) el.setAttribute("aria-pressed", String(Number(el.dataset.gkdays) === days)); const ch = body.querySelector(".gk-ch"); if (ch) ch.classList.add("wait"); }
+  else { body.innerHTML = `<h3 id="dlgTitle">銘柄のページ</h3><div class="empty">読み込んでいます…</div>${tipClose}`; close(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
+  let d; try { d = await tyApi(`/api/try/stock?id=${encodeURIComponent(id)}&days=${days}`); }
+  catch (e) { if (my !== tySeq || !dlg.open) return; body.innerHTML = `<h3 id="dlgTitle">銘柄のページ</h3><div class="err">${esc(e.message)}</div>${tipClose}`; close(); return; }
+  if (my !== tySeq || !dlg.open) return; const c = deck.cards[id]; d.mine = c ? { n: c.n, p0: c.p0 || null, t0: c.t0 || null, move: tyMove(c.p0, d.price) } : null;
+  const top = dlg.scrollTop; body.innerHTML = gkHtml(d); close(); dlg.scrollTop = days === 7 && !top ? 0 : top;
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest ? e.target.closest("[data-typull],[data-stock],[data-gkdays],[data-tyrule],[data-tydeck],[data-tyload]") : null; if (!t) return;
+  if (t.dataset.typull !== undefined) return void tyPull();
+  if (t.dataset.gkdays) return void tyStock(t.dataset.gkid, Number(t.dataset.gkdays));
+  if (t.dataset.stock) return void tyStock(t.dataset.stock);
+  if (t.dataset.tyrule !== undefined) return tyRule();
+  if (t.dataset.tyload !== undefined) return void tyLoadData(false);
+  if (t.dataset.tydeck !== undefined) { if (dlg.open) dlg.close(); const el = $("#deck"); if (el) el.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" }); }
+});
+dlg.addEventListener("close", () => { gsDrop(); body.innerHTML = ""; if (tyDirty) { tyDirty = false; render(); } });
+dlg.addEventListener("click", (e) => { if (e.target === dlg && !gsNow) dlg.close(); }); // 窓の外を押したら、閉じる
+addEventListener("storage", (e) => { if (e.key === TY_KEY) { deck = tyLoad(); if (!dlg.open) render(); } }); // ほかのタブで引いたら、こちらにも映す
+setInterval(() => { if (document.visibilityState === "visible" && !tyBusy) tyLoadData(true); }, 120e3); // 値段の読み直し(見ている間だけ。サーバーは、覚えているものを返すだけ)
+render(); tyLoadData(false);
+</script>
+</body>
+</html>
