@@ -15,6 +15,7 @@ Built for **Long Tail: a CoinGecko API Hackathon on Solana** (CoinGecko API × S
 4. **Come back later.** Your cards remember the price at the moment you pulled them and show the move since then.
 5. **Enter the Weekly League.** Pick five of the cards you pulled and enter them. Your score is how far those five stocks move, in percent, from the moment you enter until the week ends. Anyone can watch the leaderboard; entering takes a Solana wallet login.
 6. **Watch the night.** When the US market is closed, a strip shows the night hours, and the three stocks that moved most since the close wear a moon. Pull one then and your card keeps the moon.
+7. **Play the Board.** Take five of your cards onto a 20-square board against three CPUs. Buy stock squares, collect tolls, and finish ten turns with the most assets.
 
 There are no payments and nothing to buy, and nothing of value is ever handed out. The cards are game cards; the numbers on them are real market data.
 
@@ -50,6 +51,19 @@ The US stock market is open about 19% of the week. Tokenized stocks on Solana tr
 - The three stocks that moved most overnight get a **moon**. A card pulled while its stock wears the moon keeps it. The moon is cosmetic; it carries no reward.
 - On a stock's page, the 1-day and 7-day charts shade the hours when the market was closed, so you can see how much of the move happened off-hours.
 - Market hours are New York regular trading hours (9:30–16:00, Monday to Friday), with daylight saving time, holidays and early closes taken from the NYSE calendar for 2026–2028.
+
+## The Board
+
+A ten-turn board game for four players (you and three CPUs in this version), played with the cards you pulled.
+
+- The board has 20 squares: 16 stock squares and 4 corners. Land on a free stock square to buy it; land on someone else's and you pay a toll.
+- **Prices and tolls come from market data.** Each square takes its stock's color of the day — its rank by 24-hour price move — so the stocks that moved most cost more and charge more.
+- You bring up to five of your cards (empty slots get loaner cards). A square whose card you hold is 20% off and starts at level 2. Landing on your own square pays you half its toll and lets you upgrade it, up to level 3.
+- If you cannot pay a toll, your squares are given up at half value until you can. If that is still not enough you are bankrupt, and the game ends on the spot with the bankrupt player last.
+- Comebacks are built in: whoever is alone in last place rolls two dice and picks one, and tolls double in the last three turns.
+- The winner is whoever has the highest total assets (coins plus square value) after ten turns, or when someone goes bankrupt.
+- Coins exist only on the board. No points, tokens or rewards move, and nothing is stored: a game lives in server memory until it ends.
+- On the full CARDLEND site, signed-in players can put a character they own on the board as their pawn. It is cosmetic only and changes nothing in the rules. The stand-alone server in this repository has no accounts, so it shows the plain pawn.
 
 ## The role of the CoinGecko API
 
@@ -90,7 +104,8 @@ CARDLEND (the game) existed before the hackathon. **Stock Cards is the new featu
 - the stock page (chart, Solana pools, recent trades),
 - "move since you pulled" tracking for the cards you hold,
 - the Weekly League (signed pack receipts, weekly scoring, leaderboard, badges),
-- the Night Move (US market calendar, off-hours price moves from on-chain data, moon marks, shaded charts).
+- the Night Move (US market calendar, off-hours price moves from on-chain data, moon marks, shaded charts),
+- the Board (a four-player board game whose prices and tolls follow each stock's 24-hour move).
 
 None of the game's other code is here.
 
@@ -113,6 +128,7 @@ Then open http://localhost:8787.
 | `PUBLIC` | set to `1` to listen on all interfaces (for hosting) |
 | `LEAGUE` | set to `off` to hide the Weekly League |
 | `NIGHT` | set to `off` to hide the Night Move |
+| `BOARD` | set to `off` to hide the Board |
 | `LEAGUE_GUEST` | the standalone server has no wallet login, so when you run it locally it lets you enter the league as a guest tied to a browser cookie. With `PUBLIC=1` this is off unless you set it to `1` |
 
 Run the tests:
@@ -126,8 +142,9 @@ npm test
 | Path | What it is |
 | --- | --- |
 | `sdk/stockdata.mjs` | pure functions: shape CoinGecko responses, pick the lineup, rank by 24-hour move, draw a pack, score the Weekly League, the US market calendar and the night move |
+| `sdk/boardgame.mjs` | the rules of the Board: pure functions that take a state and an action and return events |
 | `scripts/coingecko.mjs` | the CoinGecko API client (the only file that calls the API), with retries, host switching, per-stock caching and the night-move base prices |
-| `scripts/try-core.mjs` | the server actions: list the lineup, pull a pack, load a stock's page, view and enter the Weekly League |
+| `scripts/try-core.mjs` | the server actions: list the lineup, pull a pack, load a stock's page, view and enter the Weekly League, play the Board |
 | `scripts/try-server.mjs` | a small standalone server for this page |
 | `web/try.html` | the page itself: one file, no framework, no build step needed to run it |
 | `web/i18n.js`, `web/i18n/` | the four-language text layer |

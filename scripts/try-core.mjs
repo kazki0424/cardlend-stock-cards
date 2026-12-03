@@ -7,10 +7,12 @@
 //   pull()            1パック引く(同じ銘柄は1枚まで。どの銘柄が出るかは、同じ割合)
 //   detail(id, days)  銘柄のページ(線・売買されている場所・さいきんの売買)。見られるのは、いまの中身の銘柄だけ
 //   夜の値動き(screen121): 一覧と銘柄のページに、市場の様子(開いているか)と、閉まっている間の値動き・月の印を足す。月の印の銘柄を引くと、カードにも印が付く
+//   board.start(cards)・board.act(id, action)・board.view(id)  株カード ボード(screen122): 1人 対 CPU 3人の盤のゲーム。遊びかけは、動いている間だけ覚える(記録は、書かない)
 //   league.view(me)   週のリーグ(screen120): 今週のランキングと、自分のデッキ・順位。先週の結果
 //   league.enter(me, cards)  引いたカードから5枚で出る(週に1回。あとから変えられない)。出られるのは、名前の分かる人(本体では、ウォレットでログインした人)だけ
-import { randomInt, createHmac, timingSafeEqual } from "node:crypto";
+import { randomInt, randomBytes, createHmac, timingSafeEqual } from "node:crypto";
 import * as S from "../sdk/stockdata.mjs";
+import * as B from "../sdk/boardgame.mjs";
 import { stockPage, nightPage } from "./coingecko.mjs";
 
 /** 利用者に、そのまま見せてよいまちがい(status は、HTTP の番号) */
@@ -20,6 +22,7 @@ export class TryError extends Error { constructor(message, status = 400) { super
  * src: {
  *   cg: CoinGecko の呼び出し口, lineup(): いまの中身の行, asOf(): 値段を読んだ時刻(ミリ秒), logos(): ロゴを出すか, on(): 開けているか,
  *   seen(): だれかが見た印(値段の読み直しを起こす), view: 銘柄のページの覚え書き(Map), rule(): 中身をえらぶ決まり(画面の説明用), app: 本体のゲームの場所,
+ *   board: { on(): ボードを開けているか }(無ければ、ボードは出さない),
  *   night: 夜の値動きの覚え書き(scripts/coingecko.mjs の nightKeeper。無ければ、出さない), nightOn(): 夜の値動きを出すか(無ければ、出す)
  * }
  * rand(n): 0 以上 n 未満の整数(暗号用の乱数)。テストでは、決まった数を返すものに差しかえる
@@ -27,6 +30,7 @@ export class TryError extends Error { constructor(message, status = 400) { super
 export function tryApi(src, { rand = (n) => randomInt(n), now = () => Date.now(), C = S.TRY, D = S.STOCK_DATA, L = S.LEAGUE } = {}) {
   const ready = () => src.lineup().length > 0 && now() - src.asOf() <= D.staleMs;
   const league = src.league ? leagueApi(src, { now, L, ready }) : null;
+  const board = src.board ? boardApi(src, { rand, now, C, ready }) : null;
   const rows = () => S.tryRows(src.lineup(), src.logos(), C);
   const night = () => (src.night && (!src.nightOn || src.nightOn()) ? src.night.view(src.lineup(), src.asOf()) : null);
   const gate = () => { if (!src.on()) throw new TryError("お試しページは、いま準備中です。", 404); };
@@ -35,7 +39,7 @@ export function tryApi(src, { rand = (n) => randomInt(n), now = () => Date.now()
       if (!src.on()) return { off: true };
       src.seen(); const nv = night(), lineup = rows().map((r) => { const x = nv ? nv.moves.get(r.id) : null; return x ? { ...r, night: x.move, ...(x.moon ? { moon: true } : {}) } : r; }); // night: 夜の値動き(%)。moon: 月の印
       return { ready: ready(), lineup, market: nv ? nv.market : null, counts: S.rankCounts(new Map(lineup.map((r) => [r.id, r.k]))), pack: C.pack, perDay: C.perDay, logos: src.logos(), asOf: src.asOf(), now: now(), rule: src.rule(), app: src.app,
-        league: !!(league && src.league.on()) }; // league: 週のリーグを開けているか(閉じているときは、ページにタブを出さない)
+        league: !!(league && src.league.on()), board: !!(board && src.board.on()) }; // league・board: 週のリーグ・ボードを開けているか(閉じているときは、ページにタブを出さない)
     },
     pull() {
       gate(); src.seen();
@@ -51,7 +55,32 @@ export function tryApi(src, { rand = (n) => randomInt(n), now = () => Date.now()
       return { id, symbol: row.symbol, name: row.name, type: row.type, k: S.moveRanks(src.lineup(), C).get(id) || 1, img: logos ? row.img || null : null, logos, live: true, price: row.price ?? null, ch24: row.ch24 ?? null, ch7: row.ch7 ?? null, liq: row.liq ?? null, vol: row.vol ?? null,
         ...page, ...nightPage(night(), id, page), mine: null, asOf: src.asOf(), now: now() };
     },
-    league,
+    league, board,
+  };
+}
+
+/**
+ * 株カード ボード(screen122)。決まりは sdk/boardgame.mjs。ここは、遊びかけのゲームを覚えて、操作をつなぐだけ。
+ * ゲームは、番号(でたらめな文字)で見分ける。番号を知っている画面だけが、そのゲームを進められる。覚えているのは、動いている間だけ(決めた時間が過ぎたら、消す)。
+ * ポイントも、利用者の記録も、動かさない。サイコロは、サーバーが振る
+ */
+function boardApi(src, { rand, now, C, ready, K = B.BOARD }) {
+  const G = src.board, games = new Map();
+  const gate = () => { if (!src.on() || !G.on()) throw new TryError("ボードは、いま準備中です。", 404); };
+  const tidy = (t) => { for (const [id, g] of games) if (t - g.at > K.ttlMs) games.delete(id); for (const id of [...games.keys()].slice(0, Math.max(0, games.size - K.maxGames + 1))) games.delete(id); };
+  const find = (id) => { const g = games.get(String(id || "").slice(0, 40)); if (!g) throw new TryError("このゲームは、もう残っていません。新しく始めてください。", 404); return g; };
+  const out = (id, g, extra) => ({ id, ...B.boardView(g.st, K), ...extra });
+  return {
+    count: () => games.size,
+    /** 新しいゲーム。cards: 持ちこむカード(銘柄の ID。5枚まで。足りない分は、貸しカード)。マスの色は、始めた時の「きょうの色」 */
+    start(cards) {
+      gate(); src.seen(); if (!ready()) throw new TryError("株のデータを取れていないため、いまは始められません。少し待ってから、もう一度お試しください。", 503);
+      const t = now(); tidy(t); const id = randomBytes(12).toString("base64url"), g = { st: B.boardNew(S.tryRows(src.lineup(), src.logos(), C), (Array.isArray(cards) ? cards : []).slice(0, 20), rand, K), at: t };
+      games.set(id, g); return out(id, g, { events: [] });
+    },
+    view(id) { gate(); return out(String(id), find(id), { events: [] }); },
+    /** 操作を1つ進める(サイコロ・えらぶ・買う・増資・見送る)。2度押しや、古い画面からの操作は、何もしないで、いまの様子を返す */
+    act(id, action) { gate(); const g = find(id); g.at = now(); const r = B.boardAct(g.st, action || {}, rand, K); return out(String(id), g, { events: r.events, ...(r.stale ? { stale: true } : {}) }); },
   };
 }
 

@@ -13,6 +13,7 @@
 //   LEAGUE_GUEST       週のリーグに、ゲスト(このブラウザの印)で出られるようにする。手元で動かすときは、はじめから入(PUBLIC=1 のときは、"1" と書いたときだけ)。
 //                      公開しているサイト(cardlend.io)では、ゲストは無く、ウォレットでログインした人だけが出られる
 //   LEAGUE             "off" にすると、週のリーグを出さない
+//   BOARD              "off" にすると、ボード(盤のゲーム)を出さない
 //   NIGHT              "off" にすると、夜の値動き(米国の市場が閉まっている間の値動きと、月の印)を出さない
 //
 // データの取り方: 起動したときと、毎日 9:00(日本時間)に、中身(どの銘柄をカードにするか)を見直す。値段は、だれかが見ている間だけ、10分ごとに読み直す。
@@ -23,6 +24,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as S from "../sdk/stockdata.mjs";
+import { BOARD } from "../sdk/boardgame.mjs";
 import { cgClient, stockFetchFull, stockFetchLight, nightKeeper } from "./coingecko.mjs";
 import { tryApi, rateLimiter } from "./try-core.mjs";
 
@@ -61,7 +63,7 @@ function nightWake() { if (NIGHT_ON && lineup.length) night.ensure(lineup).catch
 const LEAGUE_ON = process.env.LEAGUE !== "off", GUEST = process.env.LEAGUE_GUEST === "1" || (!PUBLIC && process.env.LEAGUE_GUEST !== "0"), BOOT_SECRET = randomBytes(32).toString("hex");
 const core = tryApi({ cg, lineup: () => lineup, asOf: () => data.lightAt, logos: () => process.env.LOGOS !== "off", on: () => true, view: new Map(), app: APP_URL,
   seen: () => { seenAt = Date.now(); if (seenAt - data.lightAt >= S.STOCK_DATA.lightMs) tick(); nightWake(); },
-  night, nightOn: () => NIGHT_ON,
+  night, nightOn: () => NIGHT_ON, board: { on: () => process.env.BOARD !== "off" },
   rule: () => ({ minLiq: S.STOCK_DATA.minLiq, minVol: S.STOCK_DATA.minVol, hour: S.STOCK_DATA.refreshHourJst }),
   price: (id) => { const r = data.rows.find((x) => x.id === id); return r && r.price > 0 ? r.price : 0; },
   league: { on: () => LEAGUE_ON, state: { weeks: {} }, save: () => {}, secret: BOOT_SECRET } });
@@ -102,6 +104,11 @@ const server = http.createServer(async (req, res) => {
       if (p === "/api/try" && !post) return reply(200, json(core.list()));
       if (p === "/api/try/pull" && post) { if (tooMany(`p:${ip}`, S.TRY.perMin)) return reply(429, json({ error: BUSY })); try { return reply(200, json(core.pull())); } catch (e) { return fail(e, "引けませんでした。少し待ってから、もう一度お試しください。"); } }
       if (p === "/api/try/stock" && !post) { if (tooMany(`k:${ip}`, S.TRY.viewPerMin)) return reply(429, json({ error: BUSY })); try { return reply(200, json(await core.detail(url.searchParams.get("id"), url.searchParams.get("days")))); } catch (e) { return fail(e, "銘柄のデータを読み込めませんでした。少し待ってから、もう一度お試しください。"); } }
+      if (p === "/api/try/board" && post) { // ボード: 始める・見る・操作を1つ進める
+        if (tooMany(`b:${ip}`, BOARD.perMin)) return reply(429, json({ error: BUSY }));
+        let body; try { body = await bodyOf(req, 2000); } catch { return reply(400, json({ error: "読み取れない内容です。" })); }
+        try { return reply(200, json(body.do === "start" ? core.board.start(body.cards) : body.do === "view" ? core.board.view(body.id) : core.board.act(body.id, body))); } catch (e) { return fail(e, "進められませんでした。少し待ってから、もう一度お試しください。"); }
+      }
       if (p === "/api/try/league" && !post) return reply(200, json(core.league.view(guestOf(req, res))));
       if (p === "/api/try/league/enter" && post) {
         const me = guestOf(req, res); if (!me) return reply(401, json({ error: "週のリーグに出るには、ログインが要ります。", login: true }));
