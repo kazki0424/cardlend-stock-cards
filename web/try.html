@@ -50,7 +50,7 @@ dialog::backdrop{background:rgba(22,24,29,.45)}
 .gc-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.gc-h b{font-size:22px;font-weight:900;line-height:1.3}
 .gc-m{position:relative;border:2px solid var(--ink);border-radius:16px;background:linear-gradient(#FFF7CC,#FFE14D);padding:14px 12px 12px;margin-top:8px}
 .gc-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px;border:2px solid var(--ink);border-radius:12px;background:#fff}
-.gc-t{display:grid;place-content:center;justify-items:center;min-width:0;height:52px;border:2px solid var(--ink);border-radius:10px;background:#E9EBEE;font:900 12px/1.15 var(--num);overflow:hidden}.gc-t small{font:500 9px/1.2 var(--num);color:var(--sub)}.gc-t.t-real{background:var(--rk5);font-family:inherit}.gc-t{gap:1px}.gc-tl{position:relative;display:block;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;overflow:hidden}
+.gc-t{position:relative;display:grid;place-content:center;justify-items:center;min-width:0;height:52px;border:2px solid var(--ink);border-radius:10px;background:#E9EBEE;font:900 12px/1.15 var(--num);overflow:hidden}.gc-t small{position:absolute;right:5px;top:3px;font:700 9px/1.2 var(--num);color:var(--sub)}.gc-t.t-real{background:var(--rk5);font-family:inherit}.gc-t.t-real small{color:var(--ink)}.gc-t{gap:1px}.gc-tl{position:relative;display:block;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;overflow:hidden}
 .gc-seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}.gc-seg button{min-height:44px;padding:4px 6px;border:0;border-radius:0;background:#fff;color:var(--ink);font-size:13px;font-weight:900;line-height:1.3}.gc-seg button+button{border-left:2px solid var(--ink)}.gc-seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .gc-m.g{background:linear-gradient(#E9F9DD,#9BE36D)}
 .gc-free{position:absolute;right:12px;top:-12px;background:var(--label);color:#fff;font-size:11px;font-weight:900;line-height:1.5;border-radius:999px;padding:2px 10px;border:2px solid var(--ink)}
@@ -148,8 +148,34 @@ button.gc-t{color:var(--ink);padding:0;cursor:pointer;width:100%}
 .ty-in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;border:3px solid transparent;border-radius:14px;padding:10px 10px 10px 13px;background:linear-gradient(#fff,#fff) padding-box,var(--rk5) border-box;font-size:13px;font-weight:900;line-height:1.45}
 .ty-in small{display:block;font-size:11px;font-weight:500;color:var(--sub)}.ty-in .btn{border-color:var(--ink)}
 .ty-rk{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 10px}.ty-rk td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.ty-rk td.n{text-align:right;font-weight:900;white-space:normal;line-height:1.4}.ty-rk .gs-bars{vertical-align:middle;margin-right:6px}
+/* 週のリーグ(screen120)の部品(lg-) */
+.lg-tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.lg-tabs button{min-height:44px;border:0;border-radius:0;background:#fff;color:var(--ink);font-size:14px;font-weight:900;padding:0 6px}.lg-tabs button+button{border-left:2px solid var(--ink)}.lg-tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lg-h{position:relative;border:2px solid var(--ink);border-radius:16px;background:#16181D;color:#fff;padding:14px 14px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.lg-h b{font-size:21px;font-weight:900;line-height:1.3}.lg-h small{font-size:12px;opacity:.85;grid-column:1}.lg-h em{grid-row:1 / span 2;grid-column:2;font-style:normal;font:900 13px/1.3 var(--num);background:#FFE14D;color:#16181D;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.lg-h i{grid-column:1 / -1;display:block;height:8px;border-radius:4px;background:#333843;margin-top:8px;overflow:hidden}.lg-h i u{display:block;height:100%;background:var(--rk5)}
+.lg-rule{border:2px solid var(--ink);border-radius:12px;background:#fff;padding:8px 12px;font-size:12.5px;font-weight:900;line-height:1.45}.lg-rule small{display:block;font-size:11px;font-weight:500;color:var(--sub)}
+.lg-cnt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:900}.lg-cnt b{font:900 20px/1.2 var(--num);white-space:nowrap}
+.lg-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
+.lg-pick .gc-mini{position:relative;overflow:visible;min-height:92px;font-size:13px;gap:3px;width:100%;cursor:pointer}.lg-pick .gc-mini .mv{font:900 12px/1.3 var(--num);background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:0 7px;white-space:nowrap}
+.lg-pick .gc-mini.off{opacity:.45}.lg-pick .gc-mini.on{outline:4px solid var(--ink);outline-offset:1px}
+.lg-pick .gc-mini u{position:absolute;right:-7px;top:-7px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font:900 12px/1 var(--num);text-decoration:none;border:2px solid #fff}
+.lg-my{border:3px solid transparent;border-radius:16px;padding:12px;background:linear-gradient(#fff,#fff) padding-box,var(--rk5) border-box;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.lg-my .gc-ten{margin:0;gap:6px}.lg-my .gc-mini{min-height:74px}.lg-my .gc-mini .mv{font:900 10.5px/1.3 var(--num);background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:0 5px;white-space:nowrap}
+.lg-sc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 10px}.lg-sc>span{font-size:12px;font-weight:900}.lg-sc>b{font:900 40px/1 var(--num);grid-row:span 2;white-space:nowrap}.lg-sc small{font-size:12px;color:var(--sub)}.lg-sc small b{font:900 15px/1.2 var(--num);color:var(--ink)}
+.lg-rk{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.lg-r{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:7px 10px}
+.lg-r>u{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:#fff;font:900 13px/1 var(--num);text-decoration:none}
+.lg-r.r1>u{background:var(--rk5)}.lg-r.r2>u{background:var(--rk4);color:#fff}.lg-r.r3>u{background:var(--rk3)}
+.lg-r>span{display:grid;gap:2px;min-width:0}.lg-r>span>b{font-size:13px;font-weight:900;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg-r s{text-decoration:none;font-size:10px;font-weight:900;background:#FFE14D;border:1.5px solid var(--ink);border-radius:999px;padding:0 6px;margin-left:5px;vertical-align:1px}
+.lg-r>span>small{font:700 10px/1.3 var(--num);color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-r>b{font:900 18px/1 var(--num);white-space:nowrap}.lg-r.me{background:#FFF7CC}
+.lg-sep{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;color:var(--sub);margin:4px 0 0}.lg-sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.lg-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;border:2px solid var(--ink);border-radius:999px;padding:2px 10px 2px 3px;background:#fff;justify-self:start}.lg-badge u{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);font:900 11px/1 var(--num);text-decoration:none}
+.lg-badge.r1 u{background:var(--rk5)}.lg-badge.r2 u{background:var(--rk4);color:#fff}.lg-badge.r3 u{background:var(--rk3)}
+.lg-wide{grid-column:1 / -1}
 @media (min-width:900px){
   .ty{max-width:1000px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start;padding-top:22px}
+  .lg-wide{max-width:484px}
   .ty-h2{display:flex;align-items:center;min-height:44px;margin:0}.ty-slot{min-height:104px}.ty-slot:nth-child(n+4){display:block}
 }
 @media (max-width:480px){header.top{padding:0 14px;gap:6px}.logo{font-size:17px;letter-spacing:.1em}header.top .btn{padding:0 12px}}
@@ -408,6 +434,10 @@ function gcStage() {
 const TY_TIER = ["", "n", "r", "sr", "lend", "real"]; // 色の段(1〜5)→ 色の名前(本体のカードと同じ色の部品を使う)
 const TY_KEY = "cardlend_try_v1", TY_MAX = 60;
 let G = null, tyErr = "", tyBusy = false;
+// 週のリーグ(screen120)。LG: /api/try/league の答え。lgSel: えらんでいるカード(銘柄の ID)。tyTab: いま見ているタブ
+let LG = null, lgErr = "", lgSel = [], lgBusy = false, lgAll = false, tyTab = location.hash === "#league" ? "league" : "pack";
+/** 本体のゲームでログインしていれば、その印(同じサイトの中に入っている)。週のリーグに出るときだけ使う。無ければ、ログインしていない */
+const tySession = () => { try { return localStorage.getItem("cardlend_session") || ""; } catch { return ""; } };
 const tyToday = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 /** 引いたカードの覚え書き(このブラウザの中)。{ day: 引いた日, n: その日に引いたパックの数, cards: { 銘柄の ID: { symbol, name, k: いちばん上の色, p0: 引いた時の値段, t0: 引いた時刻, n: 枚数 } } } */
 function tyLoad() {
@@ -420,8 +450,9 @@ const tyLeft = () => Math.max(0, (G && G.perDay ? G.perDay : 3) - (deck.day === 
 const tyMove = (p0, price) => (p0 > 0 && price > 0 ? Math.round((price / p0 - 1) * 1000) / 10 : null);
 const tyPctText = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}%`;
 const tyBars = (k) => gsBars(k);
-async function tyApi(path, post) {
-  const r = await fetch(path, post ? { method: "POST", headers: { "content-type": "application/json" }, body: "{}" } : { headers: { accept: "application/json" } });
+async function tyApi(path, post, data) {
+  const ses = path.startsWith("/api/try/league") ? tySession() : "", auth = ses ? { authorization: `Bearer ${ses}` } : {}; // ログインの印を付けるのは、週のリーグの窓口だけ
+  const r = await fetch(path, post ? { method: "POST", headers: { "content-type": "application/json", ...auth }, body: JSON.stringify(data || {}) } : { headers: { accept: "application/json", ...auth } });
   let j = null; try { j = await r.json(); } catch {}
   if (!r.ok) throw new Error((j && j.error) || "読み込みに失敗しました。少し待ってから、もう一度お試しください。");
   return j;
@@ -448,9 +479,13 @@ function render() {
   if (!G) { m.innerHTML = tyErr ? `<div class="ty-col"><div class="err">${esc(tyErr)}</div><button class="btn" data-tyload>もう一度 読み込む</button></div>` : `<div class="empty">読み込んでいます…</div>`; return; }
   if (G.off) { m.innerHTML = `<div class="ty-col"><div class="gc-h"><b>株カード</b></div><div class="empty">お試しページは、いま準備中です。</div></div>`; return; }
   const left = tyLeft(), n = Object.values(deck.cards).reduce((a, c) => a + (c.n || 0), 0), app = $("#appLink"); if (app && G.app) app.href = G.app;
+  // タブは、週のリーグを開けているときだけ出す(閉じているときは、パックのページだけ)
+  if (!G.league) tyTab = "pack";
+  const tabs = G.league ? `<div class="lg-tabs lg-wide" role="group" aria-label="ページの切りかえ"><button type="button" data-tytab="pack" aria-pressed="${tyTab !== "league"}">パック</button><button type="button" data-tytab="league" aria-pressed="${tyTab === "league"}">週のリーグ</button></div>` : "";
+  if (tyTab === "league") { m.innerHTML = tabs + lgHtml(); return; }
   const tiles = G.lineup.map((r) => `<button type="button" class="ty-t k${r.k}" translate="no" data-stock="${esc(r.id)}">${gcMiniLogo(r, r.symbol)}<span>${esc(r.symbol)}</span>${r.ch24 == null ? `<span class="mv">–</span>` : gcMove(r.ch24)}</button>`).join("");
   const stale = G.ready ? "" : `<p class="gc-box gc-w">株のデータを取れていないため、いまは引けません。少し待ってから、もう一度お試しください。</p>`;
-  m.innerHTML = `<div class="ty-col">
+  m.innerHTML = `${tabs}<div class="ty-col">
       <div class="gc-h"><b>株カード</b><button type="button" class="rb-q" data-tyrule aria-label="色の決まり">?</button></div>
       <p class="lead">Solana の株トークンが、カードになります。</p>
       <div class="gc-m"><span class="gc-free">ログインなし・無料</span><div class="ty-g">${tiles}</div><p class="gc-cnt">24時間で動いた順 · ${G.lineup.length}銘柄</p></div>
@@ -468,7 +503,7 @@ let tyDirty = false;
 /** 引いた結果を、覚え書きに足す(同じ銘柄は、枚数を足す。引いた時の値段は、はじめて引いた時のもの) */
 function tyKeep(j) {
   const day = tyToday(); if (deck.day !== day) { deck.day = day; deck.n = 0; } deck.n++;
-  for (const r of j.results) { const c = (deck.cards[r.id] ||= { symbol: r.symbol, name: r.name, k: r.k, p0: r.price > 0 ? r.price : null, t0: j.now || Date.now(), n: 0 }); c.n++; c.symbol = r.symbol; c.name = r.name; if (r.k > c.k) c.k = r.k; if (!(c.p0 > 0) && r.price > 0) { c.p0 = r.price; c.t0 = j.now || Date.now(); } }
+  for (const r of j.results) { const c = (deck.cards[r.id] ||= { symbol: r.symbol, name: r.name, k: r.k, p0: r.price > 0 ? r.price : null, t0: j.now || Date.now(), n: 0 }); c.n++; c.symbol = r.symbol; c.name = r.name; if (r.k > c.k) c.k = r.k; if (!(c.p0 > 0) && r.price > 0) { c.p0 = r.price; c.t0 = j.now || Date.now(); } if (r.r && r.rt) { c.r = r.r; c.rt = r.rt; } } // r・rt: サーバーが付けた印(週のリーグに出すときに見せる)
   const ids = Object.keys(deck.cards); if (ids.length > TY_MAX) for (const id of ids.sort((a, b) => (deck.cards[a].t0 || 0) - (deck.cards[b].t0 || 0)).slice(0, ids.length - TY_MAX)) delete deck.cards[id];
   tySave();
 }
@@ -486,6 +521,72 @@ function gcShow(res) {
   return `<h3 id="dlgTitle" class="gs-ttl">${rs.length}枚 出ました</h3><div class="gc-ten">${rs.map((x, i) => `<div class="gc-mini t-${x.tier}${x.k === best && best > 1 ? " best" : ""}" style="animation-delay:${i * 110}ms">${gcMiniLogo(x, x.symbol)}<span translate="no">${esc(x.symbol)}</span>${x.ch24 == null ? `<small class="mv">–</small>` : `<small class="mv ${x.ch24 >= 0 ? "gc-up" : "gc-dn"}" translate="no">${tyPctText(x.ch24)}</small>`}</div>`).join("")}</div>
     ${top ? `<div class="gs-sum gs-late t2"><span>24時間で いちばん動いた1枚</span><b translate="no">${esc(top.symbol)} ${gcPct(top.ch24)}</b></div>` : ""}${gsGauge(best, "gs-late t2")}${gcCg(res.asOf)}
     <div class="gs-acts gs-late t2"><button type="button" class="gs-b" id="dlgClose">閉じる</button><button type="button" class="gs-b k" data-tydeck>カードを見る</button></div>`;
+}
+// ---- 週のリーグ(screen120)
+const lgScore = (v) => `<span class="${v >= 0 ? "gc-up" : "gc-dn"}" translate="no">${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}</span>`;
+const lgMd = (t) => { const d = new Date(t + 9 * 3600e3); return [d.getUTCMonth() + 1, d.getUTCDate()]; }; // 週の区切りは日本時間なので、日付も日本時間で出す
+/** 引いたカードのうち、リーグに出せるもの(サーバーの印があって、いまの中身に入っている銘柄)。24時間で動いた順 */
+function lgCards() {
+  const by = new Map(((G && G.lineup) || []).map((r) => [r.id, r]));
+  return Object.entries(deck.cards).filter(([id, c]) => c.r && c.rt && by.has(id) && by.get(id).price > 0).map(([id, c]) => ({ id, symbol: c.symbol, k: by.get(id).k, ch24: by.get(id).ch24, img: by.get(id).img, r: c.r, rt: c.rt }))
+    .sort((x, y) => y.k - x.k || Math.abs(y.ch24 || 0) - Math.abs(x.ch24 || 0) || (x.symbol < y.symbol ? -1 : 1));
+}
+const lgRow = (e) => `<div class="lg-r${e.rank <= 3 ? ` r${e.rank}` : ""}${e.me ? " me" : ""}"><u>${e.rank}</u><span><b><span translate="no">${esc(e.name)}</span>${e.me ? `<s>あなた</s>` : ""}</b><small translate="no">${e.cards.map((c) => esc(c.symbol)).join(" · ")}</small></span><b>${lgScore(e.score)}</b></div>`;
+function lgHtml() {
+  if (!LG) return `<div class="ty-col lg-wide">${lgErr ? `<div class="err">${esc(lgErr)}</div><button class="btn" data-lgload>もう一度 読み込む</button>` : `<div class="empty">読み込んでいます…</div>`}</div>`;
+  if (LG.off) return `<div class="ty-col lg-wide"><div class="empty">週のリーグは、いま準備中です。</div></div>`;
+  const W = LG.week, now = LG.now + (Date.now() - LG.got), leftMs = Math.max(0, W.end - now), dd = Math.floor(leftMs / 86400e3), hh = Math.floor((leftMs % 86400e3) / 3600e3), mm = Math.floor((leftMs % 3600e3) / 60e3);
+  const [m1, d1] = lgMd(W.start), [m2, d2] = lgMd(W.end - 1000), done = Math.min(100, Math.max(0, Math.round(((now - W.start) / (W.end - W.start)) * 100)));
+  const top = `<div class="lg-h"><b>週のリーグ</b><em>${dd > 0 ? `あと ${dd}日 ${hh}時間` : `あと ${hh}時間 ${mm}分`}</em><small><span>${m1}/${d1}(月)〜 ${m2}/${d2}(日)</span> · <span>${LG.n}人</span></small><i><u style="width:${done}%"></u></i></div>
+    <div class="lg-rule">スコア = 5枚の値動き(%)の合計<small>出た時の値段から数えます。上がればプラス、下がればマイナス。</small></div>`;
+  const badge = LG.last && LG.last.me && LG.last.me.rank <= LG.medals ? `<span class="lg-badge r${LG.last.me.rank}"><u>${LG.last.me.rank}</u><span>先週のバッジ</span></span>` : "";
+  let mid;
+  if (LG.me) { // もう出ている: 自分のデッキ・スコア・順位
+    mid = `${badge}<div class="lg-my"><div class="gc-ten">${LG.me.cards.map((c) => `<div class="gc-mini t-${TY_TIER[c.k] || "n"}">${gcMiniLogo({ img: ((G.lineup.find((r) => r.id === c.id)) || {}).img }, c.symbol)}<span translate="no">${esc(c.symbol)}</span>${gcMove(c.move)}</div>`).join("")}</div>
+      <div class="lg-sc"><span>あなたのスコア</span><b>${lgScore(LG.me.score)}</b><small><span>いまの順位</span> <b>${LG.me.rank}位 / ${LG.n}人</b></small></div></div>`;
+  } else if (!LG.login) { // ログインしていない: ランキングは見られる。出るには、ログイン
+    mid = `<div class="ty-in"><span>出るには、ログインが要ります<small>ウォレットでログインすると、引いたカードで出られます</small></span><a class="btn primary" href="${esc(((G && G.app) || "/app") + "?from=try")}">ログイン</a></div>`;
+  } else { // えらぶ
+    const cards = lgCards(), ids = new Set(cards.map((c) => c.id)); lgSel = lgSel.filter((id) => ids.has(id)); const need = LG.size - cards.length, old = Object.keys(deck.cards).length - cards.length;
+    const can = lgSel.length === LG.size && LG.ready && !LG.full && !lgBusy;
+    mid = `${badge}<div class="lg-cnt"><span>引いたカードから、${LG.size}枚えらぶ</span><b translate="no">${lgSel.length} / ${LG.size}</b></div>
+      ${cards.length ? `<div class="lg-pick">${cards.map((c) => { const i = lgSel.indexOf(c.id); return `<button type="button" class="gc-mini t-${TY_TIER[c.k] || "n"}${i >= 0 ? " on" : lgSel.length >= LG.size ? " off" : ""}" data-lgpick="${esc(c.id)}" aria-pressed="${i >= 0}">${gcMiniLogo(c, c.symbol)}<span translate="no">${esc(c.symbol)}</span>${c.ch24 == null ? `<span class="mv">–</span>` : gcMove(c.ch24)}${i >= 0 ? `<u>${i + 1}</u>` : ""}</button>`; }).join("")}</div>` : ""}
+      ${need > 0 ? `<div class="ty-in"><span>あと ${need}枚、ちがう銘柄のカードが要ります<small>パックを引くと、ふえます</small></span><button type="button" class="btn primary" data-tytab="pack">パックへ</button></div>` : ""}
+      ${old > 0 && need > 0 ? `<p class="ty-nt">前に引いたカードは、もう一度引くと出せます。</p>` : ""}
+      ${LG.full ? `<p class="gc-box gc-w">今週のリーグは、満員です。来週、また出られます。</p>` : ""}
+      <button type="button" class="gc-b f" data-lgenter ${can ? "" : "disabled"}>この${LG.size}枚で出る<small>${lgSel.length === LG.size ? "今週は、あとから変えられません" : `${LG.size}枚えらぶと、押せます`}</small></button>`;
+  }
+  const rows = LG.top.slice(0, lgAll ? LG.top.length : 5), mine = LG.me && !rows.some((e) => e.me) ? lgRow({ rank: LG.me.rank, name: LG.name || "", me: true, score: LG.me.score, cards: LG.me.cards }) : "";
+  const board = `<p class="lg-sep">ランキング</p>${LG.n ? `<div class="lg-rk">${rows.map(lgRow).join("")}${mine}</div>` : `<div class="empty">まだ、だれも出ていません。</div>`}
+    <div class="gc-btns">${LG.top.length > 5 ? `<button type="button" class="gc-b s" data-lgmore>${lgAll ? "たたむ" : "もっと見る"}</button>` : ""}${LG.last ? `<button type="button" class="gc-b s${LG.top.length > 5 ? "" : " gc-full"}" data-lglast>先週の結果</button>` : ""}</div>`;
+  const foot = `${gcCg(LG.asOf)}<p class="ty-nt">ごほうびは、バッジだけです。株トークンの値段は、上がることも下がることもあります。</p>`;
+  return `<div class="ty-col">${top}${mid}${foot}</div><div class="ty-col">${board}</div>`;
+}
+async function lgLoad(quiet) {
+  try { const j = await tyApi("/api/try/league"); j.got = Date.now(); LG = j; lgErr = ""; } catch (e) { if (quiet && LG) return; lgErr = e.message; LG = null; }
+  if (tyTab !== "league") return; if (dlg.open) tyDirty = true; else render();
+}
+/** 出る。確かめの窓を出してから、送る。2度押しても、出るのは1回(サーバーも、1人1回しか受け付けない) */
+function lgEnter() {
+  if (!LG || lgBusy || lgSel.length !== LG.size) return; const cards = lgCards().filter((c) => lgSel.includes(c.id)).sort((x, y) => lgSel.indexOf(x.id) - lgSel.indexOf(y.id)); if (cards.length !== LG.size) return;
+  gsDrop(); body.innerHTML = `<h3 id="dlgTitle">この${LG.size}枚で出ますか?</h3><div class="gc-ten" style="margin:12px 0">${cards.map((c) => `<div class="gc-mini t-${TY_TIER[c.k] || "n"}">${gcMiniLogo(c, c.symbol)}<span translate="no">${esc(c.symbol)}</span></div>`).join("")}</div>
+    <p class="gc-box">今週は、あとから変えられません。スコアは、いまの値段から数えはじめます。</p><div id="lgErr"></div><div class="acts"><button class="btn" id="dlgClose">やめる</button><button class="btn primary" id="lgGo">出る</button></div>`;
+  $("#dlgClose").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal();
+  $("#lgGo").onclick = async () => {
+    if (lgBusy) return; lgBusy = true; $("#lgGo").disabled = true;
+    try { await tyApi("/api/try/league/enter", true, { cards: cards.map((c) => ({ id: c.id, rt: c.rt, r: c.r })) }); lgSel = []; await lgLoad(false); dlg.close(); }
+    catch (e) { const box = $("#lgErr"); if (box) box.innerHTML = `<div class="err">${esc(e.message)}</div>`; const go = $("#lgGo"); if (go) go.disabled = false; }
+    finally { lgBusy = false; }
+  };
+}
+/** 先週の結果の窓: 上位(バッジが付く順位まで)と、自分の順位 */
+function lgLast() {
+  if (!LG || !LG.last) return; gsDrop(); const L = LG.last, w = Date.parse(`${L.id}T00:00:00Z`) - 9 * 3600e3, [m1, d1] = lgMd(w), [m2, d2] = lgMd(w + 7 * 86400e3 - 1000);
+  body.innerHTML = `<h3 id="dlgTitle">先週の結果</h3><p><span>${m1}/${d1}(月)〜 ${m2}/${d2}(日)</span> · <span>${L.n}人</span></p>
+    ${L.top.length ? `<div class="lg-rk">${L.top.map(lgRow).join("")}</div>` : `<div class="empty">出た人は、いませんでした。</div>`}
+    ${L.me ? `<div class="gw" style="margin-top:12px"><span>あなたの結果</span><b>${lgScore(L.me.score)}</b><small>${L.me.rank}位 / ${L.n}人</small></div>` : ""}
+    <p class="gc-box" style="margin-top:12px">上から ${LG.medals}人に、バッジが付きます。ごほうびは、バッジだけです。</p>${tipClose}`;
+  $("#dlgClose").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
 }
 /** 色の決まりの窓 */
 function tyRule() {
@@ -511,7 +612,13 @@ async function tyStock(id, days = 7) {
   const top = dlg.scrollTop; body.innerHTML = gkHtml(d); close(); dlg.scrollTop = days === 7 && !top ? 0 : top;
 }
 document.addEventListener("click", (e) => {
-  const t = e.target.closest ? e.target.closest("[data-typull],[data-stock],[data-gkdays],[data-tyrule],[data-tydeck],[data-tyload]") : null; if (!t) return;
+  const t = e.target.closest ? e.target.closest("[data-typull],[data-stock],[data-gkdays],[data-tyrule],[data-tydeck],[data-tyload],[data-tytab],[data-lgpick],[data-lgenter],[data-lgmore],[data-lglast],[data-lgload]") : null; if (!t) return;
+  if (t.dataset.tytab) { tyTab = t.dataset.tytab === "league" ? "league" : "pack"; try { history.replaceState(null, "", tyTab === "league" ? "#league" : location.pathname + location.search); } catch {} render(); if (tyTab === "league") lgLoad(!!LG); window.scrollTo(0, 0); return; }
+  if (t.dataset.lgpick) { if (!LG || LG.me) return; const id = t.dataset.lgpick, i = lgSel.indexOf(id); if (i >= 0) lgSel.splice(i, 1); else if (lgSel.length < LG.size) lgSel.push(id); render(); const f = document.querySelector(`[data-lgpick="${CSS.escape(id)}"]`); if (f) f.focus({ preventScroll: true }); return; }
+  if (t.dataset.lgenter !== undefined) return lgEnter();
+  if (t.dataset.lgmore !== undefined) { lgAll = !lgAll; return render(); }
+  if (t.dataset.lglast !== undefined) return lgLast();
+  if (t.dataset.lgload !== undefined) return void lgLoad(false);
   if (t.dataset.typull !== undefined) return void tyPull();
   if (t.dataset.gkdays) return void tyStock(t.dataset.gkid, Number(t.dataset.gkdays));
   if (t.dataset.stock) return void tyStock(t.dataset.stock);
@@ -522,8 +629,10 @@ document.addEventListener("click", (e) => {
 dlg.addEventListener("close", () => { gsDrop(); body.innerHTML = ""; if (tyDirty) { tyDirty = false; render(); } });
 dlg.addEventListener("click", (e) => { if (e.target === dlg && !gsNow) dlg.close(); }); // 窓の外を押したら、閉じる
 addEventListener("storage", (e) => { if (e.key === TY_KEY) { deck = tyLoad(); if (!dlg.open) render(); } }); // ほかのタブで引いたら、こちらにも映す
+addEventListener("hashchange", () => { const want = location.hash === "#league" ? "league" : "pack"; if (want === tyTab) return; tyTab = want; if (!dlg.open) render(); if (want === "league") lgLoad(!!LG); }); // アドレスの #league で、週のリーグのタブを開く
 setInterval(() => { if (document.visibilityState === "visible" && !tyBusy) tyLoadData(true); }, 120e3); // 値段の読み直し(見ている間だけ。サーバーは、覚えているものを返すだけ)
-render(); tyLoadData(false);
+setInterval(() => { if (document.visibilityState === "visible" && tyTab === "league" && !lgBusy) lgLoad(true); }, 60e3); // ランキングの読み直し(リーグを見ている間だけ)
+render(); tyLoadData(false); if (tyTab === "league") lgLoad(false);
 </script>
 </body>
 </html>

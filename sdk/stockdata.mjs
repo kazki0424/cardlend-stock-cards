@@ -197,3 +197,29 @@ export function tryPack(list, rand, C = TRY) {
   results.sort((a, b) => b.k - a.k || Math.abs(b.ch24 || 0) - Math.abs(a.ch24 || 0));
   return { results, best: results.reduce((m, r) => Math.max(m, r.k), 1) };
 }
+
+// ---- 週のリーグ(screen120): 引いたカードから5枚えらんで出る。出た時の値段からの値動き(%)を、5枚ぶん足したものがスコア(上がればプラス、下がればマイナス)。ごほうびは、バッジだけ
+/**
+ * 週のリーグの決まり。size: デッキの枚数。maxEntries: 1週間に出られる人数。top: ランキングに出す人数。medals: バッジが付く順位。
+ * receiptDays: 引いたカードの印(サーバーが付ける)が使える日数。keepWeeks: 終わった週の結果を残す数。perMin: 1人が1分に「出る」を押せる回数。tzHours: 週の区切りの時刻帯(日本時間)
+ */
+export const LEAGUE = { size: 5, maxEntries: 2000, top: 50, medals: 3, receiptDays: 60, keepWeeks: 4, perMin: 10, tzHours: 9 };
+/** その時刻が入る週。月曜 0:00(日本時間)から、つぎの月曜 0:00 の手前まで。id は、月曜の日付(YYYY-MM-DD) */
+export function leagueWeek(now = Date.now(), C = LEAGUE) {
+  const tz = C.tzHours * 3600e3, d = new Date(Number(now) + tz), dow = (d.getUTCDay() + 6) % 7; // 月曜を 0 にする
+  const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow) - tz;
+  return { id: new Date(start + tz).toISOString().slice(0, 10), start, end: start + 7 * 86400e3 };
+}
+/** 1枚の値動き(%)。出た時の値段(p0)から、いまの値段まで。上がればプラス、下がればマイナス。分からないときは 0 */
+export const leagueMove = (p0, price) => (p0 > 0 && price > 0 ? (price / p0 - 1) * 100 : 0);
+const r1 = (v) => Math.round(v * 10) / 10 || 0; // 小数1けた(-0 は 0 にする)
+/** デッキのスコア: 5枚の値動き(%)の合計(小数1けた)。cards: [{ id, p0 }]。priceOf(id): いまの値段 */
+export function leagueScore(cards, priceOf) { return r1((cards || []).reduce((a, c) => a + leagueMove(c.p0, priceOf(c.id)), 0)); }
+/**
+ * ランキング。entries: { だれ(ウォレット): { name, t: 出た時刻, cards: [{ id, symbol, k, p0 }] } }。スコアの大きい順。同じなら、先に出た人が上。
+ * 返すのは [{ rank, who, name, t, score, cards: [{ id, symbol, k, move }] }]
+ */
+export function leagueBoard(entries, priceOf) {
+  return Object.entries(entries || {}).map(([who, e]) => ({ who, name: e.name, t: e.t, score: leagueScore(e.cards, priceOf), cards: e.cards.map((c) => ({ id: c.id, symbol: c.symbol, k: c.k, move: r1(leagueMove(c.p0, priceOf(c.id))) })) }))
+    .sort((a, b) => b.score - a.score || a.t - b.t || (a.who < b.who ? -1 : 1)).map((e, i) => ({ rank: i + 1, ...e }));
+}

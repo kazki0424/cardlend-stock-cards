@@ -10,10 +10,14 @@
 //   PUBLIC             "1" にすると、外からも開ける(Render などに置くとき)。はじめは、このコンピューターの中からだけ
 //   APP_URL            「ゲームへ」のボタンの行き先(はじめは https://cardlend.io/app)
 //   COINGECKO_BASE     接続先の付けかえ(手元の確かめ用の見本サーバー。ふだんは使わない)
+//   LEAGUE_GUEST       週のリーグに、ゲスト(このブラウザの印)で出られるようにする。手元で動かすときは、はじめから入(PUBLIC=1 のときは、"1" と書いたときだけ)。
+//                      公開しているサイト(cardlend.io)では、ゲストは無く、ウォレットでログインした人だけが出られる
+//   LEAGUE             "off" にすると、週のリーグを出さない
 //
 // データの取り方: 起動したときと、毎日 9:00(日本時間)に、中身(どの銘柄をカードにするか)を見直す。値段は、だれかが見ている間だけ、10分ごとに読み直す。
-// 記録は、どこにも書かない(引いたカードは、見ている人のブラウザの中にだけ残る)。
+// 記録は、ファイルには書かない(引いたカードは、見ている人のブラウザの中にだけ残る。週のリーグの参加は、動いている間だけ覚えている)。
 import http from "node:http";
+import { randomBytes, createHmac } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,9 +53,22 @@ function tick() {
   const kind = S.stockRefreshDue(now, data.at) ? "full" : now - seenAt < 15 * 60e3 && now - data.lightAt >= S.STOCK_DATA.lightMs ? "light" : null;
   if (kind) refresh(kind);
 }
+// 週のリーグ: 参加の記録は、動いている間だけ覚える。引いたカードの印を作る鍵は、起動のたびに作る(止めると、前に引いたカードは出せなくなる。引き直せば出せる)
+const LEAGUE_ON = process.env.LEAGUE !== "off", GUEST = process.env.LEAGUE_GUEST === "1" || (!PUBLIC && process.env.LEAGUE_GUEST !== "0"), BOOT_SECRET = randomBytes(32).toString("hex");
 const core = tryApi({ cg, lineup: () => lineup, asOf: () => data.lightAt, logos: () => process.env.LOGOS !== "off", on: () => true, view: new Map(), app: APP_URL,
   seen: () => { seenAt = Date.now(); if (seenAt - data.lightAt >= S.STOCK_DATA.lightMs) tick(); },
-  rule: () => ({ minLiq: S.STOCK_DATA.minLiq, minVol: S.STOCK_DATA.minVol, hour: S.STOCK_DATA.refreshHourJst }) });
+  rule: () => ({ minLiq: S.STOCK_DATA.minLiq, minVol: S.STOCK_DATA.minVol, hour: S.STOCK_DATA.refreshHourJst }),
+  price: (id) => { const r = data.rows.find((x) => x.id === id); return r && r.price > 0 ? r.price : 0; },
+  league: { on: () => LEAGUE_ON, state: { weeks: {} }, save: () => {}, secret: BOOT_SECRET } });
+/** ゲストの印(このブラウザだけの、でたらめな番号)。クッキーに入れる。名前は「Guest #」と、番号の頭4文字。ゲストを使わないときは、だれでもない(null) */
+function guestOf(req, res) {
+  if (!GUEST) return null;
+  const sig = (id) => createHmac("sha256", BOOT_SECRET).update(`guest|${id}`).digest("hex").slice(0, 16), m = /(?:^|;\s*)tg=([a-f0-9]{16})\.([a-f0-9]{16})(?:;|$)/.exec(req.headers.cookie || "");
+  let id = m && sig(m[1]) === m[2] ? m[1] : null;
+  if (!id) { id = randomBytes(8).toString("hex"); res.setHeader("set-cookie", `tg=${id}.${sig(id)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`); }
+  return { id: `guest:${id}`, name: `Guest #${id.slice(0, 4).toUpperCase()}` };
+}
+async function bodyOf(req, max) { let raw = ""; for await (const chunk of req) { raw += chunk; if (raw.length > max) throw new Error("too big"); } const j = JSON.parse(raw || "{}"); if (!j || typeof j !== "object") throw new Error("bad"); return j; }
 
 // 出してよいファイル(決めたものだけ)
 const FILES = { "/": "try.html", "/try": "try.html", "/try/": "try.html", "/i18n.js": "i18n.js", "/i18n/try-en.js": "i18n/try-en.js", "/i18n/try-zh.js": "i18n/try-zh.js", "/i18n/try-ko.js": "i18n/try-ko.js", "/brand/cardlend-mark.png": "brand/cardlend-mark.png" };
@@ -80,6 +97,13 @@ const server = http.createServer(async (req, res) => {
       if (p === "/api/try" && !post) return reply(200, json(core.list()));
       if (p === "/api/try/pull" && post) { if (tooMany(`p:${ip}`, S.TRY.perMin)) return reply(429, json({ error: BUSY })); try { return reply(200, json(core.pull())); } catch (e) { return fail(e, "引けませんでした。少し待ってから、もう一度お試しください。"); } }
       if (p === "/api/try/stock" && !post) { if (tooMany(`k:${ip}`, S.TRY.viewPerMin)) return reply(429, json({ error: BUSY })); try { return reply(200, json(await core.detail(url.searchParams.get("id"), url.searchParams.get("days")))); } catch (e) { return fail(e, "銘柄のデータを読み込めませんでした。少し待ってから、もう一度お試しください。"); } }
+      if (p === "/api/try/league" && !post) return reply(200, json(core.league.view(guestOf(req, res))));
+      if (p === "/api/try/league/enter" && post) {
+        const me = guestOf(req, res); if (!me) return reply(401, json({ error: "週のリーグに出るには、ログインが要ります。", login: true }));
+        if (tooMany(`l:${ip}`, S.LEAGUE.perMin)) return reply(429, json({ error: BUSY }));
+        let body; try { body = await bodyOf(req, 4000); } catch { return reply(400, json({ error: "読み取れない内容です。" })); }
+        try { return reply(200, json(core.league.enter(me, body.cards))); } catch (e) { return fail(e, "出られませんでした。少し待ってから、もう一度お試しください。"); }
+      }
       return reply(404, json({ error: "見つかりません。" }));
     }
     if (req.method !== "GET" && req.method !== "HEAD") return reply(405, "使えない方法です", "text/plain; charset=utf-8");
@@ -92,5 +116,5 @@ const server = http.createServer(async (req, res) => {
 server.on("error", (e) => { console.error(e.code === "EADDRINUSE" ? `ポート${PORT}は使用中です。PORT=8788 のように、別の番号を付けて、もう一度実行してください。` : `起動に失敗しました: ${e.message}`); process.exit(1); });
 process.on("unhandledRejection", (e) => { console.error(scrub(`思わぬまちがい: ${String(e?.message || e).slice(0, 200)}`)); });
 await refresh("full");
-setInterval(tick, 60e3).unref?.();
+setInterval(() => { tick(); try { core.league.roll(); } catch {} }, 60e3).unref?.();
 server.listen(PORT, PUBLIC ? "0.0.0.0" : "127.0.0.1", () => console.log(PUBLIC ? `株カードのお試しページを起動しました: ポート ${PORT}` : `株カードのお試しページを開きました: http://localhost:${PORT}\n止めるときは Control + C を押します。`));

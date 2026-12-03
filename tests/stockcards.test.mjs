@@ -129,6 +129,63 @@ test("お試しページの窓口: 一覧・引く・銘柄のページ。記録
   assert.ok(seen > 0);
 });
 
+test("週のリーグ: 週は月曜 0:00(日本時間)から。スコアは、出た時の値段からの値動き(%)の合計(上がればプラス、下がればマイナス)", () => {
+  const w = S.leagueWeek(Date.parse("2026-12-03T11:00:00Z")); assert.equal(w.id, "2026-11-30"); assert.equal(new Date(w.start).toISOString(), "2026-11-29T15:00:00.000Z"); assert.equal(w.end - w.start, 7 * 86400e3);
+  assert.equal(S.leagueWeek(Date.parse("2026-12-06T14:59:59Z")).id, "2026-11-30", "日曜の 23:59(日本時間)は、まだ同じ週"); assert.equal(S.leagueWeek(Date.parse("2026-12-06T15:00:00Z")).id, "2026-12-07", "月曜の 0:00(日本時間)から、つぎの週");
+  const price = { a: 110, b: 90, c: 100, d: 103, e: 0 }, of = (id) => price[id], cards = ["a", "b", "c", "d", "e"].map((id) => ({ id, symbol: id.toUpperCase(), k: 1, p0: 100 }));
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≒ ${b}`); near(S.leagueMove(100, 110), 10); near(S.leagueMove(100, 90), -10); assert.equal(S.leagueMove(0, 5), 0); assert.equal(S.leagueMove(100, 0), 0, "値段が分からないときは、0");
+  assert.equal(S.leagueScore(cards, of), 3); assert.equal(S.leagueScore([], of), 0); assert.equal(S.leagueScore([{ id: "b", p0: 100 }], of), -10);
+  const board = S.leagueBoard({ late: { name: "L", t: 5, cards }, early: { name: "E", t: 2, cards }, down: { name: "D", t: 1, cards: [{ id: "b", symbol: "B", k: 2, p0: 100 }] } }, of);
+  assert.deepEqual(board.map((e) => [e.rank, e.who, e.score]), [[1, "early", 3], [2, "late", 3], [3, "down", -10]], "同じスコアなら、先に出た人が上。マイナスは下");
+  assert.deepEqual(board[0].cards[0], { id: "a", symbol: "A", k: 1, move: 10 }); assert.deepEqual(S.leagueBoard({}, of), []);
+  assert.deepEqual(S.LEAGUE, { size: 5, maxEntries: 2000, top: 50, medals: 3, receiptDays: 60, keepWeeks: 4, perMin: 10, tzHours: 9 });
+});
+
+test("週のリーグの窓口: 引いたカードの印・出る(1人1回)・ランキング・週のしめ", async () => {
+  const { cg } = fakeCg(), rows = (await stockFetchFull(cg)).rows.filter((r) => r.ok); let clock = Date.parse("2026-12-03T03:00:00Z"), open = true, lgOpen = true, saved = 0, at = () => clock;
+  const state = { weeks: {} }, by = new Map(rows.map((r) => [r.id, r])), price = { get: (id) => by.get(id).price, set: (id, v) => { by.get(id).price = v; } }; // 値段は、中身の行そのものを動かす(本体のサーバーと同じ)
+  const src = { cg, lineup: () => rows, asOf: at, logos: () => true, on: () => open, seen: () => {}, view: new Map(), rule: () => ({}), app: "/app", price: (id) => (by.get(id) ? by.get(id).price : 0), league: { on: () => lgOpen, state, save: () => { saved++; }, secret: "test-secret-1" } };
+  let x = 0; const api = tryApi(src, { rand: (n) => x++ % n, now: () => clock }), me = { id: "WalletAAAA1111", name: "Wall…1111" }, you = { id: "WalletBBBB2222", name: "Wall…2222" };
+  // 引いたカードに、印が付く。印は、銘柄と時刻ごとにちがう。鍵がちがえば、合わない
+  const P = api.pull(); assert.ok(P.results.every((r) => /^[0-9a-f]{32}$/.test(r.r) && r.rt === clock)); assert.equal(new Set(P.results.map((r) => r.r)).size, 5);
+  assert.equal(api.league.sign("s1", 5), api.league.sign("s1", 5)); assert.notEqual(api.league.sign("s1", 5), api.league.sign("s1", 6)); assert.notEqual(api.league.sign("s1", 5), tryApi({ ...src, league: { ...src.league, secret: "other" } }).league.sign("s1", 5));
+  const pick = P.results.map((r) => ({ id: r.id, rt: r.rt, r: r.r }));
+  // 見る: ログインしていない人にも、ランキングは見える
+  const V0 = api.league.view(null); assert.equal(V0.week.id, "2026-11-30"); assert.equal(V0.n, 0); assert.equal(V0.login, false); assert.equal(V0.me, null); assert.equal(V0.last, null);
+  // 出る: ログインが要る。5枚・同じ銘柄なし・印が合う・いまの中身にある
+  const bad = (who, cards, status) => assert.throws(() => api.league.enter(who, cards), (e) => e instanceof TryError && e.status === status, JSON.stringify(cards).slice(0, 60));
+  bad(null, pick, 401); bad(me, pick.slice(0, 4), 400); bad(me, [...pick.slice(0, 4), pick[0]], 400); bad(me, "nope", 400); bad(me, null, 400);
+  bad(me, [{ ...pick[0], r: "0".repeat(32) }, ...pick.slice(1)], 400); bad(me, [{ ...pick[0], rt: pick[0].rt + 1 }, ...pick.slice(1)], 400); bad(me, [{ ...pick[0], id: "s7" }, ...pick.slice(1)], 400); bad(me, pick.map((c) => ({ ...c, r: undefined })), 400);
+  bad(me, pick.map((c) => ({ id: c.id, rt: clock + 3600e3, r: api.league.sign(c.id, clock + 3600e3) })), 400); // 先の時刻の印
+  const oldT = clock - 61 * 86400e3; bad(me, pick.map((c) => ({ id: c.id, rt: oldT, r: api.league.sign(c.id, oldT) })), 400); // 古すぎる印(60日まで)
+  assert.equal(api.league.view(me).n, 0, "断られたら、出ていないまま"); assert.equal(saved, 0);
+  assert.deepEqual(api.league.enter(me, pick), { ok: true }); assert.equal(saved, 1);
+  assert.deepEqual(api.league.enter(me, [...pick].reverse()), { ok: true, again: true }, "もう出ている人は、そのまま(デッキは変わらない)"); assert.equal(saved, 1);
+  const V1 = api.league.view(me); assert.equal(V1.n, 1); assert.equal(V1.me.rank, 1); assert.equal(V1.me.score, 0); assert.deepEqual(V1.me.cards.map((c) => c.id), pick.map((c) => c.id)); assert.equal(V1.top[0].me, true); assert.equal(V1.name, "Wall…1111");
+  assert.deepEqual(Object.keys(V1.top[0]).sort(), ["cards", "me", "name", "rank", "score"]); assert.ok(!JSON.stringify(V1).includes("WalletAAAA1111"), "ウォレットのアドレスそのものは、出さない");
+  assert.ok(!("me" in api.league.view(you).top[0]) && !("me" in api.league.view(null).top[0]));
+  // 値段が動くと、スコアが動く。あとから出た人は、その時の値段から
+  for (const c of pick) price.set(c.id, price.get(c.id) * 1.1); clock += 3600e3;
+  assert.equal(api.league.view(me).me.score, 50); assert.deepEqual(api.league.enter(you, pick), { ok: true });
+  for (const c of pick) price.set(c.id, price.get(c.id) * 0.9); clock += 3600e3;
+  const V2 = api.league.view(you); assert.equal(V2.me.score, -50); assert.equal(V2.me.rank, 2); assert.equal(V2.top[0].score, -5); assert.equal(V2.top[0].name, "Wall…1111");
+  // 閉じている・データが古い・満員
+  lgOpen = false; assert.deepEqual(api.league.view(me), { off: true }); bad(you, pick, 404); lgOpen = true; open = false; assert.deepEqual(api.league.view(me), { off: true }); open = true;
+  const tiny = tryApi({ ...src, league: { ...src.league, state: { weeks: {} } } }, { now: () => clock, L: { ...S.LEAGUE, maxEntries: 1 } }), sign = (c) => ({ id: c.id, rt: clock, r: tiny.league.sign(c.id, clock) });
+  tiny.league.enter(me, pick.map(sign)); assert.throws(() => tiny.league.enter(you, pick.map(sign)), (e) => e.status === 409); assert.equal(tiny.league.view(you).full, true);
+  const stale = tryApi({ ...src, asOf: () => clock - S.STOCK_DATA.staleMs - 1, league: { ...src.league, state: { weeks: {} } } }, { now: () => clock }); assert.throws(() => stale.league.enter(me, pick), (e) => e.status === 503);
+  // 週が変わる: 終わった週をしめる(その時の値段で、順位を残す。デッキの中身は消す)。新しい週は、0人から
+  clock = Date.parse("2026-12-07T00:00:00Z"); const V3 = api.league.view(me);
+  assert.equal(V3.week.id, "2026-12-07"); assert.equal(V3.n, 0); assert.equal(V3.me, null); assert.equal(V3.last.id, "2026-11-30"); assert.equal(V3.last.n, 2); assert.deepEqual(V3.last.top.map((e) => [e.rank, e.name, e.score]), [[1, "Wall…1111", -5], [2, "Wall…2222", -50]]); assert.deepEqual(V3.last.me, { rank: 1, score: -5 });
+  assert.deepEqual(state.weeks["2026-11-30"].entries, {}); assert.equal(state.weeks["2026-11-30"].final.ranks.WalletBBBB2222[0], 2); assert.equal(api.league.view(null).last.me, null); assert.ok(saved >= 3);
+  assert.equal(api.league.roll(), false, "しめるのは、1回だけ"); assert.deepEqual(api.league.enter(me, pick), { ok: true }, "新しい週にも、前に引いたカード(印つき)で出られる");
+  // 古い週は、決めた数(4週)だけ残す
+  for (let i = 1; i <= 6; i++) { clock += 7 * 86400e3; api.league.view(null); }
+  assert.equal(Object.keys(state.weeks).filter((id) => state.weeks[id].final).length, S.LEAGUE.keepWeeks);
+  // リーグを付けない(league なし)ときは、印も付かない
+  const plain = tryApi({ ...src, league: undefined }); assert.equal(plain.league, null); assert.ok(plain.pull().results.every((r) => !("r" in r)));
+});
+
 test("回数の数え方: 1分に max 回まで", () => {
   const tooMany = rateLimiter(60e3); for (let i = 0; i < 3; i++) assert.equal(tooMany("a", 3), false);
   assert.equal(tooMany("a", 3), true); assert.equal(tooMany("b", 3), false);

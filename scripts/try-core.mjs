@@ -6,7 +6,9 @@
 //   list()            一覧: いまの中身(24時間で動いた順・色の段つき)
 //   pull()            1パック引く(同じ銘柄は1枚まで。どの銘柄が出るかは、同じ割合)
 //   detail(id, days)  銘柄のページ(線・売買されている場所・さいきんの売買)。見られるのは、いまの中身の銘柄だけ
-import { randomInt } from "node:crypto";
+//   league.view(me)   週のリーグ(screen120): 今週のランキングと、自分のデッキ・順位。先週の結果
+//   league.enter(me, cards)  引いたカードから5枚で出る(週に1回。あとから変えられない)。出られるのは、名前の分かる人(本体では、ウォレットでログインした人)だけ
+import { randomInt, createHmac, timingSafeEqual } from "node:crypto";
 import * as S from "../sdk/stockdata.mjs";
 import { stockPage } from "./coingecko.mjs";
 
@@ -20,21 +22,24 @@ export class TryError extends Error { constructor(message, status = 400) { super
  * }
  * rand(n): 0 以上 n 未満の整数(暗号用の乱数)。テストでは、決まった数を返すものに差しかえる
  */
-export function tryApi(src, { rand = (n) => randomInt(n), now = () => Date.now(), C = S.TRY, D = S.STOCK_DATA } = {}) {
+export function tryApi(src, { rand = (n) => randomInt(n), now = () => Date.now(), C = S.TRY, D = S.STOCK_DATA, L = S.LEAGUE } = {}) {
   const ready = () => src.lineup().length > 0 && now() - src.asOf() <= D.staleMs;
+  const league = src.league ? leagueApi(src, { now, L, ready }) : null;
   const rows = () => S.tryRows(src.lineup(), src.logos(), C);
   const gate = () => { if (!src.on()) throw new TryError("お試しページは、いま準備中です。", 404); };
   return {
     list() {
       if (!src.on()) return { off: true };
       src.seen(); const lineup = rows();
-      return { ready: ready(), lineup, counts: S.rankCounts(new Map(lineup.map((r) => [r.id, r.k]))), pack: C.pack, perDay: C.perDay, logos: src.logos(), asOf: src.asOf(), now: now(), rule: src.rule(), app: src.app };
+      return { ready: ready(), lineup, counts: S.rankCounts(new Map(lineup.map((r) => [r.id, r.k]))), pack: C.pack, perDay: C.perDay, logos: src.logos(), asOf: src.asOf(), now: now(), rule: src.rule(), app: src.app,
+        league: !!(league && src.league.on()) }; // league: 週のリーグを開けているか(閉じているときは、ページにタブを出さない)
     },
     pull() {
       gate(); src.seen();
       if (!ready()) throw new TryError("株のデータを取れていないため、いまは引けません。少し待ってから、もう一度お試しください。", 503);
-      const p = S.tryPack(rows(), rand, C);
-      return { results: p.results, best: p.best, asOf: src.asOf(), now: now() };
+      const p = S.tryPack(rows(), rand, C), t = now();
+      // 引いたカードに、サーバーの印を付ける(週のリーグに出すとき、ほんとうに引いたカードかを確かめる)
+      return { results: league ? p.results.map((r) => ({ ...r, rt: t, r: league.sign(r.id, t) })) : p.results, best: p.best, asOf: src.asOf(), now: t };
     },
     async detail(idRaw, daysRaw) {
       gate(); const id = String(idRaw || "").slice(0, 80), row = src.lineup().find((r) => r.id === id);
@@ -42,6 +47,67 @@ export function tryApi(src, { rand = (n) => randomInt(n), now = () => Date.now()
       src.seen(); const page = await stockPage(src.cg, row, daysRaw, src.view), logos = src.logos();
       return { id, symbol: row.symbol, name: row.name, type: row.type, k: S.moveRanks(src.lineup(), C).get(id) || 1, img: logos ? row.img || null : null, logos, live: true, price: row.price ?? null, ch24: row.ch24 ?? null, ch7: row.ch7 ?? null, liq: row.liq ?? null, vol: row.vol ?? null,
         ...page, mine: null, asOf: src.asOf(), now: now() };
+    },
+    league,
+  };
+}
+
+/**
+ * 週のリーグ(screen120)。src.league: {
+ *   on(): 開けているか, secret: 引いたカードの印を作る鍵(サーバーの中だけ), state: 覚え書き({ weeks: { 週の id: { entries, final } } })を入れておく入れ物, save(): 覚え書きが変わった知らせ(保存は、呼ぶ側がする)
+ * }
+ * src.price(id): いまの値段(中身から外れた銘柄も、最後に分かっている値段)。me: { id: だれ(ウォレット), name: ランキングに出す名前 }。名前は、利用者が自由に書けるものにしない
+ */
+function leagueApi(src, { now, L, ready }) {
+  const G = src.league, st = G.state; st.weeks ||= {};
+  const mac = (id, t) => createHmac("sha256", String(G.secret)).update(`try-card|${id}|${t}`).digest("hex").slice(0, 32);
+  const okSign = (id, t, r) => { if (typeof r !== "string" || r.length !== 32 || !Number.isFinite(t)) return false; const a = Buffer.from(mac(id, t)), b = Buffer.from(r); return a.length === b.length && timingSafeEqual(a, b); };
+  const gate = () => { if (!src.on() || !G.on()) throw new TryError("週のリーグは、いま準備中です。", 404); };
+  const weekOf = (id) => (st.weeks[id] ||= { entries: {}, final: null });
+  const pub = (e, me) => ({ rank: e.rank, name: e.name, score: e.score, cards: e.cards.map((c) => ({ symbol: c.symbol, k: c.k, move: c.move })), ...(me && e.who === me.id ? { me: true } : {}) });
+  let memo = null; // ランキングの計算は、少しのあいだ覚えておく(見るたびに、全員ぶんを数え直さない)
+  const board = (id) => { const t = now(); if (memo && memo.id === id && memo.asOf === src.asOf() && memo.n === Object.keys(weekOf(id).entries).length && t - memo.at < 30e3) return memo.list; const list = S.leagueBoard(weekOf(id).entries, src.price); memo = { id, at: t, asOf: src.asOf(), n: list.length, list }; return list; };
+  /** 終わった週を、しめる(その時の値段で、順位を決めて残す)。古い週は、消す。変わったら true */
+  function roll() {
+    const cur = S.leagueWeek(now(), L).id; let changed = false;
+    for (const id of Object.keys(st.weeks)) {
+      const w = st.weeks[id]; if (id >= cur || w.final) continue;
+      const list = S.leagueBoard(w.entries, src.price);
+      w.final = { at: now(), n: list.length, top: list.slice(0, L.top).map((e) => pub(e)), ranks: Object.fromEntries(list.map((e) => [e.who, [e.rank, e.score]])) }; w.entries = {}; changed = true;
+    }
+    const done = Object.keys(st.weeks).filter((id) => id < cur).sort();
+    for (const id of done.slice(0, Math.max(0, done.length - L.keepWeeks))) { delete st.weeks[id]; changed = true; }
+    if (changed) { memo = null; G.save(); }
+    return changed;
+  }
+  return {
+    sign: mac, roll,
+    view(me) {
+      if (!src.on() || !G.on()) return { off: true };
+      roll(); src.seen();
+      const t = now(), wk = S.leagueWeek(t, L), list = board(wk.id), mine = me ? list.find((e) => e.who === me.id) : null;
+      const lastId = Object.keys(st.weeks).filter((id) => id < wk.id && st.weeks[id].final).sort().pop(), last = lastId ? st.weeks[lastId].final : null, lr = last && me ? last.ranks[me.id] : null;
+      return { week: wk, now: t, asOf: src.asOf(), size: L.size, medals: L.medals, n: list.length, full: list.length >= L.maxEntries, ready: ready(),
+        top: list.slice(0, L.top).map((e) => pub(e, me)), login: !!me, name: me ? me.name : null,
+        me: mine ? { rank: mine.rank, score: mine.score, t: mine.t, cards: mine.cards.map((c) => ({ id: c.id, symbol: c.symbol, k: c.k, move: c.move })) } : null,
+        last: last ? { id: lastId, n: last.n, top: last.top.slice(0, L.medals).map((e) => (lr && e.rank === lr[0] ? { ...e, me: true } : e)), me: lr ? { rank: lr[0], score: lr[1] } : null } : null };
+    },
+    enter(me, input) {
+      gate(); if (!me || !me.id) throw new TryError("週のリーグに出るには、ログインが要ります。", 401);
+      roll(); const t = now(), wk = S.leagueWeek(t, L), w = weekOf(wk.id);
+      if (w.entries[me.id]) return { ok: true, again: true }; // もう出ている(2度押しても、1回)
+      if (!ready()) throw new TryError("株のデータを取れていないため、いまは出られません。少し待ってから、もう一度お試しください。", 503);
+      if (Object.keys(w.entries).length >= L.maxEntries) throw new TryError("今週のリーグは、満員です。来週、また出られます。", 409);
+      const list = Array.isArray(input) ? input : [], by = new Map(src.lineup().map((r) => [r.id, r])), ranks = S.moveRanks(src.lineup());
+      if (list.length !== L.size || new Set(list.map((c) => String(c?.id))).size !== L.size) throw new TryError(`カードを、${L.size}枚えらんでください(同じ銘柄は、1枚まで)。`, 400);
+      const cards = list.map((c) => {
+        const id = String(c?.id || "").slice(0, 80), rt = Number(c?.rt), row = by.get(id);
+        if (!okSign(id, rt, c?.r) || rt > t + 60e3 || t - rt > L.receiptDays * 86400e3) throw new TryError("えらんだカードの中に、このサイトで引いたと確かめられないものがあります。パックを引き直してから、お試しください。", 400);
+        if (!row || !(row.price > 0)) throw new TryError("えらんだカードの中に、いまの中身に無い銘柄があります。えらび直してください。", 400);
+        return { id, symbol: row.symbol, k: ranks.get(id) || 1, p0: row.price };
+      });
+      w.entries[me.id] = { name: String(me.name || "").slice(0, 24), t, cards }; memo = null; G.save();
+      return { ok: true };
     },
   };
 }

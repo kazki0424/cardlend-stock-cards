@@ -13,8 +13,9 @@ Built for **Long Tail: a CoinGecko API Hackathon on Solana** (CoinGecko API × S
 2. **Pull a free pack.** Five cards drop out of a pack. The pack climbs through the colors — white, blue, green, red, rainbow — up to the best card inside. Red and rainbow black the screen out first, so you can't tell which one is coming.
 3. **Tap a card.** You get the stock's page: price, 1-day / 7-day / 30-day chart, the Solana pools where it trades, liquidity, 24-hour volume and the latest trades.
 4. **Come back later.** Your cards remember the price at the moment you pulled them and show the move since then.
+5. **Enter the Weekly League.** Pick five of the cards you pulled and enter them. Your score is how far those five stocks move, in percent, from the moment you enter until the week ends. Anyone can watch the leaderboard; entering takes a Solana wallet login.
 
-There are no rewards, no payments and nothing to buy. The cards are game cards; the numbers on them are real market data.
+There are no payments and nothing to buy, and nothing of value is ever handed out. The cards are game cards; the numbers on them are real market data.
 
 ## How colors work
 
@@ -29,6 +30,15 @@ A card's color is **its stock's rank by 24-hour price move among today's lineup*
 | White | everything else, and any stock that moved less than 0.05% |
 
 Every stock has the same chance of being in a pack, and a pack never holds the same stock twice. So the opening animation is not decoration: it is a picture of today's market.
+
+## The Weekly League
+
+- A week runs from Monday 00:00 to the end of Sunday, Japan time.
+- You enter once a week with five different stocks from the cards you have pulled, and you can't change them afterwards.
+- **Score = the sum of the five stocks' price moves in percent**, measured from the price at the moment you entered. Up adds, down subtracts. Ties go to whoever entered first.
+- The leaderboard is public. Entering needs a Solana wallet login on the live site; names on the board are shortened wallet addresses, never free text.
+- Cards are verified: every card from a pack carries a server-signed receipt, and an entry is accepted only if all five receipts check out.
+- The only reward is a badge for last week's top three. No points, tokens or money move.
 
 ## The role of the CoinGecko API
 
@@ -57,6 +67,7 @@ How the data is handled:
 - The cards are **tokenized stocks and ETFs issued on Solana**; the lineup is built from each token's official Solana mint address.
 - Liquidity, volume, pools and trades are **Solana on-chain DEX data**, read through CoinGecko's on-chain endpoints for the `solana` network. Each stock's page names the DEX of every pool it lists.
 - The page links out only to the token's pool page on GeckoTerminal. It has no buy button and sends no transactions, so anyone can try it without a wallet.
+- **The Weekly League is tied to Solana wallets.** On the live site you sign in by signing a message with your Solana wallet, and your entry is recorded under that wallet.
 - Stock Cards is part of **CARDLEND**, a game that is live on Solana mainnet (wallet login, NFT characters). This repository holds only the Stock Cards feature.
 
 ## What is new for this hackathon
@@ -66,7 +77,8 @@ CARDLEND (the game) existed before the hackathon. **Stock Cards is the new featu
 - the daily, data-driven lineup of tokenized stocks,
 - the free pack whose colors follow each stock's 24-hour move,
 - the stock page (chart, Solana pools, recent trades),
-- "move since you pulled" tracking for the cards you hold.
+- "move since you pulled" tracking for the cards you hold,
+- the Weekly League (signed pack receipts, weekly scoring, leaderboard, badges).
 
 None of the game's other code is here.
 
@@ -87,6 +99,8 @@ Then open http://localhost:8787.
 | `COINGECKO_PLAN` | set to `demo` for a free Demo key; otherwise the Pro host is used, and the server switches once on its own if the key and host don't match |
 | `PORT` | port to listen on (default `8787`) |
 | `PUBLIC` | set to `1` to listen on all interfaces (for hosting) |
+| `LEAGUE` | set to `off` to hide the Weekly League |
+| `LEAGUE_GUEST` | the standalone server has no wallet login, so when you run it locally it lets you enter the league as a guest tied to a browser cookie. With `PUBLIC=1` this is off unless you set it to `1` |
 
 Run the tests:
 
@@ -98,9 +112,9 @@ npm test
 
 | Path | What it is |
 | --- | --- |
-| `sdk/stockdata.mjs` | pure functions: shape CoinGecko responses, pick the lineup, rank by 24-hour move, draw a pack |
+| `sdk/stockdata.mjs` | pure functions: shape CoinGecko responses, pick the lineup, rank by 24-hour move, draw a pack, score the Weekly League |
 | `scripts/coingecko.mjs` | the CoinGecko API client (the only file that calls the API), with retries, host switching and per-stock caching |
-| `scripts/try-core.mjs` | the three server actions: list the lineup, pull a pack, load a stock's page |
+| `scripts/try-core.mjs` | the server actions: list the lineup, pull a pack, load a stock's page, view and enter the Weekly League |
 | `scripts/try-server.mjs` | a small standalone server for this page |
 | `web/try.html` | the page itself: one file, no framework, no build step needed to run it |
 | `web/i18n.js`, `web/i18n/` | the four-language text layer |
