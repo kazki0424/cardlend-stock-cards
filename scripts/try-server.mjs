@@ -25,10 +25,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as S from "../sdk/stockdata.mjs";
 import { BOARD } from "../sdk/boardgame.mjs";
-import { cgClient, stockFetchFull, stockFetchLight, nightKeeper } from "./coingecko.mjs";
+import { cgClient, stockFetchFull, stockFetchLight, nightKeeper, histKeeper } from "./coingecko.mjs";
 import { tryApi, rateLimiter } from "./try-core.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+// このフォルダに .env があれば、このサーバーが使う設定だけを読む(.env.example を写して作る)。すでに入っている設定は、上書きしない。鍵は、どこにも出さない
+const ENV_KEYS = ["COINGECKO_API_KEY", "COINGECKO_PLAN", "PORT", "PUBLIC", "LEAGUE", "NIGHT", "BOARD", "REPLAY", "LEAGUE_GUEST", "APP_URL", "TRUST_PROXY"];
+try { for (const line of fs.readFileSync(path.join(root, ".env"), "utf8").split(/\r?\n/)) { const m = /^\s*([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line); if (m && ENV_KEYS.includes(m[1]) && process.env[m[1]] === undefined && m[2] !== "") process.env[m[1]] = m[2].replace(/^(["'])(.*)\1$/, "$2"); } } catch {}
 const KEY = (process.env.COINGECKO_API_KEY || "").trim(), BASE = process.env.COINGECKO_BASE ? process.env.COINGECKO_BASE.replace(/\/+$/, "") : null;
 const PORT = Number(process.env.PORT) || 8787, PUBLIC = process.env.PUBLIC === "1", APP_URL = /^https:\/\/[\w.-]+(\/[\w./-]*)?$/.test(process.env.APP_URL || "") ? process.env.APP_URL : "https://cardlend.io/app";
 if (!KEY && !BASE) { console.error("COINGECKO_API_KEY が入っていません。\n  COINGECKO_API_KEY=(あなたの鍵) node scripts/try-server.mjs\nSet COINGECKO_API_KEY to your CoinGecko API key and run again."); process.exit(1); }
@@ -63,7 +66,7 @@ function nightWake() { if (NIGHT_ON && lineup.length) night.ensure(lineup).catch
 const LEAGUE_ON = process.env.LEAGUE !== "off", GUEST = process.env.LEAGUE_GUEST === "1" || (!PUBLIC && process.env.LEAGUE_GUEST !== "0"), BOOT_SECRET = randomBytes(32).toString("hex");
 const core = tryApi({ cg, lineup: () => lineup, asOf: () => data.lightAt, logos: () => process.env.LOGOS !== "off", on: () => true, view: new Map(), app: APP_URL,
   seen: () => { seenAt = Date.now(); if (seenAt - data.lightAt >= S.STOCK_DATA.lightMs) tick(); nightWake(); },
-  night, nightOn: () => NIGHT_ON, board: { on: () => process.env.BOARD !== "off" },
+  night, nightOn: () => NIGHT_ON, board: { on: () => process.env.BOARD !== "off" }, hist: histKeeper(cg), histOn: () => process.env.REPLAY !== "off", // 値動きの早送り(screen124): 日ごとの値段は、動いている間だけ覚える
   rule: () => ({ minLiq: S.STOCK_DATA.minLiq, minVol: S.STOCK_DATA.minVol, hour: S.STOCK_DATA.refreshHourJst }),
   price: (id) => { const r = data.rows.find((x) => x.id === id); return r && r.price > 0 ? r.price : 0; },
   league: { on: () => LEAGUE_ON, state: { weeks: {} }, save: () => {}, secret: BOOT_SECRET } });
@@ -107,7 +110,7 @@ const server = http.createServer(async (req, res) => {
       if (p === "/api/try/board" && post) { // ボード: 始める・見る・操作を1つ進める
         if (tooMany(`b:${ip}`, BOARD.perMin)) return reply(429, json({ error: BUSY }));
         let body; try { body = await bodyOf(req, 2000); } catch { return reply(400, json({ error: "読み取れない内容です。" })); }
-        try { return reply(200, json(body.do === "start" ? core.board.start(body.cards) : body.do === "view" ? core.board.view(body.id) : core.board.act(body.id, body))); } catch (e) { return fail(e, "進められませんでした。少し待ってから、もう一度お試しください。"); }
+        try { return reply(200, json(body.do === "start" ? await core.board.start(body.cards, body.mode) : body.do === "view" ? core.board.view(body.id) : core.board.act(body.id, body))); } catch (e) { return fail(e, "進められませんでした。少し待ってから、もう一度お試しください。"); }
       }
       if (p === "/api/try/league" && !post) return reply(200, json(core.league.view(guestOf(req, res))));
       if (p === "/api/try/league/enter" && post) {

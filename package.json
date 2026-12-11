@@ -10,5 +10,6 @@
   "scripts": {
     "start": "node scripts/try-server.mjs",
     "test": "node --test tests/stockcards.test.mjs"
-  }
+  },
+  "license": "UNLICENSED"
 }

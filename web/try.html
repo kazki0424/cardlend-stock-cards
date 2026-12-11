@@ -203,56 +203,146 @@ button.gc-t{color:var(--ink);padding:0;cursor:pointer;width:100%}
 @media (min-width:900px){
   .ty{max-width:1000px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start;padding-top:22px}
   .lg-wide{max-width:484px}
-  .bd-a,.bd-c{grid-column:1}.bd-b{grid-column:2;grid-row:span 2}.bd-b .ty-h2{min-height:54px}.bd-r .ty-h2:first-child{min-height:54px}
+  .bd-a,.bd-c{grid-column:1}.bd-b{grid-column:2;grid-row:span 2}.bd-b .ty-h2{min-height:54px}
   .ty-h2{display:flex;align-items:center;min-height:44px;margin:0}.ty-slot{min-height:104px}.ty-slot:nth-child(n+4){display:block}
 }
 @media (max-width:480px){header.top{padding:0 14px;gap:6px}.logo{font-size:17px;letter-spacing:.1em}header.top .btn{padding:0 12px}}
 @media (max-width:359px){.ty-t{font-size:11px;height:72px}.ty-t .mv{font-size:10px;padding:0 4px}.ty-lg{font-size:11.5px;padding:8px 9px}header.top{padding:0 10px}.logo{font-size:16px;letter-spacing:.06em}.logo img{display:none}}
-/* ボード(screen122): 株カード ボード。盤(bd)・マス(bd-sq)・まん中(bd-mid)・順位(bd-rk)・下の窓(bd-sheet)・結果(bd-res)。人の色は p1〜p4(あなたは黄) */
+/* ボード(screen122・作り直しは screen123): 株カード ボード。画面いっぱいの地図(bs = 舞台・bw = 地図・bt = マス・bp = コマ)。くわしいことは、押すと出る。人の色は p1〜p4(あなたは黄) */
 .lg-tabs.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.bd,.bd-rk,.bd-res,.bd-msg,.bd-sheet,.bd-pws{--p1:#FFD21F;--p2:#3E8BFF;--p3:#2DBE6C;--p4:#FF6AC1}
-.bd{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));aspect-ratio:1;gap:3px;border:2px solid var(--ink);border-radius:16px;padding:5px;background:#FFE14D}
-.bd-sq{position:relative;display:grid;justify-items:center;align-content:center;gap:1px;min-width:0;border:2px solid var(--ink);border-radius:9px;background:#E4E7EC;color:var(--ink);font:900 9px/1.1 var(--num);padding:0;cursor:pointer}
-.bd-sq.k2{background:var(--rk2)}.bd-sq.k3{background:var(--rk3)}.bd-sq.k4{background:var(--rk4)}.bd-sq.k5{background:var(--rk5)}
-.bd-sq .gc-ml{width:20px;height:20px;font-size:10px}.bd-sq>span:not(.bd-tk){max-width:100%;overflow:hidden;white-space:nowrap}
-.bd-sq>u{position:absolute;left:3px;right:3px;bottom:2px;height:5px;border-radius:3px;border:1px solid var(--ink)}
-.bd-sq>em{position:absolute;right:2px;top:2px;display:flex;gap:1px}.bd-sq>em s{width:5px;height:5px;border-radius:50%;background:var(--ink)}
-.bd-sq.mine::before{content:"";position:absolute;left:2px;top:2px;width:6px;height:8px;border:1.5px solid var(--ink);border-radius:2px;background:#fff}
-.bd-sq.cn{background:#16181D;color:#fff;font-size:9.5px;text-align:center;line-height:1.25;cursor:default}.bd-sq.cn svg{width:22px;height:22px;display:block}
-.bd-tk{position:absolute;left:1px;top:-7px;display:flex;z-index:2}.bd-tk .bd-pw{position:relative}.bd-tk .bd-pw+.bd-pw{margin-left:-4px}.bd-tk .p1{z-index:4}.bd-tk .p2{z-index:3}.bd-tk .p3{z-index:2}
-.bd-pw{display:inline-block;flex:none;width:15px;height:15px;border-radius:50%;border:2px solid var(--ink);box-shadow:0 0 0 1.5px #fff;font-style:normal}.bd-pw.p1,.bd-sq>u.p1,.bd-rk u.p1{background:var(--p1)}.bd-pw.p2,.bd-sq>u.p2,.bd-rk u.p2{background:var(--p2)}.bd-pw.p3,.bd-sq>u.p3,.bd-rk u.p3{background:var(--p3)}.bd-pw.p4,.bd-sq>u.p4,.bd-rk u.p4{background:var(--p4)}
-.bd-pw.pic{background-color:#fff;background-repeat:no-repeat;background-size:215%;background-position:50% 15%;image-rendering:pixelated;width:19px;height:19px}.bd-tk .bd-pw.pic{width:34px;height:34px;margin:-10px 0 0 -4px;z-index:5}.bd-tk .bd-pw.pic+.bd-pw{margin-left:-8px}.bd-tk.many .bd-pw.pic{width:24px;height:24px;margin:-5px 0 0 -2px}.bd-tk.many .bd-pw.pic~.bd-pw{margin-left:-6px}
-.bd-pws{display:flex;gap:9px;overflow-x:auto;padding:4px 3px 7px}.bd-pwb{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:#fff no-repeat 50% 15% / 215%;image-rendering:pixelated;padding:0;cursor:pointer}.bd-pwb .bd-pw{width:22px;height:22px}.bd-pwb[aria-pressed="true"]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--label)}
-.bd-mid{grid-area:2 / 2 / 6 / 6;border:2px solid var(--ink);border-radius:12px;background:#fff;display:grid;justify-items:center;align-content:center;gap:7px;padding:6px;min-width:0}
-.bd-turn{display:flex;align-items:center;gap:7px;font:900 12px/1 var(--num)}.bd-turn b{font-size:20px}.bd-turn i{display:block;width:76px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bd-turn i u{display:block;height:100%;background:var(--label)}
-.bd-hot{font-size:10.5px;font-weight:900;background:var(--label);color:#fff;border-radius:999px;padding:1px 9px}
-.bd-dices{display:flex;gap:10px;align-items:center}.bd-pick{border:0;background:none;padding:0;cursor:pointer;border-radius:14px}.bd-pick .bd-dice{box-shadow:4px 4px 0 var(--label)}
-.bd-dice{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:54px;height:54px;border:3px solid var(--ink);border-radius:13px;background:#fff;padding:8px;box-shadow:4px 4px 0 var(--ink)}.bd-dice i{width:9px;height:9px;border-radius:50%;place-self:center}.bd-dice i.on{background:var(--ink)}
-.bd-dice.s{width:34px;height:34px;padding:5px;border-width:2px;border-radius:9px;box-shadow:2px 2px 0 var(--ink)}.bd-dice.s i{width:5px;height:5px}
-.bd-go{min-height:44px;border:2px solid var(--ink);border-radius:12px;background:var(--label);color:#fff;font-weight:900;font-size:15px;padding:0 18px;box-shadow:0 3px 0 var(--ink)}
-.bd-ask{font-size:12.5px;font-weight:900}.bd-bust{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:900;margin-left:6px;line-height:1.5}
-.bd-msg{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:20px;font-size:11.5px;font-weight:900;line-height:1.3;text-align:center}.bd-msg b{font-family:var(--num)}
-.bd-rk{display:grid;gap:5px}.bd-rk>div{display:grid;grid-template-columns:19px minmax(64px,auto) minmax(0,1fr) auto;align-items:center;gap:7px;font:900 11.5px/1.2 var(--num);white-space:nowrap}
-.bd-rk>div>i{display:block;height:13px;border-radius:7px;border:1.5px solid var(--ink);background:var(--wash);overflow:hidden}.bd-rk>div>i u{display:block;height:100%}.bd-rk>div>b{text-align:right;min-width:44px}
+.bs,.bd-rk,.bd-pws,.bd-res,.bd-info{--p1:#FFD21F;--p2:#3E8BFF;--p3:#2DBE6C;--p4:#FF6AC1;--a1:#E3D4FF;--a2:#FFDCC4;--a3:#C9F2E4;--a4:#FFF0A8}
+.p1{--pc:var(--p1);--pg:#FFEFAE}.p2{--pc:var(--p2);--pg:#CFE2FF}.p3{--pc:var(--p3);--pg:#C8EFD9}.p4{--pc:var(--p4);--pg:#FFD6EC}
+.bd-how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bd-how>div{display:grid;justify-items:center;gap:6px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:10px 4px;font-size:11.5px;font-weight:900;text-align:center;line-height:1.35}.bd-how svg{width:34px;height:34px;display:block}
 .bd-hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.bd-hand .gc-mini{min-height:58px;font-size:10px}.bd-hand .gc-mini small{font-size:9px;font-weight:900}
 .bd-loan{display:grid;place-content:center;min-height:58px;border:2px dashed var(--line2);border-radius:10px;background:var(--wash);color:var(--sub);font-size:9.5px;font-weight:900;text-align:center;line-height:1.3}
-.bd-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bd-how>div{display:grid;justify-items:center;gap:6px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:10px 4px;font-size:11.5px;font-weight:900;text-align:center;line-height:1.35}.bd-how svg{width:34px;height:34px;display:block}
-.bd-sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:520px;margin:0 auto;border:2px solid var(--ink);border-bottom:0;border-top:4px solid var(--label);border-radius:20px 20px 0 0;background:#fff;padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:9px;box-shadow:0 -8px 30px rgba(22,24,29,.25)}
-.bd-sheet h3{margin:0;font-size:17px;font-weight:900;display:flex;align-items:center;gap:7px}
-.bd-big{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;align-items:center}.bd-big .gc-mini{min-height:84px;font-size:13px}
-.bd-kv{display:grid;gap:5px;font-size:12.5px}.bd-kv>div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:4px}.bd-kv b{font:900 14px/1.4 var(--num);white-space:nowrap}.bd-kv s{color:var(--sub);margin-right:6px;font-weight:500}
-.bd-note{border:2px solid var(--ink);border-radius:12px;background:#F2FBF4;padding:7px 12px;font-size:12px;font-weight:700;margin:0}
-.bd-acts{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}.bd-acts button{min-height:48px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font-weight:900;font-size:15px}.bd-acts .k{background:var(--label);color:#fff;box-shadow:0 3px 0 var(--ink)}
-.bd-res{display:grid;gap:7px}.bd-res>div.r{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;background:#fff}.bd-res>div.me{background:#FFF7CC}
-.bd-res .r>u{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);font:900 14px/1 var(--num);text-decoration:none;background:#fff}.bd-res .r1>u{background:var(--rk5)}
-.bd-res .r>span{display:grid;gap:4px;font-size:12.5px;font-weight:900;min-width:0}.bd-res .r>span>i{display:flex;height:12px;border-radius:6px;border:1.5px solid var(--ink);overflow:hidden;background:var(--wash)}.bd-res .r>span>i u{display:block;height:100%}.bd-res u.c,.bd-leg i.c{background:#FFE14D}.bd-res u.v,.bd-leg i.v{background:#45B6FF}
-.bd-res .r>b{font:900 18px/1 var(--num)}
-.bd-leg{display:flex;gap:12px;justify-content:center;font-size:10.5px;color:var(--sub);margin:0}.bd-leg i{display:inline-block;width:12px;height:9px;border:1.5px solid var(--ink);border-radius:3px;margin-right:4px;vertical-align:-1px}
+.bd-pws{display:flex;gap:10px;overflow-x:auto;padding:4px 3px 8px}.bd-pwb{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:18px;border:2px solid var(--ink);background:#fff;padding:0;cursor:pointer;overflow:hidden}.bd-pwb .av{width:52px;height:52px}.bd-pwb[aria-pressed="true"]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--label)}
 .bd-rule{display:grid;gap:7px;margin:12px 0;padding:0;list-style:none}.bd-rule li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;align-items:start;font-size:13px;line-height:1.5;font-weight:700}.bd-rule li>i{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:900 11px/1 var(--num);font-style:normal;background:#fff}
-.bd-pad{height:210px}
-.ty-h2.bd-h2{display:flex;align-items:center;justify-content:space-between;gap:8px}.bd-coin{display:inline-flex;align-items:center;gap:4px;font:900 14px/1 var(--num)}
-@media (min-width:900px){.bd-tk .bd-pw.pic{width:42px;height:42px;margin:-12px 0 0 -5px}.bd-tk.many .bd-pw.pic{width:34px;height:34px;margin:-10px 0 0 -4px}.bd-tk.many .bd-pw.pic~.bd-pw{margin-left:-4px}}
-@media (max-width:359px){.bd-tk .bd-pw+.bd-pw{margin-left:-7px}.bd-tk .bd-pw.pic{width:27px;height:27px;margin:-8px 0 0 -3px}.bd-tk .bd-pw.pic+.bd-pw{margin-left:-9px}.bd-tk.many .bd-pw.pic{width:20px;height:20px;margin:-4px 0 0 -2px}.bd-tk.many .bd-pw.pic~.bd-pw{margin-left:-9px}.bd-sq{font-size:8px;border-width:1.5px}.bd-sq.cn{font-size:7.5px;letter-spacing:-.03em}.bd-sq.cn svg{width:18px;height:18px}.bd-sq .gc-ml{width:17px;height:17px;font-size:9px}.bd-dice{width:44px;height:44px;padding:6px}.bd-dice i{width:7px;height:7px}.bd-go{font-size:13px;padding:0 10px;min-height:40px}.bd-turn i{width:44px}}
+.bd-bust,.bd-win{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:900;margin-left:6px;line-height:1.5}.bd-win{background:var(--label)}
+/* 顔(av): 持っているキャラクターの絵か、色ちがいのマスコット */
+.av{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;font-style:normal;vertical-align:middle}.av svg{width:100%;height:100%;display:block}.av.pic{border-radius:28%;border:2px solid var(--ink);background:#fff no-repeat 50% 14% / 200%;image-rendering:pixelated;box-shadow:0 0 0 2px var(--pc,#fff)}
+/* 舞台: 画面いっぱい。地図は、カメラ(transform)で動かす */
+.bs{position:fixed;inset:0;z-index:30;background:linear-gradient(#8FD3FF,#C9EEFF);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:inherit}.bs[hidden]{display:none}
+.bs-cam{position:absolute;inset:0;overflow:hidden;cursor:grab}.bs-cam.drag{cursor:grabbing}
+.bw{position:absolute;left:0;top:0;width:1188px;height:1980px;transform-origin:0 0;transition:transform .45s cubic-bezier(.3,.8,.3,1);will-change:transform;border-radius:60px;background:linear-gradient(160deg,#C6EDA9,#9FD98A);box-shadow:0 0 0 10px #F7E3A1,0 0 0 14px var(--ink),0 30px 60px rgba(22,24,29,.25)}
+.bs.calm .bw,.bs-cam.drag .bw{transition:none}
+.bw-svg{position:absolute;left:0;top:0;width:1188px;height:1980px;pointer-events:none;overflow:visible}.bw-svg polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}.bw-rd .o{stroke:var(--ink);stroke-width:136}.bw-rd .f{stroke:#ECEEF2;stroke-width:130}
+.bw-park{position:absolute;left:394px;width:400px;height:236px;border-radius:40px;background:linear-gradient(160deg,#B4E594,#8FD07A);box-shadow:0 0 0 3px var(--ink);display:grid;place-content:center;justify-items:center}.bw-park.a{top:212px}.bw-park.b{top:1532px}
+.bw-park::before,.bw-park::after{content:"";position:absolute;border-radius:50%;background:#6DBB5B;box-shadow:0 0 0 3px var(--ink)}.bw-park::before{left:22px;top:22px;width:54px;height:54px}.bw-park::after{right:26px;bottom:24px;width:40px;height:40px;background:#8BD46F}
+.bw-sign{position:relative;z-index:1;display:grid;justify-items:center;gap:4px;border:3px solid var(--ink);border-radius:18px;background:#fff;padding:12px 22px;box-shadow:0 6px 0 var(--ink);font-weight:900}.bw-sign span{font-size:15px}.bw-sign b{font:900 46px/1 var(--num)}.bw-sign small{font-size:13px;color:var(--sub);font-weight:900}
+.bw-ar .o{stroke:var(--ink);stroke-width:128}.bw-ar .f{stroke:#DDE1E7;stroke-width:122;transition:stroke .3s}.bw-ar.up .f{stroke:var(--pg)}.bw-ar.full .f{stroke:var(--pc);animation:bwGlow 1s ease-in-out infinite alternate}
+.bw-bd{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:54px;height:34px;padding:0 8px;border-radius:999px;border:3px solid var(--ink);background:var(--pc,#fff);font:900 18px/1 var(--num);box-shadow:0 3px 0 var(--ink);z-index:3}.bw-bd[hidden]{display:none}
+@keyframes bwGlow{from{stroke-width:122}to{stroke-width:112}}
+/* マス */
+.bt{position:absolute;width:118px;height:118px;display:grid;justify-items:center;align-content:center;gap:3px;border:3px solid var(--ink);border-radius:20px;background:#E4E7EC;color:var(--ink);font:900 15px/1.1 var(--num);padding:0;cursor:pointer;box-shadow:0 5px 0 var(--ink);-webkit-tap-highlight-color:transparent}
+.bt.lot::before{content:"";position:absolute;inset:8px;border:3px dashed #B4BAC5;border-radius:13px;pointer-events:none}.bt.lot{color:#5C6370}.bt.lot .gc-ml{filter:grayscale(1);opacity:.75}
+.bt-nm{display:flex;align-items:center;gap:4px;max-width:102px}.bt .gc-ml{width:24px;height:24px;font-size:12px;border-width:2px;flex:none}.bt-sy{min-width:0;overflow:hidden;white-space:nowrap;font-size:14px}.bt-post{width:38px;height:30px;display:block}
+.bt.own{background:var(--pg)}.bt.own .bt-nm{position:absolute;left:5px;top:5px;max-width:88px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:1px 7px 1px 2px;gap:3px;z-index:2}.bt.own .gc-ml{width:17px;height:17px;font-size:9px;border-width:1.5px}.bt.own .bt-sy{font-size:12px}
+.bt-b{position:absolute;left:50%;bottom:17px;width:98px;height:98px;margin-left:-49px;pointer-events:none}.bb{display:block;width:100%;height:100%}.bt-b,.ci-bld,.bd-ib{color:var(--pc,#C9CDD4)}
+.bt.own .bt-tag{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);z-index:3}.bt.up{box-shadow:0 5px 0 var(--ink),0 0 0 6px #FFE14D}
+.ci-bld{display:block;width:92px;height:92px}.bd-ib{display:block;width:74px;height:74px;margin-left:auto;flex:none;border-radius:14px;background:var(--pg,#EEF1F5)}
+.bt-tag{display:inline-flex;align-items:center;gap:3px;min-width:54px;justify-content:center;height:24px;padding:0 8px;border-radius:999px;border:2.5px solid var(--ink);background:#fff;font:900 14px/1 var(--num)}.bt-tag svg{width:13px;height:13px}
+.bt.own .bt-tag{background:var(--pc)}
+.bt-av{position:absolute;right:-9px;top:-9px;z-index:3}.bt-av .av{width:30px;height:30px}
+.bt-cd{position:absolute;left:8px;top:8px;width:14px;height:19px;border:2.5px solid var(--ink);border-radius:4px;background:#fff}.bt.own .bt-cd{display:none}
+.bt-st{position:absolute;right:-9px;bottom:-9px;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);background:#FF5A3C;color:#fff;font:900 14px/1 var(--num);z-index:2;animation:btPulse .6s ease-in-out infinite alternate}
+/* 値動きの早送り(screen124): マスの札の ▲▼・日が変わるときの演出・予想の印・売る・種明かし */
+.bt-tag .ar{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;flex:none}.bt-tag .ar.up{border-bottom:8px solid #17A34A}.bt-tag .ar.dn{border-top:8px solid #E5484D}
+.bt-mv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;padding:6px 9px;border:3px solid var(--ink);border-radius:12px;font:900 24px/1 var(--num);color:#fff;white-space:nowrap;animation:btMv .32s cubic-bezier(.2,1.5,.4,1) both;pointer-events:none}.bt-mv.up{background:#17A34A}.bt-mv.dn{background:#E5484D}.bt-mv.big{font-size:31px;z-index:7}
+.bt.mvu{box-shadow:0 5px 0 var(--ink),0 0 0 6px #17A34A}.bt.mvd{box-shadow:0 5px 0 var(--ink),0 0 0 6px #E5484D}
+@keyframes btMv{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+.bt-bets{position:absolute;left:-7px;bottom:-9px;display:flex;z-index:3}.bt-bets i{display:grid;place-items:center;width:24px;height:24px;margin-right:-5px;border-radius:50%;border:2.5px solid var(--ink);background:var(--pc);font:900 11px/1 var(--num);color:var(--ink);font-style:normal}
+.ci-day{pointer-events:auto}.ci-day .ci-dim{background:rgba(22,24,29,.1)}.ci-dayb{position:absolute;left:50%;top:112px;transform:translateX(-50%);display:grid;justify-items:center;gap:6px;border:3px solid var(--ink);border-radius:18px;background:#fff;padding:9px 14px;box-shadow:0 6px 0 var(--ink);animation:ciDay .3s cubic-bezier(.2,1.4,.4,1) both;max-width:calc(100% - 20px)}
+.ci-dayb h4{margin:0;font-size:15px;font-weight:900}.ci-dayb .mv{display:flex;gap:12px;font:900 15px/1 var(--num);align-items:center;white-space:nowrap}.ci-dayb .mv>span{display:inline-flex;align-items:center;gap:4px}.ci-dayb .gc-ml{width:22px;height:22px;font-size:10px}.ci-dayb small{font-size:10px;color:var(--sub);font-weight:700}
+.ci-day.out .ci-dayb{opacity:0;transition:opacity .18s}
+@keyframes ciDay{from{transform:translateX(-50%) translateY(-16px);opacity:0}}
+.ci-day.mid .ci-dayb{transform:translate(-50%,-50%);padding:7px 10px;gap:4px;animation-name:ciDayM}.ci-day.mid .mv{flex-wrap:wrap;justify-content:center;gap:5px 10px}.ci-day.sm .ci-dayb{padding:5px 9px;gap:3px;border-radius:14px;box-shadow:0 4px 0 var(--ink)}.ci-day.sm h4{font-size:12.5px}.ci-day.sm .mv{font-size:12.5px;gap:3px 8px}.ci-day.sm .gc-ml{width:17px;height:17px;font-size:8px}.ci-day.sm small{font-size:8.5px}@keyframes ciDayM{from{transform:translate(-50%,-50%) scale(.86);opacity:0}}
+.bs-pre{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}.bs-callb{display:grid;justify-items:center;align-content:center;gap:3px;min-width:78px;min-height:62px;border:3px solid var(--ink);border-radius:18px;background:#fff;color:var(--ink);font:900 12px/1.1 var(--num);box-shadow:0 5px 0 var(--ink);cursor:pointer;padding:4px 6px}.bs-callb svg{width:24px;height:24px}.bs-callb b{font-size:13px;white-space:nowrap}.bs-callb .up{color:#17A34A}.bs-callb .dn{color:#E5484D}.bs-callb:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.bd-spark{display:block;width:100%;height:56px;border:2px solid var(--line);border-radius:10px;background:#FAFBFC}
+.bd-call{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bd-call button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:900;font-size:15px;box-shadow:0 4px 0 var(--ink);cursor:pointer;color:var(--ink)}.bd-call button i{font-style:normal}.bd-call .up i{color:#17A34A}.bd-call .dn i{color:#E5484D}.bd-call button.up[aria-pressed="true"]{background:#17A34A;color:#fff}.bd-call button.dn[aria-pressed="true"]{background:#E5484D;color:#fff}.bd-call button[aria-pressed="true"] i{color:#fff}
+.bd-rp{display:flex;align-items:center;gap:9px;border:2.5px solid var(--ink);border-radius:14px;background:#EEF9F1;padding:8px 10px;font-size:13px;font-weight:800;margin:0;text-align:left}.bd-rp svg{width:28px;height:28px;flex:none}
+.bs-rev{display:grid;gap:2px;justify-items:center;border:2px dashed var(--ink);border-radius:12px;padding:7px 8px;font-size:12px;font-weight:800;text-align:center}.bs-rev b{font:900 15px/1.3 var(--num)}.bs-rev small{font-size:10px;color:var(--sub)}
+@keyframes btPulse{to{transform:scale(1.15)}}
+.bt.cn{background:#16181D;color:#fff;cursor:pointer;font-size:14px}.bt.cn svg{width:46px;height:46px;display:block}.bt.cn.ev{background:#7A3FF2}.bt.cn.ex{background:#0B6BCB}.bt-hq{position:absolute;left:4px;top:4px;width:17px;height:17px;z-index:2}.bt-hq svg{width:100%;height:100%;display:block}.bs-ask h3>svg{width:26px;height:26px}.ci-cb.ex{background:#0B6BCB;color:#fff}.bd-len{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bd-len button{display:grid;justify-items:center;gap:2px;min-height:64px;padding:6px 2px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font-weight:900;cursor:pointer}.bd-len button b{font-size:15px}.bd-len button>span{display:flex;gap:3px;font-size:11px}.bd-len button small{display:flex;align-items:center;gap:2px;font:900 11px/1 var(--num);color:var(--sub)}.bd-len button small svg{width:11px;height:11px}.bd-len button[aria-pressed="true"]{background:var(--label);color:#fff;box-shadow:0 4px 0 var(--ink)}.bd-len button[aria-pressed="true"] small{color:#fff}.bx{display:grid;gap:9px}.bx>.gc-btns{position:sticky;bottom:0;background:#fff;padding:8px 0 4px;margin:0;z-index:2}.bx-top{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bx-top>div{display:grid;gap:2px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;padding:7px 10px;font-size:11.5px;font-weight:900}.bx-top b{font:900 20px/1.1 var(--num)}.bx-hd,.bx-h{display:grid;grid-template-columns:minmax(0,1fr) 78px 74px;align-items:center;gap:6px}.bx-hd{font-size:10.5px;font-weight:900;color:var(--sub);padding:0 10px}.bx-hd span+span{text-align:right}.bx-list{display:grid;gap:6px}.bx-r{border:2.5px solid var(--ink);border-radius:14px;background:#fff;overflow:hidden}.bx-r.has{background:#EEF9F1}.bx-r.on{box-shadow:0 4px 0 var(--ink)}.bx-h{width:100%;min-height:48px;padding:5px 10px;border:0;background:none;color:var(--ink);font-weight:900;cursor:pointer;text-align:left}.bx-h>span:first-child{display:flex;align-items:center;gap:6px;min-width:0}.bx-h .gc-ml{width:28px;height:28px;flex:none}.bx-h b{font:900 14px/1 var(--num)}.bx-ow{font:900 10.5px/1 var(--num);font-style:normal;border:1.5px solid var(--ink);border-radius:999px;padding:2px 6px;background:var(--pg,#fff)}.bx-px,.bx-n{display:flex;align-items:center;justify-content:flex-end;gap:3px;font:900 14px/1 var(--num)}.bx-px svg{width:13px;height:13px}.bx-n em{font-style:normal;font-size:11.5px}.bx-n em.up{color:var(--up,#12905A)}.bx-n em.dn{color:var(--dn,#D4372C)}.bx-ed{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;padding:4px 10px 10px}.bx-ed button{height:44px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:900 22px/1 var(--num);cursor:pointer}.bx-ed input{width:100%;height:44px;accent-color:var(--label)}.bd-res u.s,.bd-leg i.s{background:#34C26A}.bt.via{outline:4px dashed var(--label);outline-offset:-9px}.bt.cn small{font:900 12px/1 var(--num);opacity:.85}
+.bt.aim{animation:btAim .5s ease-in-out infinite alternate;z-index:4}@keyframes btAim{from{box-shadow:0 5px 0 var(--ink),0 0 0 6px #fff,0 0 0 11px var(--label)}to{box-shadow:0 5px 0 var(--ink),0 0 0 10px #fff,0 0 0 16px var(--label)}}
+.bt.pop{animation:btPop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes btPop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.bt.shut{filter:grayscale(1) brightness(.85)}
+/* コマ */
+.bp{position:absolute;left:0;top:0;width:0;height:0;z-index:20;transition:transform .16s linear;pointer-events:none}.bs.calm .bp{transition:none}
+.bp-in{position:absolute;left:-52px;bottom:-6px;width:104px;height:112px;display:grid;justify-items:center;align-items:end;scale:var(--sz,1);transform-origin:50% 100%;transition:scale .16s}.bp-in svg{width:94px;height:94px;display:block;filter:drop-shadow(0 3px 0 rgba(22,24,29,.25))}
+.bp-pic{height:112px;width:auto;max-width:112px;image-rendering:pixelated;filter:drop-shadow(0 0 0 var(--ink)) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 0 rgba(22,24,29,.3))}
+.bp-fr{width:86px;height:96px;border-radius:20px;border:3px solid var(--ink);background:#fff no-repeat 50% 12% / 190%;image-rendering:pixelated;box-shadow:0 0 0 3px var(--pc)}
+.bp-sh{position:absolute;left:-28px;top:-9px;width:56px;height:15px;border-radius:50%;background:rgba(22,24,29,.3);scale:var(--sz,1)}
+.bp.hop .bp-in{animation:bpHop .16s ease-out}@keyframes bpHop{50%{transform:translateY(-22px)}}
+.bp.cur .bp-in{animation:bpIdle .9s ease-in-out infinite alternate}@keyframes bpIdle{to{transform:translateY(-7px)}}
+.bp.cur::after{content:"";position:absolute;left:-12px;top:calc(-22px - 100px * var(--sz,1));border:12px solid transparent;border-top:16px solid var(--pc);filter:drop-shadow(0 2px 0 var(--ink));animation:bpIdle .5s ease-in-out infinite alternate}
+.bp.out .bp-in{filter:grayscale(1);opacity:.6;transform:rotate(80deg)}
+.bfx{position:absolute;z-index:40;font:900 30px/1 var(--num);color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;pointer-events:none;animation:bfxUp 1s ease-out forwards;white-space:nowrap;transform:translate(-50%,0)}.bfx.dn{color:#FF7A7A}.bfx.up{color:#FFE14D}
+@keyframes bfxUp{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,-10px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+.bcoin{position:absolute;z-index:39;width:22px;height:22px;border-radius:50%;border:3px solid var(--ink);background:#FFE14D;pointer-events:none;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .55s}
+/* 上と下の表示(HUD) */
+.bs-top{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:auto 1fr auto;gap:7px 5px;padding:calc(6px + env(safe-area-inset-top)) 6px 6px;z-index:50;pointer-events:none}.bs-top>*{pointer-events:auto}.bs-ps{grid-column:1 / -1}.bs-top .bs-ib{grid-column:3}
+.bs-x,.bs-ib{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:2.5px solid var(--ink);background:#fff;font:900 18px/1 var(--num);color:var(--ink);padding:0;box-shadow:0 3px 0 var(--ink);cursor:pointer}.bs-ib svg{width:22px;height:22px}.bs-ib[aria-pressed="true"]{background:var(--ink);color:#fff}
+.bs-ps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:0}
+.bs-p{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:4px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:2px 5px 6px 3px;min-width:0;cursor:pointer;box-shadow:0 3px 0 var(--ink);text-align:left;color:var(--ink);font:inherit}
+.bs-p .av{width:30px;height:30px}.bs-p b{font:900 12.5px/1.1 var(--num);letter-spacing:-.03em;overflow:hidden;white-space:nowrap}.bs-p b.lg{font-size:10px}.bs-pw{display:grid;min-width:0;line-height:1}.bs-p em{display:flex;align-items:center;gap:2px;font:900 9.5px/1.3 var(--num);font-style:normal;color:var(--sub);overflow:hidden;white-space:nowrap}.bs-p em svg{width:9px;height:9px;flex:none}.bs-p small{position:absolute;right:3px;top:-7px;font:900 9.5px/1 var(--num);background:var(--ink);color:#fff;border-radius:999px;padding:2px 5px}
+.bs-p i.g{position:absolute;left:4px;right:4px;bottom:2px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.bs-p i.g u{display:block;height:100%;background:var(--pc)}
+.bs-p.cur{background:var(--pc);transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}.bs-p.out{opacity:.5}
+.bs-bot{position:absolute;left:0;right:0;bottom:0;z-index:50;display:grid;gap:7px;padding:26px 10px calc(10px + env(safe-area-inset-bottom));pointer-events:none;background:linear-gradient(rgba(201,238,255,0),rgba(201,238,255,.92) 34px)}.bs-bot>*{pointer-events:auto}
+.bs-row{display:flex;align-items:center;gap:7px;justify-content:space-between}.bs-turn{display:inline-flex;align-items:center;gap:5px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;padding:0 10px;height:34px;font:900 13px/1 var(--num);box-shadow:0 3px 0 var(--ink)}.bs-turn b{font-size:17px}
+.bs-msg{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;min-height:34px;border:2.5px solid var(--ink);border-radius:14px;background:rgba(255,255,255,.94);padding:3px 8px;font-size:13px;font-weight:900;line-height:1.25;text-align:center}.bs-msg:empty{visibility:hidden}.bs-msg .av{width:22px;height:22px}.bs-msg b{font-family:var(--num)}
+.bs-go{width:100%;min-height:62px;border:3px solid var(--ink);border-radius:18px;background:var(--label);color:#fff;font-weight:900;font-size:20px;box-shadow:0 5px 0 var(--ink);cursor:pointer}.bs-go:disabled{background:#B9BEC8;box-shadow:0 5px 0 #6E7480;border-color:#6E7480}.bs-go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.bs-pick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.bs-die{display:grid;justify-items:center;gap:5px;border:3px solid var(--ink);border-radius:18px;background:#fff;padding:8px 4px 7px;box-shadow:0 5px 0 var(--ink);cursor:pointer;color:var(--ink);font:inherit;min-width:0}.bs-die[aria-pressed="true"]{background:#FFF3B8;box-shadow:0 5px 0 var(--ink),0 0 0 4px var(--label)}
+.bs-pv{display:flex;align-items:center;justify-content:center;gap:4px;min-height:22px;font-size:11.5px;font-weight:900;line-height:1.15;max-width:100%;overflow:hidden;white-space:nowrap}.bs-pv .gc-ml{width:20px;height:20px;font-size:10px;flex:none}.bs-pv b{font-family:var(--num)}.bs-pv svg{width:18px;height:18px;flex:none}
+.bd-dice{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:50px;height:50px;border:3px solid var(--ink);border-radius:13px;background:#fff;padding:7px;box-shadow:3px 3px 0 var(--ink)}.bd-dice i{width:8px;height:8px;border-radius:50%;place-self:center}.bd-dice i.on{background:var(--ink)}
+.bd-dice.s{width:34px;height:34px;padding:5px;border-width:2px;border-radius:9px;box-shadow:2px 2px 0 var(--ink)}.bd-dice.s i{width:5px;height:5px}
+.bs-ask{border:3px solid var(--ink);border-top:5px solid var(--label);border-radius:20px;background:#fff;padding:11px 12px 12px;display:grid;gap:8px;box-shadow:0 5px 0 var(--ink)}
+.bs-ask h3{margin:0;font-size:16px;font-weight:900;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.bs-ask h3 .gc-ml{width:26px;height:26px}.bs-tg{font-size:11.5px;background:var(--ink);color:#fff;border-radius:999px;padding:2px 10px}
+.bs-kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bs-kv>div{display:grid;gap:1px;justify-items:center;border:2px solid var(--line2);border-radius:12px;padding:5px 2px;text-align:center}.bs-kv span{font-size:10.5px;font-weight:900;color:var(--sub);line-height:1.2}.bs-kv b{font:900 17px/1.2 var(--num);white-space:nowrap}.bs-kv s{color:var(--sub);font-size:12px;margin-right:3px}
+.bs-acts{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}.bs-acts button{min-height:54px;border:3px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);font-weight:900;font-size:17px;cursor:pointer}.bs-acts .k{background:var(--label);color:#fff;box-shadow:0 4px 0 var(--ink)}
+/* サイコロ(転がる立方体) */
+.dz{position:absolute;left:0;right:0;top:36%;z-index:60;display:flex;justify-content:center;gap:34px;perspective:700px;pointer-events:none}
+.dw{animation:dwDrop .9s cubic-bezier(.3,0,.5,1) both}.dw:nth-child(2){animation-delay:.07s}.dw:nth-child(3){animation-delay:.14s}
+@keyframes dwDrop{0%{transform:translate(-90px,-260px)}35%{transform:translate(-20px,0)}55%{transform:translate(-6px,-60px)}72%{transform:translate(0,0)}84%{transform:translate(0,-16px)}100%{transform:translate(0,0)}}
+.dc{position:relative;width:76px;height:76px;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.15,.7,.25,1)}
+.dc>i{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:12px;border:4px solid var(--ink);border-radius:16px;background:#fff;backface-visibility:hidden}.dc>i>u{width:12px;height:12px;border-radius:50%;place-self:center}.dc>i>u.on{background:var(--ink)}
+.dc>.f1{transform:translateZ(38px)}.dc>.f6{transform:rotateY(180deg) translateZ(38px)}.dc>.f2{transform:rotateY(90deg) translateZ(38px)}.dc>.f5{transform:rotateY(-90deg) translateZ(38px)}.dc>.f3{transform:rotateX(90deg) translateZ(38px)}.dc>.f4{transform:rotateX(-90deg) translateZ(38px)}
+.dw.sel .dc>i{background:#FFF3B8}.dw.off{opacity:.35;transition:opacity .2s}.dz.bye{opacity:0;transition:opacity .2s}
+/* カットイン: ななめの帯が、横から入る */
+.ci{position:absolute;inset:0;z-index:70;overflow:hidden;cursor:pointer}.ci-dim{position:absolute;inset:0;background:rgba(22,24,29,.35);animation:ciFade .2s both}
+.ci-band{position:absolute;left:-12%;right:-12%;top:calc(50% - 86px);height:150px;background:var(--cc,#FFD21F);border-block:6px solid var(--ink);transform:skewY(-5deg);animation:ciIn .28s cubic-bezier(.2,1.2,.4,1) both;overflow:hidden}
+.ci-band::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,transparent 0 26px,rgba(255,255,255,.28) 26px 34px);animation:ciLines .5s linear infinite}
+.ci-row{position:absolute;inset:0 12%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;transform:skewY(5deg)}
+.ci-row .av{width:84px;height:84px}.ci-row .gc-ml{width:64px;height:64px;font-size:26px;border-width:3px}.ci-mid{display:grid;gap:2px;justify-items:center;text-align:center;min-width:0}
+.ci-t{font-size:30px;font-weight:900;line-height:1.1;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;letter-spacing:.02em}.ci-s{font:900 17px/1.2 var(--num);background:var(--ink);color:#fff;border-radius:999px;padding:3px 12px;max-width:100%;overflow:hidden;white-space:nowrap}.ci-sm{font-size:13.5px;display:block;white-space:normal;text-wrap:balance}.bs-nw{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0 .3em;min-width:0;font-style:normal}.ci-sm .bs-nw{display:inline}
+.ci-n{font:900 38px/1 var(--num);color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
+.ci.out .ci-band{animation:ciOut .2s ease-in both}.ci.out .ci-dim{animation:ciFade .2s reverse both}
+@keyframes ciIn{from{transform:translateX(-110%) skewY(-5deg)}to{transform:translateX(0) skewY(-5deg)}}@keyframes ciOut{to{transform:translateX(110%) skewY(-5deg)}}@keyframes ciFade{from{opacity:0}to{opacity:1}}@keyframes ciLines{to{background-position:-68px 0}}
+.ci-turn{--cc:#FFD21F}.ci-buy{--cc:#34C26A}.ci-up{--cc:#2FB7E8}.ci-toll{--cc:#FF4D4D}.ci-take{--cc:#9A5BFF}.ci-lap{--cc:#3E8BFF}.ci-reach{--cc:#FFB300}.ci-bust{--cc:#3A3F4B}.ci-win{--cc:#FFB300}.ci-home{--cc:#FFD21F}
+.ci-mono .ci-band{background:linear-gradient(100deg,#FF5A5A,#FFB300,#34C26A,#3E8BFF,#9A5BFF);height:176px;top:calc(50% - 100px)}.ci-mono .ci-t{font-size:44px}.ci-pow{--cc:#FFE14D}
+.ci-shake{animation:ciShake .35s linear 2}@keyframes ciShake{25%{transform:translate(-5px,2px) rotate(-5deg)}75%{transform:translate(5px,-2px) rotate(5deg)}}
+.ci-card{position:absolute;left:50%;top:44%;width:230px;margin:-150px 0 0 -115px;height:300px;perspective:900px}.ci-cd{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:ciFlip .7s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes ciFlip{0%{transform:translateY(60vh) rotateY(180deg) scale(.5)}55%{transform:translateY(0) rotateY(180deg) scale(1)}100%{transform:rotateY(360deg)}}
+.ci-cd>div{position:absolute;inset:0;border:5px solid var(--ink);border-radius:22px;backface-visibility:hidden;box-shadow:0 10px 0 var(--ink)}.ci-cb{background:#7A3FF2;display:grid;place-items:center;transform:rotateY(180deg)}.ci-cb svg{width:110px;height:110px}
+.ci-cf{background:#fff;display:grid;grid-template-rows:auto auto 1fr auto;justify-items:center;gap:8px;padding:16px 14px 12px;text-align:center}.ci-cf>svg{width:74px;height:74px}.ci-cf h4{margin:0;font-size:22px;font-weight:900;line-height:1.2}.ci-cf p{margin:0;font-size:14px;font-weight:900;line-height:1.45;align-self:center}.ci-cf p b{font-family:var(--num);font-size:17px}.ci-cf small{font-size:10.5px;color:var(--sub);font-weight:700}
+.ci-cf .gc-ml{width:44px;height:44px;font-size:18px}.ci.out .ci-cd{animation:ciDrop .2s ease-in both}@keyframes ciDrop{to{transform:rotateY(360deg) translateY(60vh) scale(.6)}}
+.ci-conf{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#FFD21F 4px,transparent 5px),radial-gradient(circle,#FF6AC1 4px,transparent 5px),radial-gradient(circle,#3E8BFF 4px,transparent 5px),radial-gradient(circle,#2DBE6C 4px,transparent 5px);background-size:90px 110px,120px 130px,100px 150px,140px 120px;background-position:10px 0,60px 30px,30px 70px,90px 10px;animation:ciConf 1.2s linear infinite}@keyframes ciConf{to{background-position:10px 220px,60px 290px,30px 370px,90px 250px}}
+/* 結果・くわしいこと(押すと出る) */
+.bs-res{position:absolute;inset:0;z-index:65;display:grid;place-items:center;background:rgba(22,24,29,.45);padding:16px}.bs-res>div{width:min(420px,100%);border:3px solid var(--ink);border-top:6px solid var(--label);border-radius:22px;background:#fff;padding:16px 14px;display:grid;gap:8px;box-shadow:0 8px 0 var(--ink);max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain}
+.bs-res h3{margin:0;font-size:20px;font-weight:900;text-align:center}
+@media (max-height:640px){.bs-res{padding:8px}.bs-res>div{padding:10px 12px;gap:6px}.bs-res h3{font-size:17px}.bs-res .bd-res{gap:5px}.bs-res .bd-res>div.r{padding:4px 9px}.bs-res .bs-rev{padding:5px 8px}.bs-res .ty-nt{font-size:10.5px}}
+.bd-res{display:grid;gap:7px}.bd-res>div.r{display:grid;grid-template-columns:30px 36px minmax(0,1fr) auto;gap:8px;align-items:center;border:2px solid var(--ink);border-radius:14px;padding:7px 10px;background:#fff}.bd-res>div.me{background:#FFF7CC}
+.bd-res .r>u{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);font:900 14px/1 var(--num);text-decoration:none;background:#fff}.bd-res .r1>u{background:var(--rk5)}
+.bd-res .r>span{display:grid;gap:4px;font-size:12.5px;font-weight:900;min-width:0}.bd-res .r>span>i{display:flex;height:12px;border-radius:6px;border:1.5px solid var(--ink);overflow:hidden;background:var(--wash)}.bd-res .r>span>i u{display:block;height:100%}.bd-res u.c,.bd-leg i.c{background:#FFE14D}.bd-res u.v,.bd-leg i.v{background:#45B6FF}.bd-res u.b,.bd-leg i.b{background:#FF8A3D}
+.bd-res .r>b{font:900 18px/1 var(--num)}.bd-res .r .av{width:36px;height:36px}
+.bd-leg{display:flex;gap:12px;justify-content:center;font-size:10.5px;color:var(--sub);margin:0}.bd-leg i{display:inline-block;width:12px;height:9px;border:1.5px solid var(--ink);border-radius:3px;margin-right:4px;vertical-align:-1px}
+.bd-info{display:grid;gap:9px}.bd-info .hd{display:flex;align-items:center;gap:10px}.bd-info .hd .gc-ml{width:44px;height:44px;font-size:18px}.bd-info .hd .av{width:48px;height:48px}.bd-info .hd b{font-size:19px;font-weight:900}.bd-info .hd small{display:block;font-size:12px;color:var(--sub);font-weight:700}
+.bd-kv{display:grid;gap:5px;font-size:13px}.bd-kv>div{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:4px}.bd-kv b{font:900 15px/1.4 var(--num);white-space:nowrap}.bd-kv .av{width:22px;height:22px;margin-right:4px}
+.bd-ar4{display:flex;gap:5px}.bd-ar4 i{width:22px;height:22px;border-radius:7px;border:2px solid var(--ink);background:#fff}.bd-ar4 i.on{background:var(--pc)}
+.bd-rk{display:grid;gap:5px}.bd-rk>div{display:grid;grid-template-columns:26px minmax(64px,auto) minmax(0,1fr) auto;align-items:center;gap:7px;font:900 12px/1.2 var(--num);white-space:nowrap}.bd-rk .av{width:24px;height:24px}
+.bd-rk>div>i{display:block;height:13px;border-radius:7px;border:1.5px solid var(--ink);background:var(--wash);overflow:hidden}.bd-rk>div>i u{display:block;height:100%;background:var(--pc)}.bd-rk>div>b{text-align:right;min-width:44px}
+@media (min-width:900px){.bs-top{padding-left:max(6px,calc(50vw - 380px));padding-right:max(6px,calc(50vw - 380px))}.bs-bot{left:50%;right:auto;width:520px;margin-left:-260px}}
+@media (max-width:359px){.bs-go{font-size:17px;min-height:56px}.bs-p b{font-size:10.5px}.bs-p b.lg{font-size:8.5px}.bs-p em{font-size:8px;gap:1px}.bs-p em svg{width:8px;height:8px}.bs-p{padding-left:2px;column-gap:2px}.bs-p .av{width:22px;height:22px}.ci-t{font-size:24px}.ci-row .av{width:64px;height:64px}.bs-x,.bs-ib{width:36px;height:36px}}
 </style>
 </head>
 <body>
@@ -708,131 +798,442 @@ function tyRule() {
     <p class="gc-box gc-w">お試しです。ごほうびは、つきません。カードは、ゲームの中のカードです。株トークンの値段は、上がることも下がることもあります。</p>${G.logos ? `<p class="gk-nt">ロゴは、銘柄を見分けるための印です。各社とは、関係ありません。</p>` : ""}${gcCg(G.asOf)}${tipClose}`;
   $("#dlgClose").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
 }
-// ---- ボード(screen122): 株カード ボード。1人 対 CPU 3人の盤のゲーム。決まりとサイコロは、サーバー(sdk/boardgame.mjs)。ここは、絵にして、押したことを送るだけ。
-// BD: いまのゲーム(/api/try/board の答え)。bdDice: 出ているサイコロ。bdNote: まん中に出す、いまのできごと。bdAnim: できごとを、順に見せている間
+// ---- ボード(screen122・作り直しは screen123): 株カード ボード。1人 対 CPU 3人の盤のゲーム。決まりとサイコロは、サーバー(sdk/boardgame.mjs)。ここは、絵にして、押したことを送るだけ。
+// 画面いっぱいの地図(舞台)を、カメラ(地図の transform)で動かす。くわしいことは、マスや人を押すと出る。できごとは、カットイン(ななめの帯)で見せる。
+// BD: いまのゲーム(/api/try/board の答え)。bdAnim: できごとを、順に見せている間。bdMsg: 下の1行。BS: 舞台の部品と、カメラの位置
 const BD_KEY = "cardlend_board_v1", BD_NAME = { you: "あなた", cpu1: "CPU あお", cpu2: "CPU みどり", cpu3: "CPU もも" }; // 色は、順に 黄・青・緑・桃
-const BD_POS = (() => { const o = []; for (let c = 0; c < 6; c++) o.push([0, c]); for (let r = 1; r < 5; r++) o.push([r, 5]); for (let c = 5; c >= 0; c--) o.push([5, c]); for (let r = 4; r >= 1; r--) o.push([r, 0]); return o; })(); // マスの番号 → 盤の上の場所(外まわりを、時計回り)
-const BD_FLAG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3h2v1h11l-3 4 3 4H7v9z" fill="#FFE14D"/></svg>`, BD_CUP = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#fff"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="#fff" stroke-width="2"/><path d="M8 3v3M12 3v3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
+const BD_POS = [[7,4],[6,5],[5,6],[4,7],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6],[0,5],[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[4,1],[5,2],[6,3],[7,4],[8,5],[9,6],[10,7],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[14,5],[14,4],[14,3],[14,2],[14,1],[14,0],[13,0],[12,0],[11,0],[10,1],[9,2],[8,3]]; // マスの番号 → 地図の上の場所([行, 列])。縦長の8の字(44マス): まん中(スタート)から右上へ出て、上の輪を回り、まん中を通って、下の輪を回る。0番と22番は、同じ場所
+const BD_T = 132, BD_W = 9 * BD_T, BD_H = 15 * BD_T, BD_TW = { 22: 0 }, bdTw = (i) => BD_TW[i] ?? i, BD_COL = ["#FFD21F", "#3E8BFF", "#2DBE6C", "#FF6AC1"], BD_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const BD_HQ = `<i class="bt-hq" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18V8l4.5 3.5L12 5l4.5 6.5L21 8v10z" fill="#FFC53D" stroke="#16181D" stroke-width="2" stroke-linejoin="round"/></svg></i>`; // 本社(町のいちばんおく)
+const BD_EXI = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5V11H3z" fill="#FFE14D" stroke="#16181D" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.5 12v5.5M9.8 12v5.5M14.2 12v5.5M18.5 12v5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3 20h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+const BD_FLAG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3h2v1h11l-3 4 3 4H7v9z" fill="#FFE14D" stroke="#16181D" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+const BD_CARDI = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3" fill="#fff" stroke="#16181D" stroke-width="1.8"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.5-1.2 1-1.2 2" fill="none" stroke="#7A3FF2" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#7A3FF2"/></svg>`;
 const BD_SQ = `<svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="3" width="28" height="28" rx="7" fill="#4FD06A" stroke="#16181D" stroke-width="2.5"/><circle cx="17" cy="14" r="6" fill="#fff" stroke="#16181D" stroke-width="2"/><rect x="8" y="24" width="18" height="4" rx="2" fill="#FFD21F" stroke="#16181D" stroke-width="1.5"/></svg>`, BD_COIN = `<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="13" cy="20" r="10" fill="#FFE14D" stroke="#16181D" stroke-width="2.5"/><circle cx="22" cy="13" r="10" fill="#FFE14D" stroke="#16181D" stroke-width="2.5"/><path d="M22 8v10M19 11h5M19 15h5" stroke="#16181D" stroke-width="2" stroke-linecap="round"/></svg>`;
 const BD_C = `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#FFE14D" stroke="#16181D" stroke-width="2"/></svg>`; // コインの印
-let BD = null, bdBusy = false, bdErr = "", bdNote = "", bdDice = null, bdAnim = false;
+const BD_CHART = `<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="6" fill="#fff" stroke="#16181D" stroke-width="2.5"/><path d="M6 19l5-6 4 3 7-9" fill="none" stroke="#17A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`; // 値動きの印
+/** 建物の絵(オリジナル。業種を表す形。会社のロゴや、実在の建物の写しは、使わない)。地面は y = 92。段(1〜3)で大きくなる。屋根や看板は、持ち主の色(currentColor) */
+const bK = "#16181D", bG = "#BFE6FF", bS = "#D9DEE6", bY = "#FFE14D", bA = "currentColor";
+const bR = (x, y, w, h, f = "#fff", rx = 3, sw = 3.4) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${bK}" stroke-width="${sw}"/>`;
+const bP = (d, f = "#fff", sw = 3.4) => `<path d="${d}" fill="${f}" stroke="${bK}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const bC = (x, y, r, f = "#fff", sw = 3.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${bK}" stroke-width="${sw}"/>`;
+const bL = (d, sw = 3) => bP(d, "none", sw);
+const bW = (x, y, c, r, w, h, g) => { let o = ""; if (w < 2 || h < 2) return o; for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) o += bR(x + i * (w + g), y + j * (h + g), w, h, bG, 1.5, 2); return o; };
+const BB = {
+  factory(w, h, lv) { const x = 50 - w / 2, y = 92 - h * 0.62, n = lv + 1, t = w / n; let roof = ""; for (let i = 0; i < n; i++) roof += bP(`M${x + i * t} ${y}L${x + i * t} ${y - 13}L${x + (i + 1) * t} ${y}Z`, bA);
+    return (lv > 1 ? bR(x + w - 13, y - 26 - lv * 3, 9, 26 + lv * 3, bS, 2) + bC(x + w - 4, y - 32 - lv * 3, 4.5, "#fff", 2.4) : "") + roof + bR(x, y, w, h * 0.62) + bR(42 + (lv > 1 ? 6 : 0), 78 - lv, 16, 14 + lv, bA, 2) + (lv > 1 ? bP(`M${x + 8} ${y + 6}l6 0l-3 7l6 0l-9 11l2 -8l-5 0Z`, bY, 2.2) : "") + (lv > 2 ? bW(x + w - 21, y + 8, 2, 1, 6, 7, 3) : ""); },
+  fab(w, h, lv) { const x = 50 - w / 2, y = 92 - h * 0.7, z = 8 + lv * 3, cy = y - z / 2 - 5; let pins = ""; for (let i = -1; i <= 1; i++) pins += bL(`M${50 + i * z * 0.3} ${cy - z / 2 - 4}v4M${50 + i * z * 0.3} ${cy + z / 2}v4M${50 - z / 2 - 4} ${cy + i * z * 0.3}h4M${50 + z / 2} ${cy + i * z * 0.3}h4`, 2.4);
+    return bR(x, y, w, h * 0.7) + bR(x, y, w, 8, bA, 2) + (lv > 1 ? bW(x + 6, y + 14, lv + 1, lv - 1, (w - 12 - lv * 4) / (lv + 1), 8, 4) : "") + pins + bR(50 - z / 2, cy - z / 2, z, z, bA, 2, 3) + bR(44, 80, 12, 12, bS, 2); },
+  campus(w, h, lv) { const W = w + 10, x = 50 - W / 2, hh = h * 0.42 + 9, y = 92 - hh;
+    return (lv > 2 ? bR(34, y - 18, 32, 20) + bW(39, y - 13, 3, 1, 5, 7, 3) : "") + bP(`M${x} ${y + 6}Q50 ${y - 14} ${x + W} ${y + 6}Z`, bA) + bR(x, y + 4, W, hh - 4) + bW(x + 6, y + 10, lv + 2, 1, (W - 12 - (lv + 1) * 3) / (lv + 2), hh - 18, 3) + bC(x + W - 6, y - 12 - lv * 3, 6.5, bG, 3) + bL(`M${x + W - 1.5} ${y - 7.5 - lv * 3}l5 5`, 3.6); },
+  social(w, h, lv) { const W = w * 0.78, x = 50 - W / 2, hh = h * 0.86, y = 92 - hh, b = 20 + lv * 3;
+    return bR(x, y, W, hh) + bW(x + 6, y + 7, lv + 1, lv, (W - 12 - lv * 3) / (lv + 1), (hh - 20 - (lv - 1) * 3) / lv, 3) + bR(45, 81, 10, 11, bA, 2) + bP(`M${50 - b / 2} ${y - 20}h${b}a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-${b - 10}l-6 6v-6a4 4 0 0 1 -4 -4v-8a4 4 0 0 1 4 -4Z`, bA, 3) + [-4, 2, 8].map((d) => `<circle cx="${50 + d}" cy="${y - 12}" r="1.8" fill="${bK}"/>`).join(""); },
+  warehouse(w, h, lv) { const W = w + 8, x = 50 - W / 2, hh = h * 0.5, y = 92 - hh, d = (W - 10 - lv * 4) / lv; let doors = ""; for (let i = 0; i < lv; i++) { const q = x + 5 + i * (d + 4); doors += bR(q, y + 8, d, hh - 8, bS, 2, 2.6) + bL(`M${q + 2} ${y + 14}h${d - 4}M${q + 2} ${y + 20}h${d - 4}`, 1.8); }
+    return bP(`M${x - 3} ${y + 2}L50 ${y - 14 - lv * 2}L${x + W + 3} ${y + 2}Z`, bA) + bR(x, y, W, hh) + doors + (lv > 1 ? bR(x - 4, 81, 11, 11, "#E7B77A", 2, 2.6) : "") + (lv > 2 ? bR(x + 1, 71, 10, 10, "#E7B77A", 2, 2.6) : ""); },
+  glass(w, h, lv) { const W = w + 4, x = 50 - W / 2, hh = h * 0.5 + 8, y = 92 - hh; let ribs = ""; for (let i = 1; i <= lv + 1; i++) ribs += bL(`M${x + (W * i) / (lv + 2)} ${y + 3}V92`, 2);
+    return bR(x, y, W, hh, bG, Math.min(14, hh / 2)) + ribs + bR(x, 84, W, 8, "#fff", 2) + bR(43, y - 24 - lv * 2, 14, 22, bA, 4, 3) + `<circle cx="50" cy="${y - 7 - lv * 2}" r="1.8" fill="${bK}"/>` + bL(`M50 ${y - 2 - lv * 2}V${y}`, 3); },
+  vault(w, h, lv) { const W = w * 0.66, x = 50 - W / 2, hh = h * 0.92, y = 92 - hh, r = 7 + lv * 2, cy = 85 - r;
+    return bR(x, y, W, hh, bS) + bR(x - 3, y - 5, W + 6, 8, bA, 2) + (lv > 1 ? bW(x + 6, y + 9, lv, 1, (W - 12 - (lv - 1) * 3) / lv, 7, 3) : "") + bC(50, cy, r) + bC(50, cy, r * 0.42, bA, 2.6) + bL(`M50 ${cy - r + 2}v3M50 ${cy + r - 5}v3M${52 - r} ${cy}h3M${45 + r} ${cy}h3`, 2.4) + bC(50, y - 13, 7, bY, 3) + bL(`M50 ${y - 16}v6`, 2.2); },
+  bank(w, h, lv) { const x = 50 - w / 2, hh = h * 0.56, y = 87 - hh, n = lv + 2, g = (w - 8) / n; let cols = ""; for (let i = 0; i < n; i++) cols += bR(x + 1 + i * g + g / 2, y + 5, 6, hh - 5, "#fff", 1.5, 2.6);
+    return bR(x, y + 2, w, hh, bS, 2) + cols + bP(`M${x - 4} ${y + 4}L50 ${y - 16 - lv * 2}L${x + w + 4} ${y + 4}Z`, bA) + bC(50, y - 4 - lv * 0.5, 4.5, bY, 2.4) + bR(x - 5, 86, w + 10, 6, "#fff", 2); },
+  drum(w, h, lv) { const W = w * 0.74, x = 45 - W / 2, hh = h * 0.72, y = 92 - hh, band = (f) => bL(`M${x} ${y + hh * f}Q${x + W / 2} ${y + hh * f + 9} ${x + W} ${y + hh * f}`, 2.4); let coins = ""; for (let i = 0; i < lv + 1; i++) coins += `<ellipse cx="${x + W + 9}" cy="${88 - i * 6}" rx="8" ry="4" fill="${bY}" stroke="${bK}" stroke-width="2.6"/>`;
+    return bP(`M${x} ${y}V87Q${x + W / 2} 97 ${x + W} 87V${y}Z`) + `<ellipse cx="${x + W / 2}" cy="${y}" rx="${W / 2}" ry="7" fill="${bA}" stroke="${bK}" stroke-width="3.4"/>` + band(0.36) + (lv > 1 ? band(0.64) : "") + coins; },
+  hall(w, h, lv) { const x = 50 - w / 2, hh = h * 0.5, y = 87 - hh, n = lv + 2, g = (w - 8) / n, by = y - 22 - lv * 2; let cols = ""; for (let i = 0; i < n; i++) cols += bR(x + 1 + i * g + g / 2, y + 6, 6, hh - 6, "#fff", 1.5, 2.6);
+    return bR(x, y + 2, w, hh, bS, 2) + cols + bR(x - 4, y - 3, w + 8, 9, bA, 2) + bR(37, by, 26, 19 + lv * 2, "#fff", 3, 3) + [0, 1, 2].map((i) => `<rect x="${41 + i * 7}" y="${by + 13 + lv * 2 - i * 4}" width="4.5" height="${3 + i * 4}" fill="${["#E5484D", "#FFB02E", "#17A34A"][i]}" stroke="${bK}" stroke-width="1.6"/>`).join("") + bR(x - 5, 86, w + 10, 6, "#fff", 2); },
+  tower(w, h, lv) { const W = w * 0.5, x = 50 - W / 2, hh = h * 1.02, y = 92 - hh, q = 72 - lv * 4;
+    return bL(`M50 ${y - 12 - lv * 3}V${y}`, 3) + bC(50, y - 13 - lv * 3, 3, bA, 2.4) + bR(x, y, W, hh) + bR(x, y, W, 7, bA, 2) + bW(x + 5, y + 12, 2, lv, (W - 13) / 2, (hh - 24 - (lv - 1) * 3) / lv, 3) + bR(45.5, 82, 9, 10, bS, 2, 2.6) + (lv > 1 ? bR(x + W + 2, q, 15, 14, "#fff", 3, 2.6) + bL(`M${x + W + 5} ${q + 10}l3 -4l3 3l3 -6`, 2.2) + bL(`M${x + W + 9.5} ${q + 14}V92`, 2.6) : ""); },
+  office(w, h, lv) { const W = w * 0.8, x = 50 - W / 2, hh = h * 0.9, y = 92 - hh;
+    return bR(x, y, W, hh) + bR(x - 3, y - 4, W + 6, 8, bA, 2) + bW(x + 6, y + 10, lv + 1, lv, (W - 12 - lv * 3) / (lv + 1), (hh - 23 - (lv - 1) * 3) / lv, 3) + bR(45, 81, 10, 11, bS, 2); },
+};
+/** 銘柄 → 建物の種類(業種で決める。知らない銘柄は、オフィス)と、種類の名前 */
+const BD_BT = {}; "factory:TSLA GM F|fab:NVDA AMD INTC AVGO TSM MU|campus:GOOGL GOOG MSFT ORCL CRM ADBE|social:META RDDT SNAP|warehouse:AMZN BABA SHOP|glass:AAPL|vault:MSTR GLD SLV|bank:COIN HOOD|drum:CRCL|hall:SPY VTI DIA IWM|tower:QQQ TQQQ".split("|").forEach((x) => { const [k, v] = x.split(":"); v.split(" ").forEach((t) => { BD_BT[t] = k; }); });
+const BD_BN = { factory: "クルマの工場", fab: "チップの工場", campus: "IT のキャンパス", social: "SNS のオフィス", warehouse: "通販の倉庫", glass: "デバイスのラボ", vault: "金庫ビル", bank: "コインの取引所", drum: "コインの工場", hall: "指数の取引所", tower: "テックの塔", office: "オフィス" };
+const bdKind = (sym) => BD_BT[String(sym || "").toUpperCase().replace(/X$/, "")] || "office", bdStar = (x, y, r, f = bY) => bP(`M${x} ${y - r}Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y}Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r}Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y}Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r}Z`, f, 2.2);
+/** 建物の絵。pow: 0 ふつう・1 パワーアップ(光る)・2 制覇(王冠) */
+function bdBld(sym, lv, pow = 0) { const l = Math.min(3, Math.max(1, lv | 0)), [w, h] = [[42, 30], [56, 46], [70, 62]][l - 1];
+  return `<svg class="bb" viewBox="0 0 100 100" aria-hidden="true">${pow ? `<ellipse cx="50" cy="91" rx="44" ry="8" fill="${bY}" opacity=".85"/>${bdStar(14, 30, 9)}${bdStar(87, 44, 7)}${bdStar(80, 14, 5, "#fff")}` : `<ellipse cx="50" cy="92" rx="40" ry="5" opacity=".12"/>`}<g${pow > 1 ? ' transform="translate(0 6)"' : ""}>${BB[bdKind(sym)](w, h, l)}</g>${pow > 1 ? bP("M36 13l5 6l9 -10l9 10l5 -6l-3 15h-22Z", bY, 3) : ""}</svg>`; }
+const BD_POST = `<svg class="bt-post" viewBox="0 0 44 36" aria-hidden="true"><path d="M22 16V34" stroke="#B4BAC5" stroke-width="4" stroke-linecap="round"/><rect x="6" y="3" width="32" height="15" rx="4" fill="#fff" stroke="#B4BAC5" stroke-width="3.5"/><path d="M13 10.5h18" stroke="#B4BAC5" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+/** 値動きの線(盤の値段。はじめが 100)。はじめより上なら緑、下なら赤。点線は、はじめの高さ */
+const bdSpark = (line) => { const w = 240, h = 56, lo = Math.min(...line, 100), hi = Math.max(...line, 100), r = Math.max(1, hi - lo), x = (j) => 6 + (j * (w - 12)) / Math.max(1, line.length - 1), y = (v) => h - 8 - ((v - lo) / r) * (h - 16), up = line[line.length - 1] >= line[0];
+  return `<svg class="bd-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${w}" y1="${y(100).toFixed(1)}" y2="${y(100).toFixed(1)}" stroke="#B9BEC8" stroke-width="1.5" stroke-dasharray="4 4"/><polyline points="${line.map((v, j) => `${x(j).toFixed(1)},${y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="${up ? "#17A34A" : "#E5484D"}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`; };
+const bdArrow = (dir) => (dir > 0 ? "▲" : "▼");
+const BD_MAPI = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg>`, BD_FASTI = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l8 7-8 7zM12 5l8 7-8 7z" fill="currentColor"/></svg>`;
+const BD_SNDI = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const BD_LEN = "cardlend_board_len", BD_LN = { 30: "半年", 60: "1年", 120: "2年", 180: "3年" }; let bdLenSel = 0;
+/** えらんでいる長さ(ターン数)。前にえらんだものを、このブラウザが覚えている */
+const bdLen = () => { const l = Object.keys((G && G.lens) || {}).map(Number); if (!bdLenSel) { try { bdLenSel = Number(localStorage.getItem(BD_LEN)) || 0; } catch {} } return l.includes(bdLenSel) ? bdLenSel : l[0] || 30; };
+let BD = null, bdBusy = false, bdErr = "", bdAnim = false, bdMsg = "";
+const BS = { el: null, world: null, cam: null, top: null, bot: null, ov: null, tiles: [], pawns: [], areas: [], x: BD_W / 2, y: BD_H / 2, s: 0.5, wide: false, sel: -1, aim: -1, walk: -1, fast: false, drag: null, skip: 0 };
+const bdSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const bdName = (n) => BD_NAME[n] || "CPU";
+const bdDie = (n, cls = "") => `<span class="bd-dice${cls ? ` ${cls}` : ""}" role="img" aria-label="${n}" translate="no">${Array.from({ length: 9 }, (_, i) => `<i${(BD_PIPS[n] || []).includes(i) ? ` class="on"` : ""}></i>`).join("")}</span>`;
+/** 色ちがいのマスコット(i: 0 = あなた・1〜3 = CPU)。絵は、このページの中でかく */
+const bdFace = (i) => `<svg viewBox="0 0 64 64" aria-hidden="true">${[`<path d="M32 13c0-5 3-8 7-8" fill="none" stroke="#16181D" stroke-width="3" stroke-linecap="round"/>`, `<path d="M32 12V6" stroke="#16181D" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="5" r="3.5" fill="#fff" stroke="#16181D" stroke-width="2.5"/>`, `<path d="M32 13c0-6 6-9 11-8-1 6-5 9-11 8z" fill="#8BE28B" stroke="#16181D" stroke-width="2.5" stroke-linejoin="round"/>`, `<path d="M21 15l-8-8 1 13zM43 15l8-8-1 13z" fill="#FF6AC1" stroke="#16181D" stroke-width="2.5" stroke-linejoin="round"/>`][i] || ""}<rect x="10" y="12" width="44" height="44" rx="${[20, 12, 22, 17][i] || 16}" fill="${BD_COL[i] || "#ccc"}" stroke="#16181D" stroke-width="3"/><circle cx="24" cy="31" r="5.5" fill="#fff" stroke="#16181D" stroke-width="2.5"/><circle cx="40" cy="31" r="5.5" fill="#fff" stroke="#16181D" stroke-width="2.5"/><circle cx="25" cy="32" r="2.2" fill="#16181D"/><circle cx="41" cy="32" r="2.2" fill="#16181D"/>${[`<path d="M26 43q6 6 12 0" fill="none" stroke="#16181D" stroke-width="3" stroke-linecap="round"/>`, `<path d="M25 44h14" stroke="#16181D" stroke-width="3" stroke-linecap="round"/>`, `<circle cx="32" cy="44" r="3.5" fill="#16181D"/>`, `<path d="M25 42q7 8 14 0z" fill="#fff" stroke="#16181D" stroke-width="2.5" stroke-linejoin="round"/>`][i] || ""}</svg>`;
 // コマの絵: ログインした人が持っているキャラクターを、自分のコマにできる(本体のサーバーだけが、一覧を返す。見た目だけで、ゲームの中身は変わらない)。PW: 一覧(null は、まだ読んでいない)。pwSel: えらんだ番号("-" は、ふつうのコマ)
-const BD_PAWN = "cardlend_pawn_v1", PW_OK = /^\/nft\/img\/[A-Za-z0-9]{1,12}\.png$/;
+const BD_PAWN = "cardlend_pawn_v1", PW_OK = /^\/nft\/img\/[A-Za-z0-9]{1,12}\.png$/, PWS = {}; // PWS: 絵の場所 → 背景を抜いた、体だけの絵
 let PW = null, pwSel = (() => { try { return localStorage.getItem(BD_PAWN) || ""; } catch { return ""; } })();
 const pwMine = () => { const l = PW || []; return pwSel === "-" ? null : l.find((x) => x.id === pwSel) || l[0] || null; }; // えらんでいないときは、先頭(いま育てているキャラクター)
 const pwStyle = (x) => `style="background-image:url('${x.img}')"`;
 async function pwLoad() {
   if (PW || !tySession()) return;
   try { const j = await tyApi("/api/try/pawns"); PW = (Array.isArray(j.pawns) ? j.pawns : []).filter((x) => x && typeof x.id === "string" && PW_OK.test(x.img)).slice(0, 30).map((x) => ({ id: x.id.slice(0, 12), name: String(x.name || "").slice(0, 24), img: x.img })); } catch { PW = []; }
-  if (PW.length && tyTab === "board" && !dlg.open) render();
+  if (PW.length) { pwSprite(); if (tyTab === "board" && !dlg.open) render(); bsSync(); }
 }
-const bdSleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const bdName = (n) => BD_NAME[n] || "CPU";
-const bdPw = (i) => { const x = i === 0 ? pwMine() : null; return `<i class="bd-pw p${i + 1}${x ? " pic" : ""}" ${x ? pwStyle(x) : ""} aria-hidden="true"></i>`; };
-const bdDie = (n, cls = "") => { const on = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[n] || []; return `<span class="bd-dice${cls ? ` ${cls}` : ""}" role="img" aria-label="${n}" translate="no">${Array.from({ length: 9 }, (_, i) => `<i${on.includes(i) ? ` class="on"` : ""}></i>`).join("")}</span>`; };
-const bdLogo = (id) => ((G && G.lineup) || []).find((r) => r.id === id) || {};
+/** えらんだキャラクターの絵から、背景(はしの色)を抜いて、体だけの絵にする(地図の上に立たせるため)。できないときは、わくつきの絵のまま */
+function pwSprite() {
+  const x = pwMine(); if (!x || PWS[x.img] !== undefined) return; PWS[x.img] = null; const im = new Image();
+  im.onload = () => { try { const S = 132, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, S, S);
+    const d = g.getImageData(0, 0, S, S), a = d.data, at = (px, py) => (py * S + px) * 4, bg = [a[0], a[1], a[2]], same = (o) => a[o + 3] > 0 && Math.abs(a[o] - bg[0]) + Math.abs(a[o + 1] - bg[1]) + Math.abs(a[o + 2] - bg[2]) < 24;
+    const q = []; for (let i = 0; i < S; i++) q.push([i, 0], [i, S - 1], [0, i], [S - 1, i]);
+    while (q.length) { const [px, py] = q.pop(); if (px < 0 || py < 0 || px >= S || py >= S) continue; const o = at(px, py); if (!same(o)) continue; a[o + 3] = 0; q.push([px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]); }
+    let x0 = S, y0 = S, x1 = -1, y1 = -1; for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) if (a[at(px, py) + 3]) { if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; }
+    if (x1 - x0 < 8 || y1 - y0 < 8 || (x1 - x0 + 1) * (y1 - y0 + 1) > S * S * 0.92) return; g.putImageData(d, 0, 0); const o2 = document.createElement("canvas"); o2.width = x1 - x0 + 1; o2.height = y1 - y0 + 1; o2.getContext("2d").drawImage(c, x0, y0, o2.width, o2.height, 0, 0, o2.width, o2.height);
+    PWS[x.img] = o2.toDataURL("image/png"); bsSync(true); } catch {} };
+  im.src = x.img;
+}
+/** 顔(小さい絵): 自分は、えらんだキャラクター。ほかは、色ちがいのマスコット */
+const bdAv = (i) => { const x = i === 0 ? pwMine() : null; return x ? `<i class="av pic p1" ${pwStyle(x)} aria-hidden="true"></i>` : `<i class="av" aria-hidden="true">${bdFace(i)}</i>`; };
 /** 持ちこむカード: 引いたカードのうち、いまの中身にある銘柄を、きょうの色の強い順に5枚 */
 const bdPickHand = () => { const by = new Map(((G && G.lineup) || []).map((r) => [r.id, r])); return Object.keys(deck.cards).filter((id) => by.has(id)).map((id) => by.get(id)).sort((x, y) => y.k - x.k || Math.abs(y.ch24 || 0) - Math.abs(x.ch24 || 0)).slice(0, 5); };
-function bdSq(s, i) {
-  const [r, c] = BD_POS[i], here = BD.players.map((p, pi) => (p.pos === i ? bdPw(pi) : "")).join(""), tk = here ? `<span class="bd-tk${BD.players.filter((p) => p.pos === i).length > 2 ? " many" : ""}">${here}</span>` : "", at = `style="grid-area:${r + 1} / ${c + 1}"`;
-  if (s.kind !== "stock") return `<div class="bd-sq cn" ${at}>${s.kind === "start" ? BD_FLAG : BD_CUP}<span>${s.kind === "start" ? "スタート" : "ひとやすみ"}</span>${tk}</div>`;
-  return `<button type="button" class="bd-sq k${s.k}${s.card ? " mine" : ""}" ${at} translate="no" data-stock="${esc(s.id)}">${gcMiniLogo(s, s.symbol)}<span>${esc(s.symbol)}</span>${s.owner >= 0 ? `<u class="p${s.owner + 1}"></u><em>${"<s></s>".repeat(s.lv)}</em>` : ""}${tk}</button>`;
-}
-/** 下の窓: 買う・増資する(えらぶまで、ゲームは進まない) */
-function bdSheet(w) {
-  const s = BD.sq[w.sq], base = s.card ? Math.round(w.cost / (1 - BD.cardOff)) : w.cost, tier = TY_TIER[s.k] || "n";
-  const card = `<div class="gc-mini t-${tier}" translate="no">${gcMiniLogo(s, s.symbol)}<span>${esc(s.symbol)}</span></div>`, head = `<h3><b translate="no">${esc(s.symbol)}</b><span>のマス</span></h3>`;
-  if (w.type === "buy") return `<div class="bd-sheet" role="dialog" aria-label="マスを買う">${head}<div class="bd-big">${card}<div class="bd-kv"><div><span>買う値段</span><b translate="no">${w.off ? `<s>${money(base)}</s>` : ""}${money(w.cost)}</b></div><div><span>通行料(止まった人が払う)</span><b translate="no">${money(s.tolls[w.lv - 1])}</b></div><div><span>きょうの色</span>${gsBars(s.k)}</div></div></div>
-    ${w.off ? `<p class="bd-note">カードがあるので、2割引き。はじめから 2段です。</p>` : ""}<div class="bd-acts"><button type="button" data-bdact="pass">見送る</button><button type="button" class="k" data-bdact="buy">買う</button></div></div>`;
-  return `<div class="bd-sheet" role="dialog" aria-label="増資する">${head}<div class="bd-big">${card}<div class="bd-kv"><div><span>増資の値段</span><b translate="no">${money(w.cost)}</b></div><div><span>通行料</span><b translate="no">${money(s.tolls[w.lv - 2])} → ${money(s.tolls[w.lv - 1])}</b></div><div><span>段</span><b translate="no">${w.lv - 1} → ${w.lv}</b></div></div></div>
-    <div class="bd-acts"><button type="button" data-bdact="pass">しない</button><button type="button" class="k" data-bdact="up">増資する</button></div></div>`;
-}
+const bdLogo = (id) => ((G && G.lineup) || []).find((r) => r.id === id) || {};
+/** タブの中身: はじめる前(コマと、持ちこむカード)か、遊びかけのゲームへの入口。ゲームそのものは、画面いっぱいの地図で出す */
 function bdHtml() {
-  if (!BD) { // はじめる前: 持ちこむカードを見せて、「はじめる」
-    const mine = bdPickHand(), slots = Array.from({ length: 5 }, (_, i) => (mine[i] ? `<div class="gc-mini t-${TY_TIER[mine[i].k] || "n"}" translate="no">${gcMiniLogo(mine[i], mine[i].symbol)}<span>${esc(mine[i].symbol)}</span></div>` : `<div class="bd-loan"><span>貸しカード</span></div>`)).join("");
-    return `<div class="ty-col bd-a"><div class="gc-h"><b>株カード ボード</b><button type="button" class="rb-q" data-bdrule aria-label="ボードの決まり">?</button></div>
-      <p class="lead">4人で盤を回って、株のマスを買います。10ターンで、総資産の多い人が勝ちです。</p>
-      <div class="bd-how"><div>${bdDie(4, "s")}<span>サイコロで進む</span></div><div>${BD_SQ}<span>マスを買う</span></div><div>${BD_COIN}<span>通行料をもらう</span></div></div></div>
-      <div class="ty-col bd-b">${PW && PW.length ? `<p class="ty-h2">コマ</p><div class="bd-pws" role="group" aria-label="コマをえらぶ"><button type="button" class="bd-pwb" data-bdpawn="-" aria-pressed="${!pwMine()}" aria-label="ふつうのコマ"><i class="bd-pw p1"></i></button>${PW.map((x) => `<button type="button" class="bd-pwb pic" data-bdpawn="${esc(x.id)}" aria-pressed="${pwMine() === x}" aria-label="${esc(x.name || x.id)}" translate="no" ${pwStyle(x)}></button>`).join("")}</div>` : ""}<p class="ty-h2">持ちこむカード(5枚まで)</p><div class="bd-hand">${slots}</div>
+  const head = `<div class="gc-h"><b>株カード ボード</b><button type="button" class="rb-q" data-bdrule aria-label="ボードの決まり">?</button></div>`, tail = `${gcCg(G.asOf)}<p class="ty-nt">お試しです。ごほうびは、つきません。ポイントは、動きません。マスの色は、24時間の値動きの大きさです。</p>`;
+  if (BD && !BD.over) { const me = BD.players[0]; // 遊びかけ
+    return `<div class="ty-col bd-a">${head}<p class="lead">遊びかけのゲームがあります。</p><div class="bd-rk">${BD.players.map((p, i) => `<div class="p${i + 1}">${bdAv(i)}<span>${bdName(p.name)}</span><i><u style="width:${Math.min(100, Math.round((p.assets / BD.goal) * 100))}%"></u></i><b translate="no">${money(p.assets)}</b></div>`).join("")}</div>
+      <div class="gc-btns"><button class="gc-b f gc-full" data-bdopen>つづきから あそぶ<small><span>ターン</span> <span translate="no">${BD.turn} / ${BD.turns}</span></small></button></div><div class="gc-btns"><button class="gc-b s" data-bdstart ${bdBusy ? "disabled" : ""}>はじめから</button></div></div><div class="ty-col bd-b">${tail}</div>`; }
+  const mine = bdPickHand(), slots = Array.from({ length: 5 }, (_, i) => (mine[i] ? `<div class="gc-mini t-${TY_TIER[mine[i].k] || "n"}" translate="no">${gcMiniLogo(mine[i], mine[i].symbol)}<span>${esc(mine[i].symbol)}</span></div>` : `<div class="bd-loan"><span>貸しカード</span></div>`)).join("");
+  return `<div class="ty-col bd-a">${head}<p class="lead">4人で地図を回って、株のマスを買います。取引所では、会社の株を売り買いできます。総資産が目標に届いて、スタートに戻った人が勝ちです。</p>
+      <div class="bd-how"><div>${bdDie(4, "s")}<span>サイコロをえらぶ</span></div><div>${BD_SQ}<span>マスを買う</span></div><div>${BD_COIN}<span>通行料をもらう</span></div><div>${BD_EXI}<span>株を売り買い</span></div></div>${G.replay ? `<p class="bd-rp">${BD_CHART}<span>1ターンが、実際の1日。毎ターン、実際の値動きで、マスの値段が動きます。</span></p>` : ""}</div>
+      <div class="ty-col bd-b">${G.pawns && !tySession() ? `<p class="ty-h2">コマ</p><div class="ty-in"><span>持っているキャラクターを、コマにできます<small>ウォレットでログインすると、えらべます</small></span><a class="btn primary" href="/app?from=try&amp;to=board">ログイン</a></div>` : ""}${PW && PW.length ? `<p class="ty-h2">コマ</p><div class="bd-pws" role="group" aria-label="コマをえらぶ"><button type="button" class="bd-pwb" data-bdpawn="-" aria-pressed="${!pwMine()}" aria-label="ふつうのコマ"><i class="av">${bdFace(0)}</i></button>${PW.map((x) => `<button type="button" class="bd-pwb" data-bdpawn="${esc(x.id)}" aria-pressed="${pwMine() === x}" aria-label="${esc(x.name || x.id)}" translate="no"><i class="av pic" ${pwStyle(x)}></i></button>`).join("")}</div>` : ""}<p class="ty-h2">持ちこむカード(5枚まで)</p><div class="bd-hand">${slots}</div>
       <p class="ty-nt">引いたカードから、色の強い順に入ります。足りない分は、貸しカードです。カードは、減りません。</p></div>
-      <div class="ty-col bd-c">${bdErr ? `<div class="err">${esc(bdErr)}</div>` : ""}<div class="gc-btns"><button class="gc-b f gc-full" data-bdstart ${G.ready && !bdBusy ? "" : "disabled"}>はじめる<small>れんしゅう · CPU 3人と対戦</small></button></div>
-      ${gcCg(G.asOf)}<p class="ty-nt">お試しです。ごほうびは、つきません。ポイントは、動きません。マスの色は、24時間の値動きの大きさです。</p></div>`;
-  }
-  const me = BD.players[0], w = bdAnim ? null : BD.wait, mine = !BD.over && !bdAnim && BD.cur === 0, max = Math.max(1, ...BD.players.map((p) => p.assets)), order = BD.players.map((p, i) => ({ ...p, i })).sort((a, b) => a.rank - b.rank);
-  const dice = w && w.type === "pick" ? w.dice.map((d, i) => `<button type="button" class="bd-pick" data-bdact="pick" data-i="${i}" aria-label="${d}">${bdDie(d)}</button>`).join("") : (bdDice || [1]).map((d) => bdDie(d)).join("");
-  const act = w && w.type === "pick" ? `<span class="bd-ask">どちらで進む?</span>` : mine && !w ? `<button type="button" class="bd-go" data-bdact="roll" ${bdBusy ? "disabled" : ""}>サイコロを振る</button>` : "";
-  const mid = `<div class="bd-mid"><div class="bd-turn"><span>ターン</span><b translate="no">${BD.turn}</b><span translate="no">/ ${BD.turns}</span><i><u style="width:${Math.round(((BD.turn - (BD.over ? 0 : 1)) / BD.turns) * 100)}%"></u></i></div>${BD.hot && !BD.over ? `<span class="bd-hot">通行料 2倍</span>` : ""}<div class="bd-dices">${dice}</div>${act}<div class="bd-msg" aria-live="polite">${BD.over && !bdAnim ? (BD.bust >= 0 ? `${bdPw(BD.bust)}<span>${bdName(BD.players[BD.bust].name)}</span><span class="bd-bust">倒産</span>` : `<span>おしまい</span>`) : bdNote}</div></div>`;
-  const rk = `<p class="ty-h2">総資産(コイン + マスの価値)</p><div class="bd-rk">${order.map((p) => `<div>${bdPw(p.i)}<span>${bdName(p.name)}</span><i><u class="p${p.i + 1}" style="width:${Math.round((p.assets / max) * 100)}%"></u></i><b translate="no">${money(p.assets)}</b></div>`).join("")}</div>`;
-  const pc = (v) => Math.round((v / max) * 100), res = `<div class="bd-res"><p class="ty-h2">結果</p>${order.map((p) => `<div class="r${p.rank === 1 ? " r1" : ""}${p.i === 0 ? " me" : ""}"><u translate="no">${p.rank}</u><span><span>${bdName(p.name)}${BD.bust === p.i ? `<small class="bd-bust">倒産</small>` : ""}</span><i><u class="c" style="width:${pc(p.coins)}%"></u><u class="v" style="width:${pc(p.assets - p.coins)}%"></u></i></span><b translate="no">${money(p.assets)}</b></div>`).join("")}
-    <p class="bd-leg"><span><i class="c"></i><span>コイン</span></span><span><i class="v"></i><span>マスの価値</span></span></p><div class="gc-btns"><button class="gc-b s" data-tytab="pack">パックへ</button><button class="gc-b k" data-bdstart ${bdBusy ? "disabled" : ""}>もう1回 あそぶ</button></div></div>`;
-  const hand = `<p class="ty-h2 bd-h2"><span>持ちこんだカード</span><span class="bd-coin" translate="no">${BD_C}${money(me.coins)}</span></p><div class="bd-hand">${me.hand.map((h) => `<div class="gc-mini t-${TY_TIER[h.k] || "n"}">${gcMiniLogo(bdLogo(h.id), h.symbol)}<span translate="no">${esc(h.symbol)}</span>${h.loan ? `<small>貸し</small>` : ""}</div>`).join("")}</div>`;
-  return `<div class="ty-col bd-l"><div class="gc-h"><b>株カード ボード</b><button type="button" class="rb-q" data-bdrule aria-label="ボードの決まり">?</button></div>
-    <div class="bd">${BD.sq.map(bdSq).join("")}${mid}</div></div><div class="ty-col bd-r">${BD.over ? res : rk}${hand}${gcCg(G.asOf)}
-    <p class="ty-nt">お試しです。ごほうびは、つきません。ポイントは、動きません。マスを押すと、銘柄のページを見られます。</p>${w && w.type !== "pick" ? `<div class="bd-pad"></div>${bdSheet(w)}` : ""}</div>`;
+      <div class="ty-col bd-c">${bdErr ? `<div class="err">${esc(bdErr)}</div>` : ""}${G.lens ? `<p class="ty-h2">長さ</p><div class="bd-len" role="group" aria-label="長さをえらぶ">${Object.entries(G.lens).map(([n, goal]) => `<button type="button" data-bdlen="${n}" aria-pressed="${bdLen() === Number(n)}"><b>${BD_LN[n] || ""}</b><span><span translate="no">${n}</span><span>ターン</span></span><small translate="no">${BD_C}${money(goal)}</small></button>`).join("")}</div>` : ""}<div class="gc-btns"><button class="gc-b f gc-full" data-bdstart ${G.ready && !bdBusy ? "" : "disabled"}>はじめる<small>れんしゅう · CPU 3人と対戦</small></button></div>${tail}</div>`;
 }
-/** できごとを、まん中の1行にする(絵と、短いことば) */
-function bdSay(e) {
-  const who = (i) => `${bdPw(i)}<span>${bdName(BD.players[i].name)}</span>`, sym = (i) => `<b translate="no">${esc(BD.sq[i].symbol)}</b>`, c = (n) => `<b translate="no" class="${n < 0 ? "gc-dn" : "gc-up"}">${n < 0 ? "−" : "+"}${money(Math.abs(n))}</b>`;
-  if (e.t === "roll" || e.t === "pick") return who(e.p);
-  if (e.t === "roll2") return `${who(e.p)}<span>サイコロ2つ</span>`;
-  if (e.t === "move") return e.lap ? `${who(e.p)}<span>1周</span>${c(e.lap)}` : "";
-  if (e.t === "buy") return `${who(e.p)}<span>買った</span>${sym(e.sq)}${c(-e.cost)}`;
-  if (e.t === "up") return `${who(e.p)}<span>増資した</span>${sym(e.sq)}${c(-e.cost)}`;
-  if (e.t === "toll") return `${who(e.p)}<span>通行料</span>${c(-e.amt)}<span translate="no">→</span>${bdPw(e.to)}`;
-  if (e.t === "pass") return `${who(e.p)}<span>見送った</span>${sym(e.sq)}`;
-  if (e.t === "home") return `${who(e.p)}<span>自分のマス</span>${c(e.gain)}`;
-  if (e.t === "sell") return `${who(e.p)}<span>手放した</span>${sym(e.sq)}${c(e.gain)}`;
-  if (e.t === "bust") return `${who(e.p)}<span class="bd-bust">倒産</span>`;
-  if (e.t === "rest") return `${who(e.p)}<span>${BD.sq[e.sq].kind === "start" ? "スタート" : "ひとやすみ"}</span>`;
-  if (e.t === "short") return `${who(e.p)}<span>コインが足りない</span>`;
-  if (e.t === "turn") return e.hot ? `<span>さいごの3ターン: 通行料 2倍</span>` : "";
-  return e.t === "end" ? `<span>おしまい</span>` : "";
+// ---- 舞台(画面いっぱいの地図)
+const bsXY = (i) => { const [r, c] = BD_POS[i]; return [c * BD_T + BD_T / 2, r * BD_T + BD_T / 2]; }; // マスのまん中(地図の中の場所)
+/** コマの立つ場所: マスの真上(足は、まん中より少し下。値段の札は、足もとに見える) */
+const bsStand = (i) => { const [x, y] = bsXY(i); return [x, y + 16]; };
+/** カメラを向ける場所: マスと、その上に立つコマ */
+const bsSpot = (i) => { const [x, y] = bsXY(i); return [x, y - 18]; };
+/** 同じマスに何人か立つときの、ずらし方と大きさ(1人・2人・3人・4人) */
+const BS_SLOT = { 1: [[0, 0]], 2: [[-24, -2], [24, 2]], 3: [[-30, -10], [30, -10], [0, 6]], 4: [[-27, -14], [27, -14], [-27, 8], [27, 8]] }, BS_SIZE = [1, 1, 0.84, 0.74, 0.7];
+const bsMineIn = (area, who = 0) => BD.sq.filter((s) => s.kind === "stock" && s.area === area && s.owner === who).length;
+/** 通行料を、段(lv)と、エリアに持つ数(n)から出す(下見用。正しい計算は、サーバー) */
+const bsToll = (s, lv, n) => Math.round(s.t1 * (s.m || 1) * BD.levelMul[Math.max(1, lv)] * BD.areaMul[Math.min(BD.areaMul.length - 1, Math.max(1, n))] * (s.star ? BD.starMul : 1)), bsIn = (a) => BD.sq.filter((x) => x.kind === "stock" && x.area === a).length, bsMy = (s) => Math.round(s.toll * (1 - (s.off || 0))), bsOffT = (r) => `<i class="bs-nw"><span>株主割引</span> <span translate="no">−${Math.round(r * 100)}%</span></i>`;
+function bsBuild() {
+  if (BS.el) return; const el = document.createElement("div"); el.className = "bs"; el.id = "bdStage"; el.hidden = true;
+  const N = BD_POS.length, pts = (a, b) => Array.from({ length: b - a + 1 }, (_, k) => bsXY((a + k) % N).join(",")).join(" "), line = (cls, p) => `<g class="${cls}"><polyline class="o" points="${p}"/><polyline class="f" points="${p}"/></g>`;
+  // エリア: 道なりの、株のマス4つ(間に、できごと・取引所をはさむことがある)。帯は、道の上に重ねる。札(×2・×3)は、輪の内がわに出す(地図の外に、はみ出さない)
+  const ars = [...new Set(BD.sq.filter((s) => s.kind === "stock").map((s) => s.area))].sort((x, y) => x - y).map((a) => { const l = BD.sq.map((s, i) => (s.kind === "stock" && s.area === a ? i : -1)).filter((i) => i >= 0), m = Math.round((l[0] + l[l.length - 1]) / 2), [x, y] = bsXY(m), cx = BD_W / 2, cy = y < BD_H / 2 ? 300 : BD_H - 300, d = Math.hypot(x - cx, y - cy) || 1; return { a, size: l.length, p: pts(l[0], l[l.length - 1]), bx: Math.round(x - ((x - cx) / d) * 88), by: Math.round(y - ((y - cy) / d) * 88) }; });
+  el.innerHTML = `<div class="bs-cam"><div class="bw"><svg class="bw-svg" viewBox="0 0 ${BD_W} ${BD_H}" aria-hidden="true">${line("bw-rd", pts(0, N))}${ars.map((x) => line("bw-ar", x.p)).join("")}</svg>
+    <div class="bw-park a"><div class="bw-sign"><span>目標</span><b translate="no" data-bsgoal></b><small>総資産</small></div></div><div class="bw-park b"><div class="bw-sign"><span>長さ</span><b translate="no" data-bslen></b><small>ターン</small></div></div>
+    ${BD_POS.map(([r, c], i) => (BD_TW[i] != null ? "" : `<button type="button" class="bt" data-bdtile="${i}" style="left:${c * BD_T + 7}px;top:${r * BD_T + 7}px"></button>`)).join("")}${ars.map((x) => `<b class="bw-bd" hidden translate="no" style="left:${x.bx}px;top:${x.by}px"></b>`).join("")}${[0, 1, 2, 3].map((i) => `<div class="bp p${i + 1}"></div>`).join("")}</div></div>
+    <div class="bs-top"></div><div class="bs-bot"></div><div class="bs-ov"></div>`;
+  document.body.appendChild(el); Object.assign(BS, { el, cam: el.querySelector(".bs-cam"), world: el.querySelector(".bw"), top: el.querySelector(".bs-top"), bot: el.querySelector(".bs-bot"), ov: el.querySelector(".bs-ov"), tiles: BD_POS.map((_, i) => el.querySelector(`[data-bdtile="${bdTw(i)}"]`)), pawns: [...el.querySelectorAll(".bp")], areas: ars.map((x, n) => ({ a: x.a, size: x.size, g: el.querySelectorAll(".bw-ar")[n], b: el.querySelectorAll(".bw-bd")[n] })) });
+  // 地図を、指やマウスで動かす(動かしたあとの「押した」は、数えない)
+  BS.cam.addEventListener("pointerdown", (e) => { BS.drag = { x: e.clientX, y: e.clientY, cx: BS.x, cy: BS.y, moved: false }; });
+  addEventListener("pointermove", (e) => { const d = BS.drag; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.moved && Math.abs(dx) + Math.abs(dy) < 9) return; d.moved = true; BS.cam.classList.add("drag"); bsCam(d.cx - dx / BS.s, d.cy - dy / BS.s, BS.s); });
+  const up = () => { if (BS.drag && BS.drag.moved) BS.skip = Date.now(); BS.drag = null; if (BS.cam) BS.cam.classList.remove("drag"); }; addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  addEventListener("resize", () => { if (BS.el && !BS.el.hidden && BD) bsLook(BD.players[BD.cur].pos); });
 }
-/** サーバーから来たできごとを、順に見せる(サイコロ → 1マスずつ進む → 買う・払う)。動きを減らす設定のときは、待たずに結果だけ */
+/** そのマスの持ち主の、エリアの力: 0 ふつう・1 パワーアップ(3つ)・2 制覇(4つ) */
+const bsPow = (s) => { const n = s.owner >= 0 ? bsMineIn(s.area, s.owner) : 0; return BD.areaMul[Math.min(4, n)] > 1 ? (n >= 4 ? 2 : 1) : 0; };
+/** マスの中身。だれのものでもないマスは、更地(グレー・名前と値段だけ)。持ち主がいるマスは、その会社の建物(段で大きくなる)と、通行料 */
+const BS_KN = { start: "スタート", event: "できごと", exchange: "取引所" };
+const bsTileHtml = (s, i) => (s.kind !== "stock" ? `${s.kind === "start" ? BD_FLAG : s.kind === "exchange" ? BD_EXI : BD_CARDI}<span>${BS_KN[s.kind]}</span>${s.kind === "start" && BD.stock ? `<small>取引所</small>` : ""}`
+  : `<span class="bt-nm">${gcMiniLogo(s, s.symbol)}<b class="bt-sy" translate="no">${esc(s.symbol)}</b></span>${s.m >= 1.2 ? BD_HQ : ""}${s.owner >= 0 ? `<span class="bt-b">${bdBld(s.symbol, s.lv, bsPow(s))}</span><span class="bt-av">${bdAv(s.owner)}</span>` : `${BD_POST}${s.card ? `<i class="bt-cd"></i>` : ""}`}<span class="bt-tag" translate="no">${BD.mkt && s.ch ? `<i class="ar ${s.ch > 0 ? "up" : "dn"}"></i>` : ""}${s.owner >= 0 ? money(s.toll) : `${BD_C}${money(s.price)}`}</span>${bsBets(i)}${s.star ? `<i class="bt-st" translate="no">×${BD.starMul}</i>` : ""}`);
+/** そのマスに置いてある「予想」の印(置いた人の色の丸に、▲ か ▼) */
+const bsBets = (i) => { const l = BD.players.map((p, pi) => (p.bet && p.bet.sq === i ? `<i class="p${pi + 1}" translate="no">${bdArrow(p.bet.dir)}</i>` : "")).join(""); return l ? `<span class="bt-bets">${l}</span>` : ""; };
+/** コマの立つ場所と大きさ(同じマスに何人かいるときは、ずらして、少し小さくする。自分のコマは、いちばん手前)。歩いている途中のコマは、ほかのコマを動かさない */
+function bsPawnXY(pi) { const [x, y] = bsStand(BD.players[pi].pos); if (BS.walk === pi) return [x, y + 4, 1]; const here = BD.players.map((_, n) => n).filter((n) => n !== BS.walk && bdTw(BD.players[n].pos) === bdTw(BD.players[pi].pos)).sort((a, b) => (a === 0) - (b === 0) || a - b), [dx, dy] = BS_SLOT[here.length][here.indexOf(pi)]; return [x + dx, y + dy, BS_SIZE[here.length]]; }
+const bsPawnHtml = (pi) => { const x = pi === 0 ? pwMine() : null; if (!x) return bdFace(pi); const sp = PWS[x.img]; return sp ? `<img class="bp-pic" src="${sp}" alt="">` : `<i class="bp-fr p1" ${pwStyle(x)}></i>`; };
+function bsPawns(redraw) {
+  BD.players.forEach((p, pi) => { const el = BS.pawns[pi]; if (redraw || !el.firstChild) el.innerHTML = `<i class="bp-sh"></i><div class="bp-in">${bsPawnHtml(pi)}</div>`; const [x, y, sz] = bsPawnXY(pi); el.style.transform = `translate(${x}px,${y}px)`; el.style.setProperty("--sz", String(sz)); el.style.zIndex = String(20 + Math.round(y / 4) + (pi === BS.walk ? 40 : pi === BD.cur ? 1 : 0));
+    el.classList.toggle("cur", pi === BD.cur && !BD.over); el.classList.toggle("out", BD.bust === pi); });
+}
+/** 地図・コマ・上と下の表示を、いまの BD に合わせる。redraw: コマの絵も、かき直す */
+function bsSync(redraw) {
+  if (!BS.el || !BD) return;
+  const aim = BS.aim >= 0 ? bdTw(BS.aim) : -1, via = new Set(BS.via || []);
+  BD.sq.forEach((s, i) => { if (BD_TW[i] != null) return; const t = BS.tiles[i]; t.className = s.kind !== "stock" ? `bt cn${s.kind === "event" ? " ev" : s.kind === "exchange" ? " ex" : ""}${aim === i ? " aim" : via.has(i) ? " via" : ""}` : `bt${s.owner >= 0 ? ` own p${s.owner + 1}${bsPow(s) ? " up" : ""}` : " lot"}${s.owner >= 0 && BD.players[s.owner].nap ? " shut" : ""}${aim === i ? " aim" : via.has(i) ? " via" : ""}`; t.innerHTML = bsTileHtml(s, i); t.setAttribute("aria-label", s.kind === "stock" ? s.symbol : BS_KN[s.kind]); if (s.kind === "stock") t.setAttribute("translate", "no"); });
+  BS.areas.forEach(({ a, g, b, size }) => { let who = -1, n = 0; BD.players.forEach((_, pi) => { const c = bsMineIn(a, pi); if (c > n) { n = c; who = pi; } }); const full = n >= size, m = BD.areaMul[Math.min(BD.areaMul.length - 1, n)]; b.hidden = m <= 1; b.textContent = `${full ? "★" : "▲"}×${m}`; b.className = `bw-bd${m > 1 ? ` p${who + 1}` : ""}`; g.setAttribute("class", `bw-ar${m > 1 ? ` up p${who + 1}` : ""}${full ? " full" : ""}`); }); // 町を全部持つと、制覇(★) // 3つでパワーアップ(持ち主のうすい色)・4つで制覇(持ち主の色)
+  BS.el.querySelector("[data-bsgoal]").textContent = money(BD.goal); BS.el.querySelector("[data-bslen]").textContent = String(BD.turns); bsPawns(redraw); bsTop(); bsBot();
+}
+function bsTop() {
+  BS.top.innerHTML = `<div class="bs-ps">${BD.players.map((p, i) => `<button type="button" class="bs-p p${i + 1}${i === BD.cur && !BD.over ? " cur" : ""}${BD.bust === i ? " out" : ""}" data-bdwho="${i}" aria-label="${bdName(p.name)}">${bdAv(i)}<span class="bs-pw"><b class="${money(p.assets).length > 6 ? "lg" : ""}" translate="no">${money(p.assets)}</b><em translate="no">${BD_C}${money(p.coins)}</em></span><small translate="no">Lv${p.lv}</small><i class="g"><u style="width:${Math.min(100, Math.round((p.assets / BD.goal) * 100))}%"></u></i></button>`).join("")}</div><button type="button" class="bs-x" data-bdclose aria-label="とじる">×</button><button type="button" class="bs-ib" data-bdwide aria-pressed="${BS.wide}" aria-label="地図ぜんたい">${BD_MAPI}</button>`;
+}
+/** その目で進むと、スタートを通るか(止まるのも、通ったうち)。8の字の盤では、まん中のマスを、1周に2度通る */
+const bsPass = (from, d) => { const at = BD.laps || [0]; for (let k = 1; k <= d; k++) if (at.includes((from + k) % BD.sq.length)) return true; return false; };
+/** サイコロの下に出す下見: その目で止まるマスと、起きること */
+function bsPreview(d) {
+  const me = BD.players[0], to = (me.pos + d) % BD.sq.length, s = BD.sq[to], lap = bsPass(me.pos, d) ? `<b class="gc-up" translate="no">+${money(me.pay)}</b>` : "";
+  if (s.kind === "start") return `${BD_FLAG}<span>スタート</span>${lap}`; if (s.kind === "event") return `${BD_CARDI}<span>できごと</span>${lap}`; if (s.kind === "exchange") return `${BD_EXI}<span>取引所</span>${lap}`;
+  if (s.owner < 0) return `${gcMiniLogo(s, s.symbol)}<span>買える</span>${lap}`; if (s.owner === 0) return `${gcMiniLogo(s, s.symbol)}<b class="gc-up" translate="no">+${money(s.home)}</b>${lap}`;
+  return `${gcMiniLogo(s, s.symbol)}<b class="gc-dn" translate="no">−${money(bsMy(s))}</b>${lap}`;
+}
+/** 下の窓: 買う・増資する・買い取る(えらぶまで、ゲームは進まない) */
+function bsAsk(w) {
+  const s = BD.sq[w.sq], n = bsMineIn(s.area), head = (t) => `<h3>${gcMiniLogo(s, s.symbol)}<b translate="no">${esc(s.symbol)}</b><span class="bs-tg">${t}</span></h3>`, kv = (a) => `<div class="bs-kv">${a.map(([k, v]) => `<div><span>${k}</span><b translate="no">${v}</b></div>`).join("")}</div>`, acts = (no, yes, a) => `<div class="bs-acts"><button type="button" data-bdact="pass">${no}</button><button type="button" class="k" data-bdact="${a}">${yes}</button></div>`;
+  if (w.type === "trade") { const me = BD.players[0]; return `<div class="bs-ask" role="dialog" aria-label="取引所"><h3>${BD_EXI}<b>取引所</b><span class="bs-tg">株を売り買いできる</span></h3>${kv([["コイン", money(me.coins)], ["持っている株", money(me.shares || 0)]])}<div class="bs-acts"><button type="button" data-bdact="pass">やめる</button><button type="button" class="k" data-bdex>売り買いする</button></div></div>`; }
+  if (w.type === "buy") { const base = Math.round(w.cost / ((w.off ? 1 - BD.cardOff : 1) * (w.sale ? 0.5 : 1)));
+    return `<div class="bs-ask" role="dialog" aria-label="マスを買う">${head("買える")}${kv([["値段", `${base !== w.cost ? `<s>${money(base)}</s>` : ""}${money(w.cost)}`], ["通行料", money(bsToll(s, w.lv, n + 1))], ["エリア", `${n + 1} / ${bsIn(s.area)}`]])}${w.off ? `<p class="ty-nt">カードがあるので、2割引き。はじめから 2段です。</p>` : ""}${acts("見送る", "買う", "buy")}</div>`; }
+  if (w.type === "up") return `<div class="bs-ask" role="dialog" aria-label="増資する">${head("増資できる")}${kv([["値段", money(w.cost)], ["通行料", `${money(bsToll(s, w.lv - 1, n))} → ${money(bsToll(s, w.lv, n))}`], ["段", `${w.lv - 1} → ${w.lv}`]])}${acts("しない", "増資する", "up")}</div>`;
+  return `<div class="bs-ask" role="dialog" aria-label="マスを買い取る">${head("買い取れる")}${kv([["値段", money(w.cost)], ["通行料", money(bsToll(s, s.lv, n + 1))], ["エリア", `${n + 1} / ${bsIn(s.area)}`], ...(s.tm > 1 ? [["町の守り", `×${s.tm}`]] : [])])}${acts("やめる", "買い取る", "take")}</div>`;
+}
+function bsBot() {
+  const w = bdAnim ? null : BD.wait, mine = !BD.over && !bdAnim && BD.cur === 0;
+  const row = `<div class="bs-row"><span class="bs-turn"><span>ターン</span><b translate="no">${BD.turn}</b><span translate="no">/ ${BD.turns}</span></span><div class="bs-msg" aria-live="polite">${bdMsg}</div><button type="button" class="bs-ib" data-bdsnd aria-pressed="${SFX.on}" aria-label="音">${BD_SNDI}</button><button type="button" class="bs-ib" data-bdfast aria-pressed="${BS.fast}" aria-label="はやおくり">${BD_FASTI}</button></div>`;
+  let main = "";
+  if (BD.over) main = "";
+  else if (w && w.type === "pick") main = `<div class="bs-pick">${w.dice.map((d, i) => `<button type="button" class="bs-die" data-bddie="${i}" aria-pressed="${BS.sel === i}" aria-label="${d}">${bdDie(d)}<span class="bs-pv">${bsPreview(d)}</span></button>`).join("")}</div><button type="button" class="bs-go" data-bdact="pick" ${BS.sel < 0 || bdBusy ? "disabled" : ""}>${BS.sel < 0 ? "サイコロをえらぶ" : "すすむ"}</button>`;
+  else if (w) main = bsAsk(w);
+  else if (mine) { const bet = BD.players[0].bet, go = `<button type="button" class="bs-go" data-bdact="roll" ${bdBusy ? "disabled" : ""}>サイコロを振る</button>`;
+    main = BD.mkt ? `<div class="bs-pre"><button type="button" class="bs-callb" data-bdcall aria-label="予想">${bet ? `<b class="${bet.dir > 0 ? "up" : "dn"}" translate="no">${bdArrow(bet.dir)} ${esc(BD.sq[bet.sq].symbol)}</b>` : BD_CHART}<span>予想</span></button>${go}</div>` : go; }
+  BS.bot.innerHTML = row + main;
+}
+// カメラ: 地図のどこを、どの大きさで見るか
+function bsView() { const r = BS.el.getBoundingClientRect(), top = 104, bot = Math.max(96, BS.bot.offsetHeight || 0), free = Math.max(140, r.height - top - bot); return { w: r.width, h: r.height, fx: r.width / 2, fy: top + free / 2, free }; }
+function bsCam(x, y, s, quick) { const v = bsView(); BS.x = x; BS.y = y; BS.s = s; BS.world.style.transitionDuration = quick ? ".17s" : ""; BS.world.style.transform = `translate(${Math.round(v.fx - x * s)}px,${Math.round(v.fy - y * s)}px) scale(${s})`; }
+/** 見たい場所(x, y)を、空いているところのまん中に置く。ただし、地図の外(空)が広く見えすぎないように、寄せる。見たい場所は、いつも画面に入れる */
+function bsAim(x, y, s, quick) {
+  const v = bsView(), W = BD_W, H = BD_H, pad = 46, hw = v.w / 2 / s, up = v.fy / s, dn = (v.h - v.fy) / s, cl = (val, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, val)));
+  let cx = cl(x, hw - pad, W - hw + pad), cy = cl(y, up - pad - 62 / s, H - dn + pad + (v.h - v.fy - v.free / 2) / s);
+  const mx = Math.max(0, v.w / 2 - 86) / s, my = Math.max(0, v.free / 2 - 96) / s; cx = Math.min(x + mx, Math.max(x - mx, cx)); cy = Math.min(y + my, Math.max(y - my * 0.6, cy)); bsCam(cx, cy, s, quick);
+}
+/** 地図ぜんたいが入る大きさ */
+const bsFit = (v) => Math.min(v.w / (BD_W + 44), v.free / (BD_H + 44));
+function bsWide() { const v = bsView(); bsCam(BD_W / 2, BD_H / 2, bsFit(v)); }
+/** カメラを、マス(番号)か、場所([x, y])へ。「地図ぜんたい」のときは、動かさない */
+function bsLook(at, quick) { if (BS.wide) return bsWide(); const v = bsView(), [x, y] = Array.isArray(at) ? at : bsSpot(at); bsAim(x, y, Math.min(1.25, Math.max(0.9, v.w / 400)), quick); }
+/** 地図の上に、数字を浮かべる(+120 など) */
+function bsFx(pi, text, cls) { if (calm() || !BS.el) return; const [x, y] = bsPawnXY(pi), el = document.createElement("div"); el.className = `bfx ${cls}`; el.textContent = text; el.setAttribute("translate", "no"); el.style.left = `${x}px`; el.style.top = `${y - 140}px`; BS.world.appendChild(el); setTimeout(() => el.remove(), 1050); }
+/** コインが、払う人から、もらう人へ飛ぶ */
+function bsCoins(from, to) { if (calm() || !BS.el) return; const [x0, y0] = bsPawnXY(from), [x1, y1] = bsPawnXY(to); for (let i = 0; i < 6; i++) { const el = document.createElement("i"); el.className = "bcoin"; el.style.transform = `translate(${x0 - 11}px,${y0 - 70}px)`; BS.world.appendChild(el); setTimeout(() => { el.style.transform = `translate(${x1 - 11 + (i - 2.5) * 6}px,${y1 - 70}px)`; el.style.opacity = "0.2"; }, 30 + i * 70); setTimeout(() => el.remove(), 750 + i * 70); } }
+/** 音(ファイルは使わず、その場で作る)。音を切っているときは、鳴らさない */
+function bdSnd(name) {
+  const ctx = SFX.on ? sfxWake() : null; if (!ctx || ctx.state !== "running") return;
+  try { const t = ctx.currentTime, out = ctx.createGain(); out.gain.value = 0.2; out.connect(ctx.destination);
+    const tone = (type, f0, f1, at, dur, vol = 1) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t + at); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + at + dur); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur); o.connect(g); g.connect(out); o.start(t + at); o.stop(t + at + dur + 0.03); };
+    if (name === "dice") for (let i = 0; i < 8; i++) tone("square", 200 + ((i * 97) % 190), 110, i * 0.1 + (i % 2) * 0.03, 0.05, 0.45);
+    else if (name === "hop") tone("triangle", 520, 780, 0, 0.07, 0.55);
+    else if (name === "coin") { tone("square", 988, 988, 0, 0.07, 0.45); tone("square", 1319, 1319, 0.07, 0.17, 0.45); }
+    else if (name === "buy") { tone("triangle", 330, 660, 0, 0.12); tone("triangle", 660, 990, 0.1, 0.17); }
+    else if (name === "toll") tone("sawtooth", 440, 110, 0, 0.32, 0.55);
+    else if (name === "card") { tone("triangle", 300, 900, 0, 0.26, 0.6); tone("square", 1175, 1175, 0.5, 0.15, 0.35); }
+    else if (name === "up") [523, 659, 784, 1047].forEach((f, i) => tone("triangle", f, f, i * 0.08, 0.15));
+    else if (name === "win") [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone("square", f, f, i * 0.1, 0.24, 0.45));
+    else if (name === "bust") tone("sawtooth", 220, 55, 0, 0.75, 0.7);
+    else if (name === "day") { for (let i = 0; i < 6; i++) tone("square", 660 + (i % 3) * 220, 660 + (i % 3) * 220, i * 0.07, 0.04, 0.3); tone("triangle", 392, 784, 0.46, 0.22, 0.6); }
+  } catch {}
+}
+/** カットイン: ななめの帯が横から入って、すぐ出ていく。押すと、とばせる。動きを減らす設定のときは、出さない */
+function bsCut(kind, { a = "", b = "", t = "", n = "", s = "", ms = 900, shake = false, conf = false } = {}) {
+  if (calm() || !BS.el || BS.el.hidden) return Promise.resolve();
+  return new Promise((res) => { const el = document.createElement("div"); el.className = `ci ci-${kind}`;
+    el.innerHTML = `<div class="ci-dim"></div>${conf ? `<div class="ci-conf"></div>` : ""}<div class="ci-band"><div class="ci-row"><div class="${shake ? "ci-shake" : ""}">${a}</div><div class="ci-mid">${t ? `<span class="ci-t">${t}</span>` : ""}${n ? `<span class="ci-n" translate="no">${n}</span>` : ""}${s ? `<span class="ci-s">${s}</span>` : ""}</div><div>${b}</div></div></div>`;
+    BS.ov.appendChild(el); let done = false; const end = () => { if (done) return; done = true; el.classList.add("out"); setTimeout(() => { el.remove(); res(); }, 200); }; el.onclick = end; setTimeout(end, ms * (BS.fast ? 0.5 : BD && BD.cur ? 0.75 : 1)); });
+}
+/** できごとカードの中身(絵・名前・説明) */
+function bdCardText(e) {
+  const ic = (d, c = "#7A3FF2") => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="${c}" stroke="#16181D" stroke-width="3"/>${d}</svg>`, w = `fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"`;
+  if (e.card === "again") return { icon: ic(`<path d="M15 24a9 9 0 1 1 3 6.7M15 32v-7h7" ${w}/>`, "#2FB7E8"), title: "もう1回", desc: `<span>もう1回、サイコロを振れます。</span>` };
+  if (e.card === "gift") return { icon: ic(`<path d="M13 22h22v13H13zM24 22v13M12 17h24v5H12zM24 17c-6-8-11 0 0 0c11 0 6-8 0 0" ${w}/>`, "#34C26A"), title: "おこづかい", desc: `<span>コイン</span> <b translate="no" class="gc-up">+${money(e.gain)}</b>` };
+  if (e.card === "collect") return { icon: ic(`<circle cx="24" cy="24" r="8" ${w}/><path d="M24 20v8M21 22h6M21 26h6" ${w}/>`, "#FFB300"), title: "あつまれ", desc: `<span>みんなから、コインをもらう</span><br><b translate="no" class="gc-up">+${money(e.gain)}</b>` };
+  if (e.card === "star") return { icon: ic(`<path d="M24 11l4 8.5 9 1-6.8 6 2 9-8.2-4.8-8.2 4.8 2-9-6.8-6 9-1z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`, "#FF5A3C"), title: "きょうの主役", desc: `${gcMiniLogo(bdLogo(e.id), e.symbol)} <b translate="no">${esc(e.symbol)}</b> ${gcPct(e.ch)}<br><span>つぎのターンまで、このマスの通行料</span> <b translate="no">×${e.mul}</b>`, note: "24時間の値動きが、いちばん大きい銘柄" };
+  if (e.card === "tide") return { icon: ic(`<path d="M12 31l8-9 6 5 10-12M28 15h8v8" ${w}/>`, "#34C26A"), title: "追い風", desc: `<span>きょう プラスの銘柄のマス</span> <b translate="no">×${e.n}</b><br><b translate="no" class="gc-up">+${money(e.gain)}</b>`, note: "24時間の値動きが、プラスの銘柄" };
+  if (e.card === "sale") return { icon: ic(`<path d="M14 34l20-20" ${w}/><circle cx="17" cy="17" r="3.5" ${w}/><circle cx="31" cy="31" r="3.5" ${w}/>`, "#FF6AC1"), title: "半額券", desc: `<span>つぎに買うマスが、半額になります。</span>` };
+  if (e.card === "fee") return { icon: ic(`<path d="M15 14h18v22l-4.5-3-4.5 3-4.5-3-4.5 3zM20 21h8M20 27h8" ${w}/>`, "#5C6370"), title: "手数料", desc: `<span>手もとのコインの1割を払う</span><br><b translate="no" class="gc-dn">−${money(e.amt)}</b>` };
+  return { icon: ic(`<path d="M31 27a10 10 0 1 1-9.5-13 8 8 0 0 0 9.5 13z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`, "#3A3F4B"), title: "おやすみ", desc: `<span>つぎの自分の番まで、自分のマスの通行料が 0 になります。</span>` };
+}
+/** 取引所のニュースの中身(絵・名前・説明)。話題・逆風: その会社の株価が動く。早送りのときは、きょういちばん上がった(下がった)銘柄 */
+function bdNewsText(e) {
+  const ic = (d, c) => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="${c}" stroke="#16181D" stroke-width="3"/>${d}</svg>`, w = `fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"`;
+  const co = () => `${gcMiniLogo(bdLogo(e.id), e.symbol)} <b translate="no">${esc(e.symbol)}</b>${e.real ? ` ${gcPct(e.ch)}` : ""}`, px = () => `<span>株価</span> <b translate="no">${money(e.was)} → ${money(e.sp)}</b>`;
+  if (e.kind === "hot") return { icon: ic(`<path d="M12 31l8-9 6 5 10-12M28 15h8v8" ${w}/>`, "#34C26A"), title: "話題の会社", desc: `${co()}<br>${px()}`, note: e.real ? "きょう いちばん上がった銘柄" : "" };
+  if (e.kind === "cold") return { icon: ic(`<path d="M12 17l8 9 6-5 10 12M28 33h8v-8" ${w}/>`, "#FF5A3C"), title: "逆風の会社", desc: `${co()}<br>${px()}`, note: e.real ? "きょう いちばん下がった銘柄" : "" };
+  if (e.kind === "gift") return { icon: ic(`<path d="M13 22h22v13H13zM24 22v13M12 17h24v5H12zM24 17c-6-8-11 0 0 0c11 0 6-8 0 0" ${w}/>`, "#0B6BCB"), title: "おまけの株", desc: `${co()} <b translate="no" class="gc-up">+${e.n}</b>` };
+  if (e.kind === "bonus") return { icon: ic(`<circle cx="24" cy="24" r="8" ${w}/><path d="M24 20v8M21 22h6M21 26h6" ${w}/>`, "#FFB300"), title: "ボーナス", desc: `<span>コイン</span> <b translate="no" class="gc-up">+${money(e.gain)}</b>` };
+  return { icon: ic(`<circle cx="17" cy="20" r="5" ${w}/><circle cx="31" cy="20" r="5" ${w}/><path d="M10 34c1-6 13-6 14 0M24 34c1-6 13-6 14 0" ${w}/>`, "#7A3FF2"), title: "みんなに分け前", desc: `<span>株を持っている人に、コインが出ます。</span>` };
+}
+// ---- 取引所(screen126): 盤に出ている会社の株を、売り買いする窓。決めるまで、ゲームは進まない。BX: { seq: どの番の窓か, d: { 銘柄の ID: 増やす数(マイナスは、売る) }, open: 開いている行 }
+let BX = null;
+const bxCo = (id) => BD.co.find((c) => c.id === id), bxSym = (id) => (BD.co && bxCo(id) ? bxCo(id).symbol : ""), bxSp = (id, sp) => { if (sp == null || !BD.co) return; const c = bxCo(id); if (c) c.sp = sp; };
+/** その会社の町で、持ち主がついているマスの数(町のマスの数ぶんの)。持ち主が1人なら、その人の色 */
+const bxOw = (c) => { const qs = c.sq.map((i) => BD.sq[i]).filter((q) => q.owner >= 0); return qs.length ? `<i class="bx-ow${new Set(qs.map((q) => q.owner)).size === 1 ? ` p${qs[0].owner + 1}` : ""}" translate="no">${qs.length}/${c.sq.length}</i>` : ""; };
+/** のこりのコイン(skip: その会社の分は、数えない) */
+const bxLeft = (skip) => BD.players[0].coins - Object.entries(BX.d).reduce((a, [id, n]) => a + (id === skip ? 0 : n * bxCo(id).sp), 0);
+/** その会社で、持てる数の上限(いまのコインで買える分まで) */
+const bxMax = (c) => Math.max(0, Math.min(BD.stock.max, c.held[0] + Math.floor(bxLeft(c.id) / c.sp)));
+const bxNum = (c) => { const d = BX.d[c.id] || 0; return `<b>${c.held[0] + d}</b>${d ? `<em class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${Math.abs(d)}</em>` : ""}`; };
+const bxTop = () => `<div><span>コイン</span><b translate="no">${money(bxLeft())}</b></div><div><span>持っている株</span><b translate="no">${money(BD.co.reduce((a, c) => a + (c.held[0] + (BX.d[c.id] || 0)) * c.sp, 0))}</b></div>`;
+function bsEx() {
+  if (!BD || !BD.co || !BD.wait || BD.wait.type !== "trade" || bdAnim || bdBusy) return; if (!BX || BX.seq !== BD.seq) BX = { seq: BD.seq, d: {}, open: "" }; gsDrop(); const top = dlg.open && body.querySelector(".bx") ? dlg.scrollTop : 0;
+  const rowH = (c) => { const on = BX.open === c.id;
+    return `<div class="bx-r${on ? " on" : ""}${c.held[0] + (BX.d[c.id] || 0) > 0 ? " has" : ""}"><button type="button" class="bx-h" data-bxopen="${esc(c.id)}" aria-expanded="${on}"><span translate="no">${gcMiniLogo(c, c.symbol)}<b>${esc(c.symbol)}</b>${bxOw(c)}</span><span class="bx-px" translate="no">${BD.mkt && c.ch ? `<i class="ar ${c.ch > 0 ? "up" : "dn"}"></i>` : ""}${BD_C}${money(c.sp)}</span><span class="bx-n" translate="no" data-bxn="${esc(c.id)}">${bxNum(c)}</span></button>${on ? `<div class="bx-ed"><button type="button" data-bxstep="-1" aria-label="へらす">−</button><input type="range" min="0" max="${Math.max(1, bxMax(c))}" step="1" value="${c.held[0] + (BX.d[c.id] || 0)}" data-bxrange="${esc(c.id)}" aria-label="持つ株の数"><button type="button" data-bxstep="1" aria-label="ふやす">+</button></div>` : ""}</div>`; };
+  body.innerHTML = `<h3 id="dlgTitle">取引所</h3><div class="bx"><div class="bx-top" data-bxtop>${bxTop()}</div><div class="bx-hd"><span>会社</span><span>株価</span><span>持ち株</span></div><div class="bx-list">${BD.co.map(rowH).join("")}</div>
+    <div class="gc-btns"><button class="gc-b s" data-bxcancel>もどる</button><button class="gc-b k" data-bxgo>決める</button></div><p class="ty-nt">盤の中だけの株です。実際の株ではありません。株価は、その会社のマスの段と、町のそろい方と、値動きで変わります。通行料が払われると、株を持つ人に、分け前のコインが出ます。株を持つ会社のマスでは、通行料が安くなります。</p></div>`;
+  if (!dlg.open) dlg.showModal(); dlg.scrollTop = top;
+}
+/** 持つ数を変える(id: 会社。to: 持ちたい数)。買える分・持っている分の中に、おさめる */
+function bxSet(id, to, redraw) { const c = bxCo(id); if (!c || !BX) return; const n = Math.max(0, Math.min(bxMax(c), Math.round(to))); BX.d[id] = n - c.held[0]; if (!BX.d[id]) delete BX.d[id]; if (redraw) return bsEx(); const el = body.querySelector(`[data-bxn="${CSS.escape(id)}"]`), tp = body.querySelector("[data-bxtop]"); if (el) el.innerHTML = bxNum(c); if (tp) tp.innerHTML = bxTop(); }
+document.addEventListener("input", (e) => { const t = e.target; if (t && t.dataset && t.dataset.bxrange) bxSet(t.dataset.bxrange, Number(t.value), false); });
+/** できごとカードを、めくって見せる */
+function bsCard(e, c = bdCardText(e), back = BD_CARDI) {
+  if (calm() || !BS.el || BS.el.hidden) return Promise.resolve();
+  return new Promise((res) => { const el = document.createElement("div"); el.className = "ci ci-cardw";
+    el.innerHTML = `<div class="ci-dim"></div><div class="ci-card"><div class="ci-cd"><div class="ci-cb${back === BD_CARDI ? "" : " ex"}">${back}</div><div class="ci-cf">${c.icon}<h4>${c.title}</h4><p>${c.desc}</p><small>${c.note ? `<span>${c.note}</span> · ` : ""}<span translate="no">Data by CoinGecko API</span></small></div></div></div>`;
+    BS.ov.appendChild(el); let done = false; const end = () => { if (done) return; done = true; el.classList.add("out"); setTimeout(() => { el.remove(); res(); }, 200); }; el.onclick = end; setTimeout(end, (BS.fast ? 0.55 : 1) * (e.p === 0 ? 2300 : 1700)); });
+}
+/**
+ * 日が変わる(値動きの早送り): 地図ぜんたいを映して、株のマスに、その日の実際の値動き(▲▼ と %)を出す。上に、いちばん上がった銘柄と、いちばん下がった銘柄。
+ * 札の数字(通行料・買う値段)も、ここで変わる。押すと、とばせる。動きを減らす設定のときは、数字だけ変える
+ */
+function bsDay(e) {
+  for (const [i, ch, px, v] of e.moves || []) { const s = BD.sq[i]; s.ch = ch; s.px = px; s.line = [...(s.line || [100]), px].slice(0, e.n + 1); if (s.owner >= 0) s.toll = v; else s.price = v; }
+  BD.day = e.n; bsSync(); if (calm() || !BS.el || BS.el.hidden || !(e.moves || []).length) return Promise.resolve();
+  return new Promise((res) => {
+    const was = BS.wide; BS.wide = true; bsWide(); const max = Math.max(...e.moves.map((m) => Math.abs(m[1])));
+    const v = bsView(), sc = bsFit(v), tiny = 900 * sc < 170; // tiny: 地図がとても小さい(横向きのスマホ)。マスの数字は読めないので、まん中の表示だけにする
+    for (const [i, ch] of e.moves) { const t = BS.tiles[i]; t.classList.add(ch >= 0 ? "mvu" : "mvd"); if (tiny) continue; const c = document.createElement("span"); c.className = `bt-mv ${ch >= 0 ? "up" : "dn"}${Math.abs(ch) === max && max > 0 ? " big" : ""}`; c.setAttribute("translate", "no"); c.textContent = `${bdArrow(ch >= 0 ? 1 : -1)}${Math.abs(ch).toFixed(1)}%`; t.appendChild(c); }
+    const uniq = [...new Map(e.moves.map(([i, ch]) => [BD.sq[i].id, { s: BD.sq[i], ch }])).values()].sort((a, b) => b.ch - a.ch), hi = uniq[0], lo = uniq[uniq.length - 1], one = (x) => `<span>${gcMiniLogo(x.s, x.s.symbol)}${esc(x.s.symbol)} ${gcPct(x.ch)}</span>`;
+    const el = document.createElement("div"); el.className = "ci ci-day"; el.innerHTML = `<div class="ci-dim"></div><div class="ci-dayb"><h4><span>きょうの値動き</span></h4><div class="mv" translate="no">${one(hi)}${lo !== hi ? one(lo) : ""}</div><small translate="no">Data by CoinGecko API</small></div>`;
+    if (v.fy - (BD_H / 2) * sc - 104 < 96) { const bx = el.querySelector(".ci-dayb"); el.classList.add("mid"); bx.style.top = `${Math.round(v.fy + (330 - BD_H / 2) * sc)}px`; bx.style.maxWidth = `${Math.max(150, Math.round(640 * sc - 14))}px`; if (330 * sc < 112) el.classList.add("sm"); } // 地図の上が空いていなければ、地図のまん中(マスの数字に、かぶせない)
+    BS.ov.appendChild(el); bdSnd("day"); let done = false;
+    const end = () => { if (done) return; done = true; el.classList.add("out"); BS.wide = was; bsSync(); setTimeout(() => { el.remove(); res(); }, 180); };
+    el.onclick = end; setTimeout(end, BS.fast ? 1000 : e.n > 1 ? 1700 : 2100);
+  });
+}
+/** サイコロを、転がして見せる(立方体)。pick: CPU がえらんだ番号(えらばなかったほうは、うすくなる) */
+function bsDice(dice, pick) {
+  if (calm() || !BS.el || BS.el.hidden) return Promise.resolve(); const ROT = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
+  return new Promise((res) => { const z = document.createElement("div"); z.className = "dz"; z.setAttribute("translate", "no");
+    z.innerHTML = dice.map(() => `<div class="dw"><div class="dc">${[1, 2, 3, 4, 5, 6].map((n) => `<i class="f${n}">${Array.from({ length: 9 }, (_, i) => `<u${BD_PIPS[n].includes(i) ? ` class="on"` : ""}></u>`).join("")}</i>`).join("")}</div></div>`).join(""); BS.ov.appendChild(z);
+    const cubes = [...z.querySelectorAll(".dc")]; cubes.forEach((c, i) => { const [rx, ry] = ROT[dice[i]]; c.style.transition = "none"; c.style.transform = `rotateX(${rx - 720 - 360 * (i % 2)}deg) rotateY(${ry - 1080 + 360 * (i % 2)}deg) rotateZ(${-240 + 110 * i}deg)`; });
+    void z.offsetWidth; cubes.forEach((c, i) => { const [rx, ry] = ROT[dice[i]]; c.style.transition = ""; c.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(0deg)`; }); bdSnd("dice");
+    setTimeout(() => { if (pick !== undefined) z.querySelectorAll(".dw").forEach((w, i) => w.classList.add(i === pick ? "sel" : "off")); setTimeout(() => { z.classList.add("bye"); setTimeout(() => { z.remove(); res(); }, 200); }, (BS.fast ? 0.5 : 1) * (pick !== undefined ? 520 : 260)); }, 1030); });
+}
+/** サーバーから来たできごとを、順に見せる(サイコロ → 1マスずつ進む → 買う・払う・カード)。動きを減らす設定のときは、待たずに結果だけ */
 async function bdPlay(events, fin) {
-  if (!BD || !events.length) { BD = fin; return; }
-  bdAnim = true; BD.wait = null; const slow = !calm(), step = async (ms) => { if (tyTab === "board" && !dlg.open) render(); if (slow) await bdSleep(ms); };
+  if (!BD || !events.length || !BS.el) { BD = fin; return; }
+  bdAnim = true; BD.wait = null; BS.sel = -1; BS.aim = -1; BS.via = null; bsSync(); const slow = !calm(), wait = async (ms) => { if (slow) await bdSleep(ms * (BS.fast ? 0.45 : BD.cur ? 0.65 : 1)); }; // CPU の番は、短く見せる(30ターンあるので)
+  const P = (i) => BD.players[i], nm = (i) => `${bdAv(i)}<span>${bdName(P(i).name)}</span>`, sym = (i) => `<b translate="no">${esc(BD.sq[i].symbol)}</b>`, amt = (n) => `<b translate="no" class="${n < 0 ? "gc-dn" : "gc-up"}">${n < 0 ? "−" : "+"}${money(Math.abs(n))}</b>`, say = (h) => { bdMsg = h; bsBot(); };
+  let spd = 0; const tolls = (e) => { for (const [i, t] of e.at || []) BD.sq[i].toll = t; const c = e.sp != null && BD.co ? bxCo(BD.sq[e.sq].id) : null; spd = c ? e.sp - c.sp : 0; if (e.sp != null) bxSp(BD.sq[e.sq].id, e.sp); }, spc = () => (spd ? `<span>株価</span><b translate="no" class="${spd < 0 ? "gc-dn" : "gc-up"}">${spd < 0 ? "−" : "+"}${money(Math.abs(spd))}</b>` : ""), tile = (i, pop) => { bsSync(); if (pop && slow) { const el = BS.tiles[i]; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } }, big = (e) => e.p === 0 || e.to === 0 || e.from === 0;
+  const pow = async (e) => { if (!(BD.areaMul[e.n] > BD.areaMul[e.n - 1]) || e.n >= BD.areaMul.length - 1) return; bdSnd("up"); say(`${nm(e.p)}<span>パワーアップ</span><b translate="no">×${BD.areaMul[e.n]}</b>`); await bsCut("pow", { a: bdAv(e.p), t: `<span>パワーアップ</span>`, s: `<span>通行料</span> <span translate="no">×${BD.areaMul[e.n]}</span>`, ms: e.p === 0 ? 1200 : 900 }); };
+  const down = async (e, who) => { if (!(BD.areaMul[e.was] > 1)) return; bdSnd("toll"); say(`${nm(who)}<span>パワーダウン</span>`); await wait(700); }; // 3つ以上から減った: エリアの力が、元にもどる
   for (const e of events) {
-    const say = bdSay(e); if (say) bdNote = say;
-    if (e.t === "roll" || e.t === "pick") { bdDice = [e.d]; await step(450); }
-    else if (e.t === "roll2") { bdDice = e.dice; await step(650); if (e.pick !== undefined) { bdDice = [e.dice[e.pick]]; await step(350); } }
-    else if (e.t === "move") { const p = BD.players[e.p]; BD.cur = e.p; for (let i = 0; i < e.d; i++) { p.pos = (p.pos + 1) % BD.sq.length; await step(120); } if (e.lap) { p.coins = e.coins; await step(450); } }
-    else if (e.t === "buy") { const s = BD.sq[e.sq]; s.owner = e.p; s.lv = e.lv; BD.players[e.p].coins = e.coins; await step(650); }
-    else if (e.t === "up") { BD.sq[e.sq].lv = e.lv; BD.players[e.p].coins = e.coins; await step(650); }
-    else if (e.t === "toll") { BD.players[e.p].coins = e.coins; BD.players[e.to].coins = e.toCoins; await step(750); }
-    else if (e.t === "home") { BD.players[e.p].coins = e.coins; await step(600); }
-    else if (e.t === "sell") { const s = BD.sq[e.sq]; s.owner = -1; s.lv = 0; BD.players[e.p].coins = e.coins; await step(800); }
-    else if (e.t === "bust") { await step(1300); }
-    else if (e.t === "keep") { /* 増資しなかった: 何も見せない */ }
-    else if (e.t === "turn") { BD.turn = e.n; if (e.hot) BD.hot = true; await step(e.hot ? 900 : 300); }
-    else await step(450);
+    if (e.t === "roll") { BD.cur = e.p; bsTop(); bsPawns(); bsLook(P(e.p).pos); say(nm(e.p)); if (e.p === 0 && BD.turn > 1) await bsCut("turn", { a: bdAv(0), t: `<span>あなたの番</span>`, ms: 620 }); await bsDice(e.dice, e.pick); }
+    else if (e.t === "move") { const p = P(e.p); BD.cur = e.p; BS.walk = e.p; for (let i = 0; i < e.d; i++) { p.pos = (p.pos + 1) % BD.sq.length; bsPawns(); if (slow) { const el = BS.pawns[e.p]; el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop"); bsLook(p.pos, true); bdSnd("hop"); } await wait(175); } BS.walk = -1; bsPawns(); bsLook(p.pos); await wait(160); }
+    else if (e.t === "lap") { const p = P(e.p); p.coins = e.coins; p.lv = e.lv; bsTop(); bsFx(e.p, `+${money(e.pay)}`, "up"); bdSnd("up"); say(`${nm(e.p)}<span>レベルアップ</span>${amt(e.pay)}`); await bsCut("lap", { a: bdAv(e.p), t: `<span>レベルアップ</span>`, n: `Lv ${e.lv}`, s: `<span translate="no">+${money(e.pay)}</span>`, ms: e.p === 0 ? 1000 : 700 }); }
+    else if (e.t === "goal") { bdSnd("win"); say(`${nm(e.p)}<span>ゴール</span>`); await bsCut("win", { a: bdAv(e.p), t: `<span>ゴール</span>`, s: `<span>${bdName(P(e.p).name)}</span>`, conf: true, ms: 1900 }); }
+    else if (e.t === "reach") { P(e.p).reached = true; bdSnd("up"); say(`${nm(e.p)}<span>目標に届いた</span>`); await bsCut("reach", { a: bdAv(e.p), t: `<span>目標に届いた</span>`, s: `<span>スタートに戻れば勝ち</span>`, ms: 1300 }); }
+    else if (e.t === "buy") { const s = BD.sq[e.sq]; s.owner = e.p; s.lv = e.lv; P(e.p).coins = e.coins; P(e.p).sale = false; tolls(e); tile(e.sq, true); bdSnd("buy"); bsFx(e.p, `−${money(e.cost)}`, "dn"); say(`${nm(e.p)}<span>買った</span>${sym(e.sq)}${amt(-e.cost)}${spc()}`);
+      if (e.p === 0) await bsCut("buy", { a: `<span class="ci-bld p1">${bdBld(s.symbol, s.lv)}</span>`, t: `<span>ゲット</span>`, s: `<span translate="no">${esc(s.symbol)}</span>`, b: bdAv(0), ms: 800 }); else await wait(620); await pow(e); }
+    else if (e.t === "up") { BD.sq[e.sq].lv = e.lv; P(e.p).coins = e.coins; tolls(e); tile(e.sq, true); bdSnd("up"); bsFx(e.p, `−${money(e.cost)}`, "dn"); say(`${nm(e.p)}<span>増資した</span>${sym(e.sq)}${amt(-e.cost)}${spc()}`); if (e.p === 0) await bsCut("up", { a: `<span class="ci-bld p1">${bdBld(BD.sq[e.sq].symbol, e.lv)}</span>`, t: `<span>増資</span>`, n: `Lv ${e.lv}`, ms: 750 }); else await wait(600); }
+    else if (e.t === "take") { const s = BD.sq[e.sq]; s.owner = e.p; P(e.p).coins = e.coins; P(e.from).coins = e.toCoins; tolls(e); tile(e.sq, true); bdSnd("buy"); bsCoins(e.p, e.from); say(`${nm(e.p)}<span>買い取った</span>${sym(e.sq)}${amt(-e.cost)}${spc()}`); await bsCut("take", { a: bdAv(e.p), b: bdAv(e.from), t: `<span>買い取り</span>`, n: `−${money(e.cost)}`, s: `<span translate="no">${esc(s.symbol)}</span>`, ms: big(e) ? 1250 : 900 }); await down(e, e.from); await pow(e); }
+    else if (e.t === "mono") { bdSnd("win"); bsSync(); say(`${nm(e.p)}<span>制覇</span>`); await bsCut("mono", { a: bdAv(e.p), t: `<span>制覇</span>`, s: `<span>通行料</span> <span translate="no">×${BD.areaMul[BD.areaMul.length - 1]}</span>${BD.areaBonus ? ` <span>総資産</span> <span translate="no">+${money(BD.areaBonus)}</span>` : ""}`, conf: true, ms: 1700 }); }
+    else if (e.t === "pass") { say(`${nm(e.p)}<span>見送った</span>${sym(e.sq)}`); await wait(420); }
+    else if (e.t === "keep") { await wait(120); }
+    else if (e.t === "short") { say(`${nm(e.p)}<span>コインが足りない</span>`); await wait(600); }
+    else if (e.t === "rest") { say(`${nm(e.p)}<span>スタート</span>`); await wait(380); }
+    else if (e.t === "home") { P(e.p).coins = e.coins; bsTop(); bsFx(e.p, `+${money(e.gain)}`, "up"); bdSnd("coin"); say(`${nm(e.p)}<span>自分のマス</span>${amt(e.gain)}`); await wait(700); }
+    else if (e.t === "toll") { P(e.p).coins = e.coins; P(e.to).coins = e.toCoins; bsTop(); bdSnd("toll"); bsCoins(e.p, e.to); bsFx(e.p, `−${money(e.amt)}`, "dn"); say(`${nm(e.p)}<span>通行料</span>${amt(-e.amt)}<span translate="no">→</span>${bdAv(e.to)}${e.off ? bsOffT(e.off) : ""}`);
+      const am = BD.areaMul[e.area] > 1, tag = `${am ? `${e.off ? "" : "<span>エリア</span> "}<span translate="no">×${BD.areaMul[e.area]}</span>` : ""}${e.star ? ` <span>主役</span> <span translate="no">×${BD.starMul}</span>` : ""}${e.off ? ` ${bsOffT(e.off)}` : ""}`; // 割引もあるときは、短く(「エリア」の字をはぶいて、小さめの字)
+      if (big(e) || e.amt >= 250) await bsCut("toll", { a: bdAv(e.p), b: bdAv(e.to), shake: true, t: `<span>通行料</span>`, n: `−${money(e.amt)}`, s: e.off && (am || e.star) ? `<span class="ci-sm">${tag}</span>` : tag, ms: e.p === 0 ? 1250 : 950 }); else await wait(750); }
+    else if (e.t === "free") { say(`${nm(e.p)}<span>おやすみ中</span><b translate="no">0</b>`); await wait(600); }
+    else if (e.t === "sell") { const s = BD.sq[e.sq]; s.owner = -1; s.lv = 0; P(e.p).coins = e.coins; tolls(e); tile(e.sq, true); bdSnd("toll"); say(`${nm(e.p)}<span>手放した</span>${sym(e.sq)}${amt(e.gain)}${spc()}`); await wait(850); await down(e, e.p); }
+    else if (e.t === "bust") { BD.bust = e.p; bsPawns(); bsTop(); bdSnd("bust"); say(`${nm(e.p)}<span class="bd-bust">倒産</span>`); await bsCut("bust", { a: bdAv(e.p), t: `<span>倒産</span>`, s: `<span>${bdName(P(e.p).name)}</span>`, shake: true, ms: 1600 }); }
+    else if (e.t === "card") { const p = P(e.p); bdSnd("card"); say(`${nm(e.p)}<span>できごとカード</span>`); await bsCard(e); p.coins = e.coins; for (const f of e.from || []) P(f.p).coins = f.coins; if (e.card === "nap") p.nap = true; if (e.card === "sale") p.sale = true;
+      if (e.card === "star") BD.sq.forEach((s) => { if (s.kind === "stock" && s.id === e.id && !s.star) { s.star = true; s.toll = Math.round(s.toll * e.mul); } }); bsSync(); if (e.gain) { bsFx(e.p, `+${money(e.gain)}`, "up"); bdSnd("coin"); } if (e.amt) bsFx(e.p, `−${money(e.amt)}`, "dn"); say(`${nm(e.p)}<span>${bdCardText(e).title}</span>${e.gain ? amt(e.gain) : e.amt ? amt(-e.amt) : ""}`); await wait(650); }
+    else if (e.t === "news") { const p = P(e.p); bdSnd("card"); say(`${nm(e.p)}<span>取引所のニュース</span>`); await bsCard(e, bdNewsText(e), BD_EXI); p.coins = e.coins; for (const f of e.pays || []) P(f.p).coins = f.coins; if (e.kind === "gift" && e.n) p.sh = { ...(p.sh || {}), [e.id]: ((p.sh || {})[e.id] || 0) + e.n }; bxSp(e.id, e.sp); bsTop();
+      if (e.gain) { bsFx(e.p, `+${money(e.gain)}`, "up"); bdSnd("coin"); } for (const f of e.pays || []) bsFx(f.p, `+${money(f.gain)}`, "up"); say(`${nm(e.p)}<span>${bdNewsText(e).title}</span>${e.gain ? amt(e.gain) : ""}`); await wait(550); }
+    else if (e.t === "trade") { const p = P(e.p); p.coins = e.coins; p.sh = { ...(p.sh || {}) }; for (const [id, n] of e.list) { p.sh[id] = (p.sh[id] || 0) + n; if (p.sh[id] <= 0) delete p.sh[id]; } bsTop(); if (!e.list.length) { await wait(140); continue; }
+      bdSnd(e.net < 0 ? "buy" : "coin"); say(`${nm(e.p)}<span>${e.list.some(([, n]) => n > 0) ? (e.list.some(([, n]) => n < 0) ? "株を売り買いした" : "株を買った") : "株を売った"}</span>${e.list.slice(0, 2).map(([id, n]) => `<b translate="no">${esc(bxSym(id))} ${n > 0 ? "+" : "−"}${Math.abs(n)}</b>`).join("")}${amt(e.net)}`); await wait(e.p === 0 ? 800 : 650); }
+    else if (e.t === "div") { for (const f of e.pays) { P(f.p).coins = f.coins; bsFx(f.p, `+${money(f.gain)}`, "up"); } bsTop(); const mine = e.pays.find((f) => f.p === 0); if (mine) bdSnd("coin"); say(`<span>分け前</span>${sym(e.sq)}${e.pays.map((f) => bdAv(f.p)).join("")}${mine ? amt(mine.gain) : ""}`); await wait(mine ? 750 : 450); }
+    else if (e.t === "shsell") { const p = P(e.p); p.coins = e.coins; p.sh = { ...(p.sh || {}) }; p.sh[e.id] = (p.sh[e.id] || 0) - e.n; if (p.sh[e.id] <= 0) delete p.sh[e.id]; bsTop(); bdSnd("toll"); say(`${nm(e.p)}<span>株を売った</span><b translate="no">${esc(e.symbol)} −${e.n}</b>${amt(e.gain)}`); await wait(750); }
+    else if (e.t === "turn") { BD.turn = e.n; bsBot(); await wait(200); }
+    else if (e.t === "day") { say(`<span>きょうの値動き</span>`); await bsDay(e); }
+    else if (e.t === "bet") { P(e.p).coins = e.coins; bsTop(); if (e.gain) bsFx(e.p, `${e.gain < 0 ? "−" : "+"}${money(Math.abs(e.gain))}`, e.gain < 0 ? "dn" : "up"); if (e.p === 0) { bdSnd(e.gain >= 0 ? "coin" : "toll"); say(`${nm(0)}<span>予想</span><b translate="no">${bdArrow(e.dir)} ${esc(BD.sq[e.sq].symbol)}</b>${amt(e.gain)}`); await wait(850); } else await wait(160); }
+    else if (e.t === "call") { P(e.p).bet = e.dir ? { sq: e.sq, dir: e.dir } : null; bsSync(); if (e.p === 0) { say(e.dir ? `${nm(0)}<span>予想を置いた</span><b translate="no">${bdArrow(e.dir)} ${esc(BD.sq[e.sq].symbol)}</b>` : `${nm(0)}<span>予想をはずした</span>`); await wait(300); } else await wait(140); }
+    else if (e.t === "sold") { const s = BD.sq[e.sq]; s.owner = -1; s.lv = 0; s.price = e.price; P(e.p).coins = e.coins; tolls(e); tile(e.sq, true); bdSnd("coin"); bsFx(e.p, `+${money(e.gain)}`, "up"); say(`${nm(e.p)}<span>売った</span>${sym(e.sq)}${amt(e.gain)}${spc()}`); await wait(600); await down(e, e.p); }
   }
-  BD = fin; bdAnim = false;
+  BD = fin; bdAnim = false; BS.walk = -1; if (BD.over) bdMsg = ""; bsSync(); if (BD.over) bsResult(); else { bsLook(BD.players[BD.cur].pos); if (BD.wait && BD.wait.type !== "pick") bsLook(BD.wait.sq); }
 }
+const bdIso = (d) => new Date(d * 86400e3).toISOString().slice(0, 10); // 日(1970年からの日数)を、年-月-日に
+/** 結果(地図の上に重ねる)。値動きの早送りのときは、使った期間の種明かしも出す */
+function bsResult() {
+  if (!BS.el || !BD || !BD.over) return; const max = Math.max(1, ...BD.players.map((p) => p.assets)), pc = (v) => Math.round((v / max) * 100), order = BD.players.map((p, i) => ({ ...p, i })).sort((a, b) => a.rank - b.rank), old = BS.ov.querySelector(".bs-res"); if (old) old.remove();
+  const el = document.createElement("div"); el.className = "bs-res";
+  el.innerHTML = `<div><h3>結果</h3><div class="bd-res">${order.map((p) => `<div class="r${p.rank === 1 ? " r1" : ""}${p.i === 0 ? " me" : ""}"><u translate="no">${p.rank}</u>${bdAv(p.i)}<span><span>${bdName(p.name)}${BD.win === p.i ? `<small class="bd-win">ゴール</small>` : ""}${BD.bust === p.i ? `<small class="bd-bust">倒産</small>` : ""}</span><i><u class="c" style="width:${pc(p.coins)}%"></u><u class="v" style="width:${pc(p.assets - p.coins - (p.bonus || 0) - (p.shares || 0))}%"></u>${p.shares ? `<u class="s" style="width:${pc(p.shares)}%"></u>` : ""}${p.bonus ? `<u class="b" style="width:${pc(p.bonus)}%"></u>` : ""}</i></span><b translate="no">${money(p.assets)}</b></div>`).join("")}</div>
+    <p class="bd-leg"><span><i class="c"></i><span>コイン</span></span><span><i class="v"></i><span>マスの価値</span></span>${BD.players.some((p) => p.shares) ? `<span><i class="s"></i><span>株</span></span>` : ""}${BD.players.some((p) => p.bonus) ? `<span><i class="b"></i><span>制覇ボーナス</span></span>` : ""}</p>${BD.mkt && BD.mkt.from ? `<div class="bs-rev"><span>値動きは、実際の、この期間のものでした</span><b translate="no">${bdIso(BD.mkt.from)} → ${bdIso(BD.mkt.to)}</b>${BD.mkt.loop ? `<span>期間が足りないため、同じ期間をくり返しました</span>` : ""}<small translate="no">Data by CoinGecko API</small></div>` : ""}<div class="gc-btns"><button class="gc-b s" data-bdclose>とじる</button><button class="gc-b k" data-bdstart ${bdBusy ? "disabled" : ""}>もう1回 あそぶ</button></div><p class="ty-nt">お試しです。ごほうびは、つきません。ポイントは、動きません。</p></div>`;
+  BS.ov.appendChild(el);
+}
+function bsOpen() {
+  if (!BD) return; bsBuild(); for (const x of [...BS.ov.children]) x.remove(); BS.el.hidden = false; BS.el.classList.toggle("calm", calm()); document.documentElement.style.overflow = "hidden"; BS.sel = -1; BS.aim = -1; pwSprite(); bsSync(true);
+  if (BD.over) { bsWide(); bsResult(); } else if (BD.wait && BD.wait.type !== "pick") bsLook(BD.wait.sq); else bsLook(BD.players[BD.cur].pos);
+}
+function bsClose() { if (BS.el) BS.el.hidden = true; document.documentElement.style.overflow = ""; if (BD && BD.over) { BD = null; try { localStorage.removeItem(BD_KEY); } catch {} } if (tyTab === "board" && !dlg.open) render(); }
 async function bdStart() {
-  if (bdBusy || bdAnim || !G || !G.ready) return; bdBusy = true; bdErr = ""; render();
-  try { BD = await tyApi("/api/try/board", true, { do: "start", cards: bdPickHand().map((r) => r.id) }); bdDice = null; bdNote = ""; try { localStorage.setItem(BD_KEY, BD.id); } catch {} }
-  catch (e) { bdErr = e.message; }
-  finally { bdBusy = false; render(); window.scrollTo(0, 0); }
+  if (bdBusy || bdAnim || !G || !G.ready) return; bdBusy = true; bdErr = ""; sfxWake(); render();
+  let intro = [];
+  try { BD = await tyApi("/api/try/board", true, { do: "start", cards: bdPickHand().map((r) => r.id), mode: bdLen() }); intro = BD.events || []; bdMsg = ""; try { localStorage.setItem(BD_KEY, BD.id); } catch {} }
+  catch (e) { bdErr = e.message; BD = BD && !BD.over ? BD : null; if (BS.el) BS.el.hidden = true; document.documentElement.style.overflow = ""; }
+  finally { bdBusy = false; render(); if (BD && !bdErr) { BS.wide = false; bsOpen();
+    if (intro.length) { if (!calm()) { bsWide(); await bdSleep(450); } await bdPlay(intro, BD); } // はじめの日の値動きを見せてから、自分の番
+    else if (!calm()) { bsWide(); setTimeout(() => { if (BD && !bdAnim && !BS.drag) bsLook(BD.players[BD.cur].pos); }, 900); } } }
 }
-/** 操作を1つ送る(サイコロ・えらぶ・買う・増資・見送る)。2度押しても、進むのは1回(サーバーが、番号で見分ける) */
-async function bdDo(a, i) {
-  if (!BD || bdBusy || bdAnim || BD.over) return; bdBusy = true; render();
-  try { const j = await tyApi("/api/try/board", true, { do: "act", id: BD.id, a, seq: BD.seq, ...(a === "pick" ? { i } : {}) }); bdBusy = false; await bdPlay(j.events || [], j); }
-  catch (e) { if (e.status === 404) { BD = null; bdErr = e.message; try { localStorage.removeItem(BD_KEY); } catch {} } else bdNote = `<span class="gc-dn">${esc(e.message)}</span>`; }
-  finally { bdBusy = false; bdAnim = false; render(); }
+/** 操作を1つ送る(サイコロ・えらぶ・買う・増資・買い取る・見送る・売る・予想)。2度押しても、進むのは1回(サーバーが、番号で見分ける) */
+async function bdDo(a, more) {
+  if (!BD || bdBusy || bdAnim || BD.over) return; const i = BS.sel; if (a === "pick" && i < 0) return; bdBusy = true; sfxWake(); bsBot();
+  try { const j = await tyApi("/api/try/board", true, { do: "act", id: BD.id, a, seq: BD.seq, ...(a === "pick" ? { i } : {}), ...(a === "sell" || a === "bet" || a === "trade" ? more : {}) }); bdBusy = false; await bdPlay(j.events || [], j); }
+  catch (e) { if (e.status === 404) { BD = null; bdErr = e.message; try { localStorage.removeItem(BD_KEY); } catch {} bsClose(); } else { bdMsg = `<span class="gc-dn">${esc(e.message)}</span>`; } }
+  finally { bdBusy = false; bdAnim = false; BS.walk = -1; bsSync(); if (tyTab === "board" && !dlg.open && (!BS.el || BS.el.hidden)) render(); }
 }
-/** 遊びかけのゲームがあれば、つづきから(サーバーが覚えている間だけ) */
+/** サイコロを1つえらぶ: 止まるマスを光らせて、カメラを向ける。同じサイコロをもう1度押すと、進む */
+function bsPickDie(i) { if (!BD || bdBusy || bdAnim || !BD.wait || BD.wait.type !== "pick") return; if (BS.sel === i) return void bdDo("pick"); BS.sel = i; BS.aim = (BD.players[0].pos + BD.wait.dice[i]) % BD.sq.length; BS.via = Array.from({ length: BD.wait.dice[i] - 1 }, (_, k) => bdTw((BD.players[0].pos + k + 1) % BD.sq.length)); bsSync(); bsLook(BS.aim); }
+/** 遊びかけのゲームがあれば、読んでおく(サーバーが覚えている間だけ)。つづきは、「つづきから あそぶ」で開く */
 async function bdResume() {
   let id = ""; try { id = localStorage.getItem(BD_KEY) || ""; } catch {}
   if (!id || BD || bdBusy) return; bdBusy = true;
-  try { BD = await tyApi("/api/try/board", true, { do: "view", id }); } catch (e) { try { localStorage.removeItem(BD_KEY); } catch {} }
+  try { BD = await tyApi("/api/try/board", true, { do: "view", id }); if (BD.over) { BD = null; try { localStorage.removeItem(BD_KEY); } catch {} } } catch (e) { try { localStorage.removeItem(BD_KEY); } catch {} }
   finally { bdBusy = false; if (tyTab === "board" && !dlg.open) render(); }
+}
+/** 町の中の、そのマスの大きさ(おくほど高い。いちばんおくが本社) */
+const bsSize = (m) => (m >= 1.2 ? "本社" : m >= 1.1 ? "大きい" : m >= 1 ? "ふつう" : "小さい");
+/** 株価の一覧(見るだけ。売り買いは、取引所に止まったとき) */
+const bxTable = () => `<p class="ty-h2">株価</p><div class="bx-hd"><span>会社</span><span>株価</span><span>持ち株</span></div><div class="bx-list">${BD.co.map((c) => { return `<div class="bx-r${c.held[0] ? " has" : ""}"><div class="bx-h"><span translate="no">${gcMiniLogo(c, c.symbol)}<b>${esc(c.symbol)}</b>${bxOw(c)}</span><span class="bx-px" translate="no">${BD.mkt && c.ch ? `<i class="ar ${c.ch > 0 ? "up" : "dn"}"></i>` : ""}${BD_C}${money(c.sp)}</span><span class="bx-n" translate="no"><b>${c.held[0]}</b></span></div></div>`; }).join("")}</div>`;
+/** 押すと出る: マスのくわしいこと */
+function bsInfo(i) {
+  if (!BD || Date.now() - BS.skip < 350) return; const s = BD.sq[i]; gsDrop(); const row = (k, v) => `<div><span>${k}</span><b translate="no">${v}</b></div>`;
+  if (s.kind === "start") body.innerHTML = `<h3 id="dlgTitle">スタート</h3><div class="bd-info"><p class="lead">通るたびに、レベルが上がって、給料をもらえます。総資産が目標に届いてから戻ると、その場で勝ちです。</p>${BD.stock ? `<p class="lead">止まると、取引所になります(ニュースと、株の売り買い)。</p>` : ""}<div class="bd-kv">${row("目標(総資産)", money(BD.goal))}${row("あなたの、つぎの給料", `+${money(BD.players[0].pay)}`)}${row("あなたの総資産", money(BD.players[0].assets))}</div>${BD.co ? bxTable() : ""}</div>${tipClose}`;
+  else if (s.kind === "exchange") body.innerHTML = `<h3 id="dlgTitle">取引所</h3><div class="bd-info"><p class="lead">止まると、ニュースが1つ出て、そのあと、盤に出ている会社の株を売り買いできます。</p><div class="bd-kv">${["hot", "cold", "gift", "bonus", "payout"].map((k) => `<div><span>${bdNewsText({ kind: k, id: "", symbol: "", n: 0, gain: 0, was: 0, sp: 0 }).title}</span></div>`).join("")}</div>${BD.co ? bxTable() : ""}</div>${gcCg(G.asOf)}${tipClose}`;
+  else if (s.kind === "event") body.innerHTML = `<h3 id="dlgTitle">できごと</h3><div class="bd-info"><p class="lead">止まると、カードを1枚引きます。いくつかは、その日の実際の値動きで、中身が決まります。</p><div class="bd-kv">${["again", "gift", "collect", "star", "tide", "sale", "fee", "nap"].map((c) => `<div><span>${bdCardText({ card: c, gain: 0, amt: 0, n: 0, mul: BD.starMul, symbol: "", id: "", ch: null }).title}</span></div>`).join("")}</div></div>${gcCg(G.asOf)}${tipClose}`;
+  else { const can = !BD.over && !bdAnim && !bdBusy && BD.cur === 0 && !BD.wait, bet = BD.players[0].bet, on = bet && bet.sq === i ? bet.dir : 0; // 売る・予想は、自分の番のはじめ(サイコロの前)だけ
+    const mk = BD.mkt ? `<div><span>この日の値動き</span><b translate="no">${gcPct(s.ch)}</b></div>${row("盤の値段(はじめ 100)", s.px)}` : "", line = BD.mkt && (s.line || []).length > 1 ? bdSpark(s.line) : "";
+    const call = BD.mkt && can ? `<p class="ty-h2">予想(つぎの日の値動き)</p><div class="bd-call"><button type="button" class="up" data-bdbet="1" data-sq="${i}" aria-pressed="${on === 1}"><i translate="no">▲</i><span>上がる</span></button><button type="button" class="dn" data-bdbet="-1" data-sq="${i}" aria-pressed="${on === -1}"><i translate="no">▼</i><span>下がる</span></button></div><p class="ty-nt">当たると、動いた分のコインをもらえます。外れると、同じだけ払います。置けるのは1つだけ。もう1度押すと、はずせます。</p>` : BD.mkt && !BD.over ? `<p class="ty-nt">売る・予想は、自分の番のはじめ(サイコロを振る前)にできます。</p>` : "";
+    const sell = can && s.owner === 0 ? `<button class="gc-b s gc-full" data-bdsell="${i}"><span>売る</span> <b translate="no">+${money(s.value)}</b></button>` : "";
+    const own = s.owner >= 0 ? `<div><span>持ち主</span><b class="who">${bdAv(s.owner)}<span>${bdName(BD.players[s.owner].name)}</span></b></div>` : row("持ち主", "–"), dots = BD.sq.filter((x) => x.kind === "stock" && x.area === s.area).map((x) => `<i class="${x.owner >= 0 ? `on p${x.owner + 1}` : ""}"></i>`).join(""), n = Math.max(1, s.n);
+    body.innerHTML = `<h3 id="dlgTitle">マスのくわしいこと</h3><div class="bd-info"><div class="hd">${gcMiniLogo(s, s.symbol)}<div><b translate="no">${esc(s.symbol)}</b><small translate="no">${esc(s.name)}</small></div><span class="bd-ib${s.owner >= 0 ? ` p${s.owner + 1}` : ""}">${bdBld(s.symbol, Math.max(1, s.lv), bsPow(s))}</span></div>
+      ${line}<div class="bd-kv">${mk}<div><span>きょうの色(24時間の値動き)</span><b translate="no">${gsBars(s.k)} ${gcPct(s.c24 ?? s.ch)}</b></div>${own}<div><span>建物</span><b>${BD_BN[bdKind(s.symbol)]}</b></div><div><span>${BD.town ? "同じ町のマス" : "同じエリアのマス"}</span><span class="bd-ar4">${dots}</span></div>${BD.town ? row("町の中の大きさ", bsSize(s.m)) : ""}
+      ${s.owner >= 0 ? `${row("通行料(いま)", money(s.toll))}${row("段", `${s.lv} / ${BD.maxLevel}`)}${s.owner !== 0 ? `${s.off ? row("あなたが払う通行料(株主割引)", `${money(bsMy(s))} −${Math.round(s.off * 100)}%`) : ""}${row("買い取りの値段", `${money(s.take)}${s.tm > 1 ? ` ×${s.tm}` : ""}`)}` : row("止まるともらえる", `+${money(s.home)}`)}` : `${row("買う値段", money(s.price))}${row("通行料(1段・2段・3段)", [1, 2, 3].map((lv) => money(bsToll(s, lv, 1))).join(" · "))}`}
+      ${BD.co ? `${row("株価(1株)", money(bxCo(s.id).sp))}${row("あなたの持ち株", bxCo(s.id).held[0])}` : ""}${row(BD.town ? "町に 3つ・4つ・5つ・6つ持つと(通行料)" : "エリアに 3つ・4つ持つと(通行料)", BD.areaMul.slice(3).map((m) => `×${m}`).join(" · "))}${BD.areaBonus ? row(BD.town ? "町を制覇している間(総資産)" : "エリアを制覇している間(総資産)", `+${money(BD.areaBonus)}`) : ""}</div>
+      ${call}<div class="gc-btns">${sell}<button class="gc-b s gc-full" data-stock="${esc(s.id)}">銘柄のページ</button></div></div>${gcCg(G.asOf)}${tipClose}`; }
+  $("#dlgClose").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+}
+/** 押すと出る: 人のくわしいこと(コイン・総資産・レベル・持っているマス) */
+function bsWho(pi) {
+  if (!BD) return; const p = BD.players[pi]; gsDrop(); const mine = BD.sq.filter((s) => s.kind === "stock" && s.owner === pi), row = (k, v) => `<div><span>${k}</span><b translate="no">${v}</b></div>`;
+  body.innerHTML = `<h3 id="dlgTitle">プレイヤー</h3><div class="bd-info p${pi + 1}"><div class="hd">${bdAv(pi)}<div><b>${bdName(p.name)}</b><small translate="no">Lv ${p.lv}</small></div></div>
+    <div class="bd-kv">${row("コイン", money(p.coins))}${row(BD.stock ? "総資産(コイン + マスの価値 + 株)" : "総資産(コイン + マスの価値)", money(p.assets))}${p.shares ? row("持っている株(総資産にふくむ)", money(p.shares)) : ""}${p.bonus ? row("制覇ボーナス(総資産にふくむ)", `+${money(p.bonus)}`) : ""}${row("目標まで", money(Math.max(0, BD.goal - p.assets)))}${row("つぎの給料", `+${money(p.pay)}`)}${p.bet ? row("予想", `${bdArrow(p.bet.dir)} ${esc(BD.sq[p.bet.sq].symbol)}`) : ""}</div>
+    <p class="ty-h2">持っているマス</p><div class="bd-hand">${mine.length ? mine.map((s) => `<div class="gc-mini t-${TY_TIER[s.k] || "n"}" translate="no">${gcMiniLogo(s, s.symbol)}<span>${esc(s.symbol)}</span><small>${money(s.toll)}</small></div>`).join("") : `<div class="bd-loan"><span>まだ ありません</span></div>`}</div>
+    ${BD.co ? `<p class="ty-h2">持っている株</p><div class="bd-hand">${BD.co.some((c) => c.held[pi]) ? BD.co.filter((c) => c.held[pi]).map((c) => `<div class="gc-mini t-${TY_TIER[c.k] || "n"}" translate="no">${gcMiniLogo(c, c.symbol)}<span>${esc(c.symbol)}</span><small>×${c.held[pi]}</small></div>`).join("") : `<div class="bd-loan"><span>まだ ありません</span></div>`}</div>` : ""}
+    ${pi === 0 ? `<p class="ty-h2">持ちこんだカード</p><div class="bd-hand">${p.hand.map((h) => `<div class="gc-mini t-${TY_TIER[h.k] || "n"}">${gcMiniLogo(bdLogo(h.id), h.symbol)}<span translate="no">${esc(h.symbol)}</span>${h.loan ? `<small>貸し</small>` : ""}</div>`).join("")}</div>` : ""}</div>${tipClose}`;
+  $("#dlgClose").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
 }
 /** ボードの決まりの窓 */
 function bdRule() {
   if (!G || G.off) return; gsDrop(); const li = (n, t) => `<li><i>${n}</i><span>${t}</span></li>`;
-  body.innerHTML = `<h3 id="dlgTitle">ボードの決まり</h3><ul class="bd-rule">${li(1, "4人で、20マスの盤を回ります。10ターンで、総資産(コイン + マスの価値)の多い人が勝ちです。")}${li(2, "株のマスに止まると、買えます。ほかの人のマスに止まると、通行料を払います。")}${li(3, "値段と通行料は、その銘柄の、きょうの色(24時間の値動きの大きさ)で決まります。よく動いた銘柄ほど、高くなります。")}${li(4, "カードがある銘柄のマスは、2割引きで買えて、はじめから2段になります。カードは、減りません。")}${li(5, "自分のマスに止まると、通行料の半分をもらえて、増資もできます(3段まで)。段が上がると、通行料が上がります。")}${li(6, "スタートを通ると、200 コインもらえます。")}${li(7, "ひとりだけ最下位の人は、サイコロを2つ振って、好きなほうをえらべます。")}${li(8, "さいごの3ターンは、通行料が2倍です。")}${li(9, "通行料を払えないときは、自分のマスを半額で手放して払います。それでも足りないと倒産で、その場でゲームが終わります(倒産した人が、最下位)。")}</ul>
+  const rp = BD ? BD.mkt : G.replay, lens = Object.entries(G.lens || {});
+  body.innerHTML = `<h3 id="dlgTitle">ボードの決まり</h3><ul class="bd-rule">${li(1, "4人で、44マスの地図(縦長の8の字)を回ります。総資産(コイン + マスの価値 + 株)が目標に届いて、スタートに戻った人が勝ちです。")}${li(2, "毎ターン、サイコロを2つ振って、どちらで進むかをえらびます(ひとりだけ最下位の人は、3つ)。")}${li(3, "株のマスに止まると、買えます。買うと、その会社の建物が建ちます。値段と通行料は、その銘柄の、きょうの色(24時間の値動きの大きさ)で決まります。")}${li(4, "地図は、6つの町に分かれています。1つの町は、道なりの6マスが、ぜんぶ同じ会社です。おくへ行くほど、値段も通行料も高くなります(いちばんおくが、本社)。持ちこんだカードの会社が、町になります。")}${li(5, "カードがある銘柄のマスは、2割引きで買えて、はじめから2段になります。カードは、減りません。")}${li(6, "同じ町のマスを3つ持つと、パワーアップで、通行料が1.5倍。4つ・5つで2倍になります。減ると、元にもどります。6マス全部を持つと制覇で、3倍になり、持っている間、総資産に 600 が足されます。")}${li(7, "自分のマスに止まると、コインをもらえて、増資もできます(3段まで。建物が大きくなります)。")}${li(8, "ほかの人のマスでは、通行料を払います。払ったあと、割高な値段で、そのマスを買い取れます。持ち主がその町に多く持っているほど、買い取りは高くなります(全部そろえた町は、4倍)。")}${li(9, "スタートは、8の字のまん中です。1周に2回通ります。通るたびに、レベルが上がって、給料をもらえます。")}${li(10, "「できごと」のマスでは、カードを1枚引きます。")}${li(11, "取引所(スタートと、上下の端)に止まると、ニュースが1つ出て、そのあと、盤に出ている会社の株を売り買いできます。盤の中だけの株で、実際の株ではありません。")}${li(12, "株価は、その会社のマスに持ち主がついたり、増資されたり、1人が町をそろえたりすると上がり、手放されると下がります。値動きと、ニュースでも変わります。")}${li(13, "通行料が払われるたびに、その会社の株を持つ人に、分け前のコインが出ます(1株につき通行料の 0.5%。合わせて 30% まで)。株を持っている会社のマスでは、払う通行料が安くなります(1株につき 3%。45% まで)。")}${li(14, "通行料を払えないときは、先に株を売り、それでも足りなければ、自分のマスを半額で手放して払います。それでも足りないと倒産で、その場でゲームが終わります。えらんだターン数で、だれも目標に届かなければ、総資産の多い順です。")}${rp ? `${li(15, "1ターンは、実際の1日です。毎ターン、株のマスの値段が、その日の実際の値動き(盤の上では、大きくして効かせます)で動きます。どの期間かは、終わるまでひみつです。")}${li(16, "自分の番のはじめに、マスを押すと、いまの価値で売ったり、予想(上がる・下がる)を1つ置いたりできます。")}` : ""}</ul>
+    ${lens.length ? `<p class="ty-h2">長さと目標</p><div class="bd-kv">${lens.map(([n, g]) => `<div><span><span>${BD_LN[n] || ""}</span> <span translate="no">${n}</span> <span>ターン</span></span><b translate="no">${money(g)}</b></div>`).join("")}</div>` : ""}
     <p class="gc-box gc-w">お試しです。ごほうびは、つきません。コインは、盤の中だけのものです。ポイントは、動きません。</p>${gcCg(G.asOf)}${tipClose}`;
   $("#dlgClose").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
 }
@@ -848,12 +1249,29 @@ async function tyStock(id, days = 7) {
   const top = dlg.scrollTop; body.innerHTML = gkHtml(d); close(); dlg.scrollTop = days === 7 && !top ? 0 : top;
 }
 document.addEventListener("click", (e) => {
-  const t = e.target.closest ? e.target.closest("[data-typull],[data-stock],[data-gkdays],[data-tyrule],[data-tydeck],[data-tyload],[data-tytab],[data-lgpick],[data-lgenter],[data-lgmore],[data-lglast],[data-lgload],[data-gnrule],[data-bdstart],[data-bdact],[data-bdrule],[data-bdpawn]") : null; if (!t) return;
+  const t = e.target.closest ? e.target.closest("[data-typull],[data-stock],[data-gkdays],[data-tyrule],[data-tydeck],[data-tyload],[data-tytab],[data-lgpick],[data-lgenter],[data-lgmore],[data-lglast],[data-lgload],[data-gnrule],[data-bdstart],[data-bdact],[data-bdrule],[data-bdpawn],[data-bdopen],[data-bdclose],[data-bdtile],[data-bdwho],[data-bddie],[data-bdwide],[data-bdfast],[data-bdsnd],[data-bdcall],[data-bdbet],[data-bdsell],[data-bdex],[data-bxopen],[data-bxstep],[data-bxgo],[data-bxcancel],[data-bdlen]") : null; if (!t) return;
   if (t.dataset.tytab) { tyTab = ["league", "board"].includes(t.dataset.tytab) ? t.dataset.tytab : "pack"; try { history.replaceState(null, "", tyTab === "pack" ? location.pathname + location.search : `#${tyTab}`); } catch {} render(); if (tyTab === "league") lgLoad(!!LG); if (tyTab === "board") { bdResume(); pwLoad(); } window.scrollTo(0, 0); return; }
-  if (t.dataset.bdpawn) { pwSel = t.dataset.bdpawn; try { localStorage.setItem(BD_PAWN, pwSel); } catch {} render(); return; }
+  if (t.dataset.bdpawn) { pwSel = t.dataset.bdpawn; try { localStorage.setItem(BD_PAWN, pwSel); } catch {} pwSprite(); render(); return; }
+  if (t.dataset.bdlen) { bdLenSel = Number(t.dataset.bdlen); try { localStorage.setItem(BD_LEN, String(bdLenSel)); } catch {} render(); const f = document.querySelector(`[data-bdlen="${bdLenSel}"]`); if (f) f.focus({ preventScroll: true }); return; }
+  if (t.dataset.bdex !== undefined) return bsEx();
+  if (t.dataset.bxopen) { if (!BX) return; BX.open = BX.open === t.dataset.bxopen ? "" : t.dataset.bxopen; return bsEx(); }
+  if (t.dataset.bxstep) { if (!BX || !BX.open) return; const c = bxCo(BX.open); return bxSet(BX.open, c.held[0] + (BX.d[BX.open] || 0) + Number(t.dataset.bxstep), true); }
+  if (t.dataset.bxcancel !== undefined) return dlg.close();
+  if (t.dataset.bxgo !== undefined) { if (!BX) return; const orders = Object.entries(BX.d).filter(([, n]) => n); BX = null; dlg.close(); return void (orders.length ? bdDo("trade", { orders }) : bdDo("pass")); } // 何も変えていなければ、売り買いなしで進む
   if (t.dataset.bdstart !== undefined) return void bdStart();
-  if (t.dataset.bdact) return void bdDo(t.dataset.bdact, Number(t.dataset.i));
+  if (t.dataset.bdact) return void bdDo(t.dataset.bdact);
+  if (t.dataset.bdbet) { const dir = Number(t.dataset.bdbet), sq = Number(t.dataset.sq), on = t.getAttribute("aria-pressed") === "true"; if (dlg.open) dlg.close(); return void bdDo("bet", { sq, dir: on ? 0 : dir }); } // もう1度押すと、はずす
+  if (t.dataset.bdsell) { const sq = Number(t.dataset.bdsell); if (dlg.open) dlg.close(); return void bdDo("sell", { sq }); }
+  if (t.dataset.bdcall !== undefined) { if (!BD || bdAnim) return; BS.wide = true; bsTop(); bsWide(); bdMsg = `<span>マスを押して、▲ か ▼ をえらぶ</span>`; return bsBot(); }
   if (t.dataset.bdrule !== undefined) return bdRule();
+  if (t.dataset.bdopen !== undefined) { sfxWake(); return bsOpen(); }
+  if (t.dataset.bdclose !== undefined) return bsClose();
+  if (t.dataset.bddie) return bsPickDie(Number(t.dataset.bddie));
+  if (t.dataset.bdtile) return bsInfo(Number(t.dataset.bdtile));
+  if (t.dataset.bdwho) return bsWho(Number(t.dataset.bdwho));
+  if (t.dataset.bdwide !== undefined) { BS.wide = !BS.wide; bsTop(); return BD && bsLook(BS.aim >= 0 ? BS.aim : BD.players[BD.cur].pos); }
+  if (t.dataset.bdfast !== undefined) { BS.fast = !BS.fast; return bsBot(); }
+  if (t.dataset.bdsnd !== undefined) { SFX.on = !SFX.on; try { localStorage.setItem("cardlend_sfx", SFX.on ? "1" : "0"); } catch {} if (SFX.on) sfxWake(); return bsBot(); }
   if (t.dataset.lgpick) { if (!LG || LG.me) return; const id = t.dataset.lgpick, i = lgSel.indexOf(id); if (i >= 0) lgSel.splice(i, 1); else if (lgSel.length < LG.size) lgSel.push(id); render(); const f = document.querySelector(`[data-lgpick="${CSS.escape(id)}"]`); if (f) f.focus({ preventScroll: true }); return; }
   if (t.dataset.lgenter !== undefined) return lgEnter();
   if (t.dataset.lgmore !== undefined) { lgAll = !lgAll; return render(); }

@@ -7,7 +7,7 @@
 //   /rwas/markets?issuer=…                             もとの資産(株か ETF か、名前)
 //   /onchain/networks/solana/tokens/multi/{addresses}  Solana の DEX での、値段・取引の厚み・1日の売買・ロゴ
 //   /coins/markets?ids=…&sparkline=true                値段・24時間と7日の動き・7日の線・ロゴ
-//   /coins/{id}/market_chart?days=…                    値段の線(1日・7日・30日)。夜の値動きの起点(市場が閉まった時の値段)も、ここから取る
+//   /coins/{id}/market_chart?days=…                    値段の線(1日・7日・30日)。夜の値動きの起点(市場が閉まった時の値段)も、ここから取る。ボードの「値動きの早送り」に使う、日ごとの値段(365日ぶん。screen126)も、ここから
 //   /onchain/networks/solana/tokens/{address}/pools    売買されている場所(プール)と、交換所の名前
 //   /onchain/networks/solana/pools/{pool}/trades       さいきんの売買
 // 画面でこのデータを出すところには「Data by CoinGecko API」と入れる。
@@ -116,6 +116,37 @@ export async function stockPage(cg, row, daysRaw, cache, V = S.STOCK_VIEW, C = S
   const trades = !top ? null : fresh(v.trades, V.ttl.trades) && v.trades.pool === top.address ? v.trades : await once("t", async () => (v.trades = { at: Date.now(), pool: top.address, list: await stockTrades(cg, top.address, C) })).catch(() => { miss.push("trades"); return v.trades && v.trades.pool === top.address ? v.trades : null; });
   return { days, chart: chart ? chart.pts : [], pools: pools ? pools.list.map((p) => ({ dex: p.dex, name: p.name, liq: p.liq, vol: p.vol })) : [], trades: trades ? trades.list : [],
     link: top ? `https://www.geckoterminal.com/${C.network}/pools/${top.address}` : null, miss };
+}
+
+// ---- 値動きの早送り(screen124): ボードで使う、日ごとの値段。銘柄ごとに、半日に1回だけ取る
+/**
+ * 日ごとの値段の、覚え書きと取り方。
+ *   ensure(rows)         まだ持っていない(か、古くなった)銘柄の分を、CoinGecko から取る。同時に動くのは、1つだけ。呼び出しが多すぎると言われたら、そこでやめる
+ *   have(rows)           持っている銘柄の数
+ *   window(ids, n, rand) 早送りに使う期間を、えらぶ(sdk/stockdata.mjs の marketWindow)。まだ足りなければ null
+ * 取り方: /coins/{id}/market_chart を、日ごと(interval=daily)で。その指定を断られたら、指定なしで取り直す(90日より長い線は、もともと日ごとの数字が返る)
+ */
+export function histKeeper(cg, { now = () => Date.now(), H = S.HISTORY } = {}) {
+  const data = new Map(), tried = new Map(); let job = null;
+  const fresh = (id) => { const e = data.get(id); return !!e && now() - e.at < H.ttlMs; };
+  async function daily(id) {
+    const path = `/coins/${encodeURIComponent(id)}/market_chart`, q = { vs_currency: "usd", days: H.days };
+    try { return S.cgDaily(await cg.get(path, { ...q, interval: "daily" })); }
+    catch (e) { if (![400, 401, 403, 422].includes(e?.status) || e?.code === 10002) throw e; return S.cgDaily(await cg.get(path, q)); }
+  }
+  function ensure(rows) {
+    if (job) return job;
+    const t = now(), want = (rows || []).filter((r) => r && r.id && !fresh(r.id) && t - (tried.get(r.id) || 0) >= H.retryMs);
+    if (!want.length) return Promise.resolve(false);
+    job = (async () => {
+      let got = 0;
+      for (const r of want) { tried.set(r.id, now()); try { const days = await daily(r.id); if (days.length) { data.set(r.id, { at: now(), days }); got++; } } catch (e) { if (e?.status === 429) break; } }
+      return got > 0;
+    })().finally(() => { job = null; });
+    return job;
+  }
+  return { ensure, have: (rows) => (rows || []).filter((r) => r && data.has(r.id)).length, size: () => data.size,
+    window: (ids, n, rand) => S.marketWindow(new Map([...data].map(([id, e]) => [id, e.days])), ids, n, rand, H) };
 }
 
 // ---- 夜の値動き(screen121): 米国の株式市場が閉まっている間の、トークンの値動き。起点は、市場が閉まった時刻の値段(値段の線から、いちばん近い点を取る)

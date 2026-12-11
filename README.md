@@ -15,7 +15,7 @@ Built for **Long Tail: a CoinGecko API Hackathon on Solana** (CoinGecko API × S
 4. **Come back later.** Your cards remember the price at the moment you pulled them and show the move since then.
 5. **Enter the Weekly League.** Pick five of the cards you pulled and enter them. Your score is how far those five stocks move, in percent, from the moment you enter until the week ends. Anyone can watch the leaderboard; entering takes a Solana wallet login.
 6. **Watch the night.** When the US market is closed, a strip shows the night hours, and the three stocks that moved most since the close wear a moon. Pull one then and your card keeps the moon.
-7. **Play the Board.** Take five of your cards onto a 20-square board against three CPUs. Buy stock squares, collect tolls, and finish ten turns with the most assets.
+7. **Play the Board.** Take five of your cards onto a full-screen, figure-eight map of 44 squares against three CPUs. Pick a game length (30, 60, 120 or 180 turns). Each turn you roll two dice and choose one, buy stock squares, collect tolls, trade board-only shares at the exchanges, and race to the target in total assets. The map is six company towns of six squares each; squares start as empty lots, buying one puts up that company's building, and holding three or more squares of a town powers them up. **Every turn is one real trading day**: the squares and share prices re-price by each stock's real daily move from a hidden past period, you can sell or call a stock up or down, and the dates are revealed at the end.
 
 There are no payments and nothing to buy, and nothing of value is ever handed out. The cards are game cards; the numbers on them are real market data.
 
@@ -54,18 +54,35 @@ The US stock market is open about 19% of the week. Tokenized stocks on Solana tr
 
 ## The Board
 
-A ten-turn board game for four players (you and three CPUs in this version), played with the cards you pulled.
+A board game for four players (you and three CPUs in this version), played on a full-screen map with the cards you pulled.
 
-- The board has 20 squares: 16 stock squares and 4 corners. Land on a free stock square to buy it; land on someone else's and you pay a toll.
+- **The map is a tall figure eight of 44 squares**: 36 stock squares, 4 exchange stops and 4 Event squares. Start is the middle of the eight, so you pass it twice per lap, and each pass counts (salary, level-up, and the win check).
+- **Six company towns.** The 36 stock squares form six towns of six squares in a row, and every square of a town is the same company. The companies you bring cards for become the towns, and the rest are drawn at random. Within a town the price, toll and value rise as you go deeper (x0.8 to x1.2); the last square is the head office. Own 3 squares of a town and its tolls become x1.5, 4 or 5 makes them x2, and all 6 completes the town: x3 tolls, plus 600 added to your total assets while you hold it.
+- **Every stock square starts as an empty grey lot.** Buy it and that company's building goes up on it: a car factory, a chip plant, a tech campus, a warehouse, a vault tower and so on. The buildings are original drawings by industry, with no company logos. The ground takes the owner's color, and each upgrade makes the building bigger.
+- **Every turn you roll two dice and choose which one to move by.** Tap a die to preview where it lands. Whoever is alone in last place rolls three.
+- Land on a free stock square to buy it; land on someone else's and you pay a toll. After paying, you may take the square over at 2.5 times its value, times a town factor: the more squares the owner holds in that town, the higher the price (x1.25 with two, x1.5 with three, x2 with four, x2.5 with five, x4 for a completed town).
 - **Prices and tolls come from market data.** Each square takes its stock's color of the day — its rank by 24-hour price move — so the stocks that moved most cost more and charge more.
-- You bring up to five of your cards (empty slots get loaner cards). A square whose card you hold is 20% off and starts at level 2. Landing on your own square pays you half its toll and lets you upgrade it, up to level 3.
-- If you cannot pay a toll, your squares are given up at half value until you can. If that is still not enough you are bankrupt, and the game ends on the spot with the bankrupt player last.
-- Comebacks are built in: whoever is alone in last place rolls two dice and picks one, and tolls double in the last three turns.
-- The winner is whoever has the highest total assets (coins plus square value) after ten turns, or when someone goes bankrupt.
-- Coins exist only on the board. No points, tokens or rewards move, and nothing is stored: a game lives in server memory until it ends.
-- On the full CARDLEND site, signed-in players can put a character they own on the board as their pawn. It is cosmetic only and changes nothing in the rules. The stand-alone server in this repository has no accounts, so it shows the plain pawn.
+- **Areas.** Own 3 squares in one area and they power up: their tolls double. Drop back to 2, through a takeover or a sale, and the power-up is gone at once. Own all 4 and the area is complete: tolls triple, and 500 is added to your total assets for as long as you hold it.
+- You bring up to five of your cards (empty slots get loaner cards). A square whose card you hold is 20% off and starts at level 2. Landing on your own square pays you coins and lets you upgrade it, up to level 3.
+- Passing Start raises your level and pays a salary. The level that counts toward the salary stops growing at 8, so long games do not drown in coins.
+- Each player's badge at the top of the board shows total assets, with coins underneath, so a share price moving changes the number you are racing with, not just the portfolio screen.
+- **Exchanges and shares.** Land on an exchange (Start in the middle, or the top or bottom end of the eight) and one news item appears; then you may buy or sell shares of any company on the board at the current share price. These shares exist only on the board: they are not real stock, and no points or tokens move. A share price is the square's buy price times 0.2, times the square's board price (which follows the real daily moves), times a level factor summed over that company's town (+5% per square once it has an owner, +12% at level 2, +25% at level 3), times a news factor. So a share goes up when that company's square is bought or upgraded and goes down when the square is given up, and you can ride on a square someone else owns. Shares count toward total assets.
+- **News.** Five kinds: "In the spotlight" (share price x1.15) and "Under pressure" (x0.9) — in a market replay these go to the stock that really rose or fell most that day, from CoinGecko's data — plus bonus shares, a coin bonus, and a shareholder bonus for everyone (2% of the value of the shares each player holds).
+- **Shareholder bonus.** Every time a toll is paid, the bank pays coins to everyone holding shares of that square's company: 0.5% of the toll per share, capped at 30% of the toll in total and split by holdings above that.
+- **Shareholder discount.** If you hold shares of a company and land on one of its squares owned by someone else, your toll is lower: 3% per share, up to 45%.
+- **Towns lift the share price.** Besides square levels, a share price rises with how many squares of the company's town one player holds (up to +40% for a completed town).
+- **Each turn is one real trading day (market replay).** When a game starts, the server picks a hidden run of consecutive past trading days, one per turn (30, 60, 120 or 180), from CoinGecko's daily price history. After every round, each stock square's board price (it starts at 100) moves by that stock's real move on that day. On the board the move is multiplied so that it matters (by 3 in a 30-turn game, 2.5 at 60, 2 at 120 and 1.5 at 180), capped at 35% a day and kept between 40 and 250. Buy prices, upgrade costs, tolls, square values and takeover prices all follow the board price. A banner shows the day's biggest riser and faller, and every square shows its move.
+- **You can act on the moves.** At the start of your turn, before rolling, you can sell one of your squares at its current value, and you can place one call, up or down, on any stock square. When the next day is revealed, a right call pays 25 coins for each 1% the stock really moved and a wrong call costs the same, up to 200 coins a day. A call can never take you below zero coins. The CPUs place calls too: one follows the trend, one goes against it, one picks at random.
+- **The period is revealed at the end.** The result screen shows the dates the moves came from. Until the game ends, the server sends the browser neither the period nor any future day.
+- If the daily history can't be fetched, the game starts without the replay and plays as before, with fixed prices. Up to a year of daily prices is kept (`days=365`); a missing day for one stock (up to 10% of the period) is bridged with the previous day's price, and if the history is shorter than the chosen game, a shorter period is picked and repeated (the result screen says so).
+- **Event cards use the day's data too.** "Star of the day" doubles the toll on the stock with the biggest move of the day, and "Tailwind" pays for each of your squares whose stock is up that day (the board's current day in a replay, otherwise the last 24 hours). Six more cards (roll again, pocket money, pay up, half-price ticket, fee, nap time) keep the turns varied.
+- **To win, reach the target in total assets (coins plus square value plus shares plus any area bonus) and get back to Start.** The target depends on the length you pick: 7,000 for 30 turns, 19,000 for 60, 48,000 for 120 and 80,000 for 180. If nobody gets there within the chosen number of turns, the highest total assets wins. At normal speed a turn takes about 20 seconds, so a 30-turn game is roughly 10 minutes and a 180-turn game about an hour (less with the fast-forward button); a game you leave can be resumed from the same browser for three hours.
+- If you cannot pay a toll, your shares are sold first at the current price, then your squares are given up at half value until you can. If that is still not enough you are bankrupt, and the game ends on the spot with the bankrupt player last.
+- The camera follows the pawns around the map, and you can drag it yourself. Tap a square or a player for details. Dice roll in 3D, and buying, tolls, takeovers, level-ups and the ending each get a short cut-in. With "reduce motion" set, all of that is skipped and only results are shown.
+- Coins and shares exist only on the board, and that includes calls and shareholder bonuses: nothing of value is won or lost. No points, tokens or rewards move, and nothing is stored: a game lives in server memory until it ends.
+- On the full CARDLEND site, signed-in players can put a character they own on the board as their pawn. It is cosmetic only and changes nothing in the rules. The stand-alone server in this repository has no accounts, so it shows the plain pawns.
 
-## The role of the CoinGecko API
+## How CoinGecko API is used
 
 Everything on screen comes from the CoinGecko API. Seven endpoints are used:
 
@@ -75,7 +92,7 @@ Everything on screen comes from the CoinGecko API. Seven endpoints are used:
 | `/rwas/markets` | the underlying asset of each token: its name, and whether it is a stock or an ETF |
 | `/onchain/networks/solana/tokens/multi/{addresses}` | Solana DEX price, liquidity, 24-hour volume and token icon |
 | `/coins/markets` | price, 24-hour and 7-day change, 7-day sparkline and token icon |
-| `/coins/{id}/market_chart` | the 1-day / 7-day / 30-day price chart on a stock's page, and each token's price at the moment the US market closed (the base of the night move) |
+| `/coins/{id}/market_chart` | the 1-day / 7-day / 30-day price chart on a stock's page, each token's price at the moment the US market closed (the base of the night move), and each token's daily closes over the last 365 days (the Board's market replay) |
 | `/onchain/networks/solana/tokens/{address}/pools` | the Solana pools where the token trades, with DEX names |
 | `/onchain/networks/solana/pools/{pool}/trades` | the latest trades in the deepest pool |
 
@@ -83,21 +100,22 @@ How the data is handled:
 
 - **Which stocks become cards is decided by data, once a day.** A token is in the lineup only if its issuer publishes its Solana address, its Solana DEX liquidity is at least $250,000 and its 24-hour volume is at least $100,000. Up to 16 tokens, deepest liquidity first.
 - **The API key stays on the server.** The browser only talks to this app's own `/api/try…` endpoints. The key is never sent to the browser, never written to logs and never committed.
-- **Calls are budgeted.** The lineup is rebuilt once a day; prices are re-read every 10 minutes and only while someone is looking; a stock's chart, pools and trades are fetched on demand and cached per stock (5 minutes to 2 hours for charts, 10 minutes for pools, 1 minute for trades); the night move costs one chart call per stock per market close. Any number of visitors opening the same stock costs one upstream call per interval.
+- **Calls are budgeted.** The lineup is rebuilt once a day; prices are re-read every 10 minutes and only while someone is looking; a stock's chart, pools and trades are fetched on demand and cached per stock (5 minutes to 2 hours for charts, 10 minutes for pools, 1 minute for trades); the night move costs one chart call per stock per market close; the Board's daily history costs one call per stock every 12 hours and is kept in memory. Any number of visitors opening the same stock costs one upstream call per interval.
 - **Failures degrade, not break.** If one part of a stock's page can't be fetched, the rest is still shown.
 - **Attribution.** Every surface that shows data carries "Data by CoinGecko API".
 
-## How it uses Solana
+## How Solana is used
 
 - The cards are **tokenized stocks and ETFs issued on Solana**; the lineup is built from each token's official Solana mint address.
 - Liquidity, volume, pools and trades are **Solana on-chain DEX data**, read through CoinGecko's on-chain endpoints for the `solana` network. Each stock's page names the DEX of every pool it lists.
 - The page links out only to the token's pool page on GeckoTerminal. It has no buy button and sends no transactions, so anyone can try it without a wallet.
 - **The Weekly League is tied to Solana wallets.** On the live site you sign in by signing a message with your Solana wallet, and your entry is recorded under that wallet.
+- **Your Solana NFT can be your pawn.** On the live site, a signed-in player who owns a CARDLEND character NFT (minted on Solana) can put it on the Board as their pawn. Ownership is read from the chain; it is cosmetic only.
 - Stock Cards is part of **CARDLEND**, a game that is live on Solana mainnet (wallet login, NFT characters). This repository holds only the Stock Cards feature.
 
-## What is new for this hackathon
+## What was built from December 1
 
-CARDLEND (the game) existed before the hackathon. **Stock Cards is the new feature built for Long Tail**, and all of it is in this repository:
+CARDLEND (the game) existed before the hackathon. **Stock Cards is a new, separate feature built for Long Tail, from December 1, 2026 onward.** All of it is in this repository:
 
 - the daily, data-driven lineup of tokenized stocks,
 - the free pack whose colors follow each stock's 24-hour move,
@@ -105,20 +123,24 @@ CARDLEND (the game) existed before the hackathon. **Stock Cards is the new featu
 - "move since you pulled" tracking for the cards you hold,
 - the Weekly League (signed pack receipts, weekly scoring, leaderboard, badges),
 - the Night Move (US market calendar, off-hours price moves from on-chain data, moon marks, shaded charts),
-- the Board (a four-player board game whose prices and tolls follow each stock's 24-hour move).
+- the Board (a four-player board game on a full-screen map, whose prices, tolls and event cards follow each stock's 24-hour move),
+- the Board's market replay (every turn is one real trading day from a hidden past period; squares re-price by the real daily moves, and you can sell or call a stock up or down),
+- buildings and areas on the Board (empty lots turn into company buildings that grow with upgrades; three squares in an area power up, four complete it for a bonus), and a longer 30-turn game.
 
 None of the game's other code is here.
 
 ## Run it yourself
 
-You need Node.js 20 or later and a CoinGecko API key. There are no other dependencies.
+You need Node.js 20 or later and a CoinGecko API key. There are no other dependencies and nothing to install.
 
 ```bash
-export COINGECKO_API_KEY="paste your key here"
-node scripts/try-server.mjs
+cp .env.example .env      # then open .env and paste your CoinGecko API key
+npm start
 ```
 
-Then open http://localhost:8787.
+Then open http://localhost:8787. (Or skip the file: `COINGECKO_API_KEY="your key" node scripts/try-server.mjs`.)
+
+`.env` is listed in `.gitignore`. Never commit a real key.
 
 | Setting | Meaning |
 | --- | --- |
@@ -129,6 +151,7 @@ Then open http://localhost:8787.
 | `LEAGUE` | set to `off` to hide the Weekly League |
 | `NIGHT` | set to `off` to hide the Night Move |
 | `BOARD` | set to `off` to hide the Board |
+| `REPLAY` | set to `off` to play the Board without the market replay (fixed prices) |
 | `LEAGUE_GUEST` | the standalone server has no wallet login, so when you run it locally it lets you enter the league as a guest tied to a browser cookie. With `PUBLIC=1` this is off unless you set it to `1` |
 
 Run the tests:
@@ -141,11 +164,12 @@ npm test
 
 | Path | What it is |
 | --- | --- |
-| `sdk/stockdata.mjs` | pure functions: shape CoinGecko responses, pick the lineup, rank by 24-hour move, draw a pack, score the Weekly League, the US market calendar and the night move |
-| `sdk/boardgame.mjs` | the rules of the Board: pure functions that take a state and an action and return events |
-| `scripts/coingecko.mjs` | the CoinGecko API client (the only file that calls the API), with retries, host switching, per-stock caching and the night-move base prices |
+| `sdk/stockdata.mjs` | pure functions: shape CoinGecko responses, pick the lineup, rank by 24-hour move, draw a pack, score the Weekly League, the US market calendar and the night move, and pick the Board's market-replay period from daily closes |
+| `sdk/boardgame.mjs` | the rules of the Board, including the market replay, selling and calls: pure functions that take a state and an action and return events |
+| `scripts/coingecko.mjs` | the CoinGecko API client (the only file that calls the API), with retries, host switching, per-stock caching, the night-move base prices and the daily history for the Board |
 | `scripts/try-core.mjs` | the server actions: list the lineup, pull a pack, load a stock's page, view and enter the Weekly League, play the Board |
 | `scripts/try-server.mjs` | a small standalone server for this page |
+| `.env.example` | the settings file to copy to `.env` (no real keys) |
 | `web/try.html` | the page itself: one file, no framework, no build step needed to run it |
 | `web/i18n.js`, `web/i18n/` | the four-language text layer |
 | `tests/` | unit tests |
@@ -154,6 +178,7 @@ npm test
 
 - This is not investment advice. Token prices can go up or down.
 - The cards are game cards. Holding a card is not holding the stock or the token.
+- The Board's market replay shows past prices. Past moves say nothing about future ones, and calls on the board use board-only coins.
 - Token icons are loaded at run time from CoinGecko's data, only to tell tickers apart. Nothing is bundled. CARDLEND is not affiliated with the companies whose stocks are shown.
 - Comments in the source are written in Japanese, the team's working language.
 

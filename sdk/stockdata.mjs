@@ -121,6 +121,54 @@ export function stockRefreshDue(now, lastAt, C = STOCK_DATA) {
   return key(now) > key(lastAt);
 }
 
+// ---- 値動きの早送り(screen124): ボードの1ターンを、本物の1日にする。使うのは、過去のどこかの、つづいた取引日(月〜金)の値動き
+/**
+ * 決まり。days: CoinGecko から取る日数。ttlMs: 取った答えを覚えておく時間。retryMs: 取れなかった銘柄を、もう一度取りに行くまでの時間。
+ * maxGap: となりの取引日どうしの、あいてよい日数(週末 + 休みの日)。minIds: 期間に入れるために、値段がそろっていてほしい銘柄の割合。
+ * fill: 期間の日のうち、値段があってほしい割合(はじめの日は、必ず。抜けた日は、前の日の値段でつなぐ = その日は動かない)。長い期間(180日)でも、えらべるようにするため(screen126)。
+ * lively: 動きの大きい期間から、どこまでを候補にするか(上から、この割合)。waitMs: ゲームを始めるときに、データを待つ時間
+ */
+export const HISTORY = { days: 365, ttlMs: 12 * 3600e3, retryMs: 10 * 60e3, maxGap: 4, minIds: 0.6, fill: 0.9, lively: 0.5, waitMs: 5000 };
+const DAY_MS = 86400e3;
+/**
+ * /coins/{id}/market_chart(日ごと、または1時間ごと)から、取引日(月〜金。UTC)の終わりの値段を取る: [[日(1970年1月1日からの日数), 値段], …](古い順)。
+ * 「その日の終わり」は、つぎの日の 0時(UTC)に近い点(前後 tol ミリ秒まで)。きょうの分(まだ終わっていない日)は、入らない
+ */
+export function cgDaily(json, tol = 90 * 60e3) {
+  const by = new Map();
+  for (const p of Array.isArray(json?.prices) ? json.prices : []) {
+    if (!Array.isArray(p) || !Number.isFinite(p[0]) || !Number.isFinite(p[1]) || !(p[1] > 0)) continue;
+    const mid = Math.round(p[0] / DAY_MS), off = Math.abs(p[0] - mid * DAY_MS), d = mid - 1, wd = (((d + 4) % 7) + 7) % 7; // 1970年1月1日は、木曜(4)
+    if (off > tol || wd === 0 || wd === 6) continue;
+    const old = by.get(d); if (!old || off < old[1]) by.set(d, [p[1], off]);
+  }
+  return [...by].sort((a, b) => a[0] - b[0]).map(([d, v]) => [d, v[0]]);
+}
+/**
+ * 早送りに使う期間を、えらぶ。hist: Map(銘柄の ID → cgDaily の結果)。ids: 盤に出る銘柄。n: 日数(ターンの数)。rand(k): 0 以上 k 未満の整数。
+ * 返すのは { from・to: はじめと終わりの日(1970年からの日数), days: 日の並び(n 個), ch: { ID: その日の値動き(%。前の取引日の終わりから)の並び(n 個) }, flat: 値段がそろわなかった銘柄(動かさない) }。
+ * えらび方: つづいた n + 1 日の取引日で、値段のそろった銘柄が多い期間のうち、動きの大きい方(上から lively の割合)から、でたらめに1つ。使える期間が無ければ null
+ */
+export function marketWindow(hist, ids, n, rand, C = HISTORY) {
+  const list = [...new Set((ids || []).map(String))], maps = new Map(list.map((id) => [id, new Map(hist.get(id) || [])]));
+  const all = [...new Set([...maps.values()].flatMap((m) => [...m.keys()]))].sort((a, b) => a - b), need = Math.max(1, Math.ceil(list.length * C.minIds)), cands = [], fill = C.fill ?? 1;
+  const line = (m, days) => { let last = m.get(days[0]); return days.map((d) => (m.has(d) ? (last = m.get(d)) : last)); }; // 抜けた日は、前の日の値段
+  for (let i = 0; i + n < all.length; i++) {
+    const days = all.slice(i, i + n + 1); if (days.some((d, j) => j > 0 && d - days[j - 1] > C.maxGap)) continue;
+    const ok = list.filter((id) => { const m = maps.get(id); return m.has(days[0]) && days.filter((d) => m.has(d)).length >= Math.ceil(days.length * fill); }); if (ok.length < need) continue;
+    let sum = 0; for (const id of ok) { const v = line(maps.get(id), days); for (let j = 1; j < days.length; j++) sum += Math.abs(v[j] / v[j - 1] - 1); }
+    cands.push({ i, ok, score: sum / (ok.length * n) });
+  }
+  if (!cands.length) return null;
+  const top = [...cands].sort((a, b) => b.score - a.score || a.i - b.i).slice(0, Math.max(1, Math.ceil(cands.length * C.lively))), pick = top[rand(top.length)];
+  const days = all.slice(pick.i, pick.i + n + 1), ch = {}, flat = [];
+  for (const id of list) {
+    if (!pick.ok.includes(id)) { ch[id] = Array(n).fill(0); flat.push(id); continue; }
+    const v = line(maps.get(id), days); ch[id] = days.slice(1).map((d, j) => Math.round((v[j + 1] / v[j] - 1) * 10000) / 100);
+  }
+  return { from: days[1], to: days[n], days: days.slice(1), ch, flat };
+}
+
 // ---- 銘柄のページと、もっているカードの値動き(screen118)
 /** 銘柄のページの決まり。days: 線の長さ。points: 線の点の数。ttl: CoinGecko から取った答えを覚えておく時間(ミリ秒)。perMin: 1人が1分に開ける回数 */
 export const STOCK_VIEW = { days: [1, 7, 30], points: 72, pools: 3, trades: 5, ttl: { 1: 5 * 60e3, 7: 30 * 60e3, 30: 2 * 3600e3, pools: 10 * 60e3, trades: 60e3 }, perMin: 40 };
