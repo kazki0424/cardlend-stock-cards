@@ -618,6 +618,8 @@ const nbNew = (C = SOLO, mode = null, win = null, rows = rows24, cards = []) => 
 const nbGo = (st, from, d, C, after = []) => { st.players[0].pos = from; st.wait = null; st.cur = 0; const n = BG.boardAct(st, { a: "roll", seq: st.seq }, seqRand(Array(3).fill(d - 1)), C); assert.equal(st.wait.type, "pick"); assert.ok(n.events.length === 1); return BG.boardAct(st, { a: "pick", i: 0, seq: st.seq }, seqRand(after), C).events.slice(1); }; // はじめの「pick」は、はぶく
 const nbFlat = (n, moves = {}) => ({ from: 20000, to: 20000 + n - 1, days: Array.from({ length: n }, (_, d) => 20000 + d), ch: Object.fromEntries(rows24.map((r) => [r.id, Array.from({ length: n }, (_, d) => (moves[r.id] || [])[d] || 0)])) });
 const CO = (st) => [...new Set(st.sq.filter((s) => s.kind === "stock").map((s) => s.id))];
+/** 通しで回すときの、ミニゲームの手: 自分が止まったら、カードを引く。CPU が止まったら、遊ぶ(売らずに、はじけるまで待つ)。時計(K.now)は、1手ごとに 20秒進める */
+const nbMini = (w, K) => { K.now += 20000; return { a: "mini", m: w.phase === "entry" ? (w.card ? "card" : "play") : w.phase === "pick" ? "auto" : "tick" }; };
 
 test("8の字の盤: 44マス(取引所4・できごと4・株36)。町は6つ(道なりの6マス)。まん中のマスは、1周に2度通って、どちらも「スタートを通った」", () => {
   assert.deepEqual([NB.squares, NB.players, NB.coins, NB.turns, NB.goal, NB.maxLevel], [44, 4, 1600, 30, 7000, 3]); const kinds = Array.from({ length: 44 }, (_, i) => NB.corners[i] || "stock");
@@ -684,10 +686,10 @@ test("長さをえらぶ: 30(半年)・60(1年)・120(2年)・180(3年)。長さ
   assert.ok(a.sq.find((s) => s.id === "c00") ? a.sq.find((s) => s.id === "c00").px === 106 && b.sq.find((s) => s.id === "c00").px === 103 : true);
   assert.ok([idOf(a), idOf(b)].every((x) => typeof x === "string"));
   // だれも目標に届かなければ、決まったターンで終わる(60 のとき)
-  const st = nbNew(SOLO, 60); let guard = 0; while (!st.over && guard++ < 2000) { const w = st.wait; BG.boardAct(st, { ...(!w ? { a: "roll" } : w.type === "pick" ? { a: "pick", i: 0 } : { a: "pass" }), seq: st.seq }, () => 0, SOLO); st.players[0].coins = Math.min(st.players[0].coins, 500); }
+  const K = { now: 1e9 }, st = nbNew(SOLO, 60); let guard = 0; while (!st.over && guard++ < 2000) { const w = st.wait; BG.boardAct(st, { ...(!w ? { a: "roll" } : w.type === "pick" ? { a: "pick", i: 0 } : w.type === "mini" ? nbMini(w, K) : { a: "pass" }), seq: st.seq }, () => 0, SOLO, K.now); st.players[0].coins = Math.min(st.players[0].coins, 500); }
   assert.equal(st.over, true); assert.equal(st.turn, 60); assert.equal(st.win, -1);
   // 期間がゲームより短いとき: 同じ期間を、くり返して使う(種明かしに、その印)。前の盤は、くり返さない
-  const lp = nbNew(SOLO, 60, nbFlat(5, { c00: [1, 1, 1, 1, 1] })); assert.equal(lp.mk.loop, true); assert.equal(lp.mk.days.length, 5); guard = 0; while (!lp.over && guard++ < 2000) { const w = lp.wait; BG.boardAct(lp, { ...(!w ? { a: "roll" } : w.type === "pick" ? { a: "pick", i: 0 } : { a: "pass" }), seq: lp.seq }, () => 0, SOLO); lp.players[0].coins = Math.min(lp.players[0].coins, 500); }
+  const lp = nbNew(SOLO, 60, nbFlat(5, { c00: [1, 1, 1, 1, 1] })); assert.equal(lp.mk.loop, true); assert.equal(lp.mk.days.length, 5); guard = 0; while (!lp.over && guard++ < 2000) { const w = lp.wait; BG.boardAct(lp, { ...(!w ? { a: "roll" } : w.type === "pick" ? { a: "pick", i: 0 } : w.type === "mini" ? nbMini(w, K) : { a: "pass" }), seq: lp.seq }, () => 0, SOLO, K.now); lp.players[0].coins = Math.min(lp.players[0].coins, 500); }
   assert.equal(lp.day, 60); assert.deepEqual(BG.boardView(lp, SOLO).mkt.loop, 5); assert.equal(BG.boardView(lp, SOLO).mkt.to, 20004);
   const cl = BG.boardNew(rows24, [], () => 0, BG.BOARD_CLASSIC, nbFlat(5)); assert.equal(cl.mk.loop, undefined);
 });
@@ -779,14 +781,15 @@ test("CPU も、取引所で売り買いする。4つの長さとも、さいご
   let seed = 20261205; const rand = (n) => { seed = (seed * 48271) % 2147483647; return seed % n; }, rnd = () => rand(1e6) / 1e6;
   for (const T of [30, 60, 120, 180]) for (let g = 0; g < (T > 60 ? 3 : 8); g++) {
     const win = { from: 1, to: T, days: Array.from({ length: T }, (_, d) => 20000 + d), ch: Object.fromEntries(rows24.map((r0, i) => [r0.id, Array.from({ length: T }, () => Math.round((rnd() - 0.5) * (2 + (i % 5)) * 200) / 100)])) };
-    const s = BG.boardNew(rows24, [rows24[0].id], rand, NB, win, T); let n = 0, seqNo = s.seq;
+    const s = BG.boardNew(rows24, [rows24[0].id], rand, NB, win, T), K = { now: 1e9 }; let n = 0, seqNo = s.seq;
     while (!s.over && n++ < 20000) {
       const w = s.wait, me = s.players[0], v = BG.boardView(s); let a;
       if (!w) a = { a: "roll" }; else if (w.type === "pick") a = { a: "pick", i: rand(w.dice.length) };
       else if (w.type === "trade") { const c = v.co[rand(v.co.length)], k = Math.floor((me.coins * 0.4) / c.sp), have = me.sh[c.id] || 0; a = rand(4) === 0 && have ? { a: "trade", orders: [[c.id, -have]] } : k > 0 && have + k <= NB.stock.max ? { a: "trade", orders: [[c.id, k]] } : { a: "pass" }; }
+      else if (w.type === "mini") a = nbMini(w, K); // 出来事マスのミニゲーム(screen130)も、まぜて回す
       else a = { a: me.coins - w.cost >= 150 ? w.type : "pass" };
-      assert.ok(!/"mk"|"nf"|"intro"/.test(JSON.stringify(v)) && !("from" in v.mkt) && !("to" in v.mkt) && !("days" in v.mkt), "先の日の値動き・期間は、渡さない"); assert.equal(v.co.reduce((x, c) => x + c.held[0] * c.sp, 0), v.players[0].shares);
-      const res = BG.boardAct(s, { ...a, seq: s.seq }, rand, NB); assert.equal(res.stale, false); assert.equal(s.seq, ++seqNo);
+      assert.ok(!/"mk"|"nf"|"intro"|"tell"|"fake"|"T"|"cpu":\{/.test(JSON.stringify(v)) && !("from" in v.mkt) && !("to" in v.mkt) && !("days" in v.mkt), "先の日の値動き・期間は、渡さない"); assert.equal(v.co.reduce((x, c) => x + c.held[0] * c.sp, 0), v.players[0].shares);
+      const res = BG.boardAct(s, { ...a, seq: s.seq }, rand, NB, K.now); assert.equal(res.stale, false); assert.equal(s.seq, ++seqNo);
       for (const [pi, p] of s.players.entries()) { assert.ok(Number.isInteger(p.coins) && p.coins >= 0, `コイン ${p.coins}`); for (const k of Object.values(p.sh)) assert.ok(Number.isInteger(k) && k > 0 && k <= NB.stock.max); assert.equal(BG.boardAssets(s, pi), p.coins + s.sq.reduce((x, q, i) => x + (q.owner === pi ? BG.boardValue(s, i) : 0), 0) + BG.boardShares(s, pi) + BG.boardBonus(s, pi)); }
     }
     assert.equal(s.over, true, `${T}ターンのゲームが、終わる`); assert.ok(s.turn <= T && s.day <= T); const end = BG.boardView(s); assert.equal(end.rank.length, 4); assert.deepEqual([end.mkt.from, end.mkt.days], [20000, s.day]); assert.deepEqual(end.rank.map((x) => x.assets), end.rank.map((x) => BG.boardAssets(s, x.p)));
@@ -811,4 +814,123 @@ test("窓口(screen126): 一覧に、えらべる長さと目標。始めると�
   const long = await api.board.start([], 180); assert.deepEqual([long.turns, long.goal, long.mkt.amp], [180, 80000, 1.5], "値段は80日ぶんしか無い(見本)。それでも、値動きつきで始まる"); assert.equal(long.day, 1);
   const v = api.board.view(g.id); assert.equal(v.turns, 60); assert.deepEqual(v.events, [], "つづきから: 番号で、いまの様子を読める(はじめの日のできごとは、もう出ない)");
   const off = tryApiNow({ cg, lineup: () => rows, asOf: () => t, logos: () => true, on: () => true, seen: () => {}, view: new Map(), rule: () => ({}), app: "/app", board: { on: () => false } }, { now: () => t }); assert.equal(off.list().lens, undefined, "閉じているときは、出さない");
+});
+
+// ---- 出来事マスのミニゲーム(screen130): 売り抜け。だれが止まっても、全員で勝負。順位で、盤のマスか盤の株。コインは、動かない
+const NM = NB.mini, nmMul = (t) => BG.popMul(t, NM.pop), nmDo = (st, m, now, more = {}, C = NB, rand = () => 0) => BG.boardAct(st, { a: "mini", m, seq: st.seq, ...more }, rand, C, now);
+/** 出来事マス(6)に止まって、ミニゲームの入口が出たところまで進める。by: 止まった人(0 = 自分。1 = CPU 1) */
+const nmEntry = (by = 0, C = NB) => { const st = nbNew(C); let ev;
+  if (by === 0) ev = nbGo(st, 4, 2, C, [0, 0]); else { st.players[1].pos = 4; nbGo(st, 0, 1, C); ev = BG.boardAct(st, { a: "pass", seq: st.seq }, seqRand([1, 1, 0, 0]), C, 1e9).events; }
+  assert.deepEqual(ev[ev.length - 1], { t: "mini", ph: "in", kind: "pop", by }); assert.deepEqual(st.wait, { type: "mini", kind: "pop", phase: "entry", by, ...(by === 0 ? { card: true } : {}) }); return st; };
+/** 「あそぶ」を押して、筋書きを、決めたものに置きかえる(はじける時点 T・震え・CPU が売る時点)。返すのは、始まってから s 秒の時刻を出す関数 */
+const nmRun = (st, plan = {}, C = NB) => { const r = nmDo(st, "play", 1e9, {}, C), t0 = 1e9 + NM.readyMs; assert.deepEqual(r.events, [{ t: "mini", ph: "go", kind: "pop", by: st.wait.by, t0 }]); assert.deepEqual(st.wait, { type: "mini", kind: "pop", phase: "run", by: st.mini.by, t0 });
+  Object.assign(st.mini, { T: 5, tell: null, fake: null, cpu: Object.fromEntries(st.players.map((p, i) => [i, null]).filter(([i]) => st.players[i].cpu)) }, plan); return (sec) => t0 + Math.round(sec * 1000); };
+
+test("ミニゲーム: 出来事マスに止まると、決まった割合で始まる。だれが止まっても、全員で勝負。入口は、えらぶまで進まない。自分が止まったときだけ、カードも引ける。切ってあれば、カードだけ", () => {
+  assert.deepEqual([NM.rate, NM.kinds, NM.readyMs, NM.graceMs, NM.tickMs, NM.prize], [0.5, ["pop"], 1000, 150, 200, { first: 3, second: 1, lot: true }]); assert.equal(BG.BOARD_CLASSIC.mini, null, "前の盤には、無い");
+  // 割合: 1000 のうち 500 より小さい目なら、ミニゲーム
+  const hit = (n, C = NB) => { const st = nbNew(C); return [nbGo(st, 4, 2, C, [n, 0]).map((e) => e.t), st.wait && st.wait.type]; };
+  assert.deepEqual(hit(499), [["move", "mini"], "mini"]); assert.ok(hit(500)[0].includes("card") && !hit(500)[0].includes("mini"), "残りは、これまでどおりカード");
+  assert.ok(hit(0, { ...NB, mini: null })[0].includes("card") && !hit(0, { ...NB, mini: null })[0].includes("mini"), "切ってあれば、カードだけ"); assert.ok(hit(0, { ...NB, stock: null })[0].includes("card"), "株の無い盤では、出さない");
+  // 自分が止まった: えらぶまで、進まない
+  let st = nmEntry(0); const seq = st.seq, me = JSON.stringify(st.players);
+  for (const a of ["roll", "pass", "buy", "pick", "trade"]) assert.throws(() => BG.boardAct(st, { a, seq: st.seq }, () => 0, NB, 1e9), (e) => e instanceof BG.BoardError && /ミニゲームの途中/.test(e.message));
+  assert.throws(() => nmDo(st, "sell", 1e9), /はじめてください/); assert.throws(() => nmDo(st, "lot", 1e9, { sq: 1 }), /はじめてください/);
+  let r = nmDo(st, "tick", 1e9 + 3600e3); assert.deepEqual([r.quiet, r.events, st.seq, st.wait.phase, JSON.stringify(st.players)], [true, [], seq, "entry", me], "1時間たっても、入口のまま(時間では、切らない)");
+  r = nmDo(st, "card", 1e9); assert.deepEqual(r.events.slice(0, 2).map((e) => [e.t, e.ph || e.card]), [["mini", "skip"], ["card", "again"]], "カードを引く: これまでどおり"); assert.equal(st.seq, seq + 1); assert.ok(!st.wait || st.wait.type !== "mini"); assert.equal(st.mini, null);
+  // CPU が止まった: かならず遊ぶ(カードは、えらべない)。始めるのは、人
+  st = nmEntry(1); assert.equal(st.cur, 1); assert.throws(() => nmDo(st, "card", 1e9), /はじめてください/); assert.equal(st.wait.phase, "entry");
+  const go = nmRun(st); assert.equal(st.wait.by, 1); assert.equal(BG.boardView(st, NB, go(1)).mini.e, 1);
+  // 途中でスイッチを切った: カードにもどす
+  st = nmEntry(0); r = BG.boardAct(st, { a: "roll", seq: st.seq }, () => 0, { ...NB, mini: null }, 1e9); assert.deepEqual(r.events.slice(0, 2).map((e) => e.t), ["mini", "card"]); assert.equal(st.mini, null);
+});
+
+test("売り抜け: 時計は、サーバーが持つ。押した時点は、届いた時刻の 0.15秒前。はじけたあとは、売れない。高く売った順(はじけた人は、順位なし)。並んだら、止まった人 → 人 → 席の順", () => {
+  assert.deepEqual([0, 3, 5, 7, 9, 20].map(nmMul), [1, 1.29, 1.69, 2.23, 2.89, 3], "倍率 = 1 + 0.045 × 秒^1.7(3倍まで)");
+  let st = nmEntry(0), T = nmRun(st, { T: 5, tell: [3.8, 5], fake: [1.5, 2], cpu: { 1: 4, 2: null, 3: 2 } }); const t0 = T(0), v = (s) => BG.boardView(st, NB, T(s)).mini;
+  assert.deepEqual(v(-0.5), { kind: "pop", t0, e: -0.5, shake: false, pop: false, res: [null, null, null, null] }); assert.deepEqual(BG.boardMini(st, NB, T(-0.5)), v(-0.5));
+  assert.deepEqual([1.4, 1.6, 2.1, 3.7, 3.9].map((s) => v(s).shake), [false, true, false, false, true], "だましの震え(1.5〜2秒)と、本物の震え(3.8秒〜)");
+  assert.deepEqual(v(1.9).res, [null, null, null, null], "この先に売る人は、まだ出さない"); assert.deepEqual(v(2).res, [null, null, null, { m: nmMul(2) }]); assert.deepEqual(v(4.2).res, [null, { m: nmMul(4) }, null, { m: nmMul(2) }]);
+  const seq = st.seq; let r = nmDo(st, "sell", T(-0.2)); assert.deepEqual([r.quiet, st.mini.sold, st.seq], [true, {}, seq], "「よーい」の間は、売れない");
+  r = nmDo(st, "tick", T(1)); assert.deepEqual([r.quiet, r.events, st.seq], [true, [], seq], "様子を見に来ただけなら、番号は進まない");
+  r = nmDo(st, "sell", T(3.15)); assert.deepEqual([r.quiet, st.mini.sold, st.seq], [undefined, { 0: 3 }, seq + 1], "3.15秒に届いた → 3秒に押したことにする"); assert.deepEqual(v(3.2).res[0], { m: 1.29 });
+  r = nmDo(st, "sell", T(3.4)); assert.deepEqual([r.quiet, st.mini.sold, st.seq], [true, { 0: 3 }, seq + 1], "2度押しても、はじめの1回だけ");
+  assert.throws(() => BG.boardAct(st, { a: "roll", seq: st.seq }, () => 0, NB, T(3.5)), /ミニゲームの途中/); assert.throws(() => nmDo(st, "card", T(3.5)), /売るかどうかだけ/); assert.equal(BG.boardAct(st, { a: "mini", m: "sell", seq: seq }, () => 0, NB, T(3.5)).stale, true, "古い番号は、受け付けない");
+  // はじけた直後(猶予の間)は、まだ知らせない(知ってから押しても、間に合わないように)
+  assert.deepEqual([v(5.1).pop, v(5.1).shake], [false, true]); r = nmDo(st, "tick", T(5.1)); assert.equal(r.quiet, true); assert.equal(st.wait.phase, "run");
+  r = nmDo(st, "tick", T(5.15)); assert.deepEqual(r.events[0], { t: "mini", ph: "end", kind: "pop", by: 0, pop: 1.69, res: [1.29, nmMul(4), null, nmMul(2)], order: [1, 0, 3] }); assert.equal(st.seq, seq + 2);
+  assert.deepEqual(r.events.slice(1).map((e) => [e.t, e.p, e.place, e.n]), [["prize", 1, 1, 3]], "1位の CPU は、おまかせで受け取る"); assert.deepEqual(st.wait, { type: "mini", kind: "pop", phase: "pick", by: 0, place: 2, n: 1, lots: [], pop: 1.69, res: [1.29, nmMul(4), null, nmMul(2)], order: [1, 0, 3] });
+  // 猶予: はじけてから 0.15秒より前に届けば、間に合う。すぎていたら、売れない
+  st = nmEntry(0); T = nmRun(st); nmDo(st, "sell", T(5.14)); assert.deepEqual(st.mini.sold, { 0: 4.99 }); assert.equal(st.wait.phase, "run");
+  st = nmEntry(0); T = nmRun(st); r = nmDo(st, "sell", T(5.16)); assert.deepEqual(r.events[0].res, [null, null, null, null]); assert.deepEqual(r.events[0].order, []); assert.ok(!r.events.some((e) => e.t === "prize"), "全員はじけたら、ごほうびは無い"); assert.ok(!st.wait || st.wait.type !== "mini" || st.wait.phase === "entry");
+  // 全員が売ったら、はじけるのを待たずに終わる
+  st = nmEntry(0); T = nmRun(st, { T: 9, cpu: { 1: 1, 2: 1.2, 3: 1.4 } }); r = nmDo(st, "sell", T(2.15)); assert.deepEqual(r.events[0].order, [0, 3, 2, 1]); assert.equal(r.events[0].pop, nmMul(9));
+  // 並んだとき: 止まった人 → 人 → 席の順
+  st = nmEntry(1); T = nmRun(st, { cpu: { 1: 3, 2: 3, 3: null } }); nmDo(st, "sell", T(3.15)); r = nmDo(st, "tick", T(6)); assert.deepEqual(r.events[0].order, [1, 0, 2]);
+  st = nmEntry(0); T = nmRun(st, { cpu: { 1: 3, 2: 3, 3: 3 } }); r = nmDo(st, "sell", T(3.15)); assert.deepEqual(r.events[0].order, [0, 1, 2, 3]);
+});
+
+test("ごほうび: 1位は、空きマス1つか、盤の株 3株。2位は、盤の株 1株。コインは、動かない。CPU と時間切れは、おまかせ。2度押しても、渡すのは1回", () => {
+  // 自分が2位(止まったのは CPU): 株をえらぶ。終わったら、次の人の番
+  let st = nmEntry(1, DUO), T = nmRun(st, { cpu: { 1: 4 } }, DUO); const coins = st.players.map((p) => p.coins), ids = CO(st); nmDo(st, "sell", T(3.15), {}, DUO); let r = nmDo(st, "tick", T(5.2), {}, DUO);
+  const top = ids.map((id) => [id, BG.boardShare(st, id, DUO)]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0][0];
+  assert.deepEqual(r.events[1], { t: "prize", p: 1, place: 1, id: top, symbol: st.sq.find((s) => s.id === top).symbol, n: 3, sp: BG.boardShare(st, top, DUO) }, "マスを持たない CPU の1位は、いちばん株価の高い会社の株"); assert.equal(st.players[1].sh[top], 3);
+  for (const [m, more] of [["lot", { sq: 1 }], ["shares", { co: "nope" }], ["shares", { id: ids[2] }], ["shares", {}], ["sell", {}], ["play", {}]]) assert.throws(() => nmDo(st, m, T(6), more, DUO), /盤のマスか、盤の株を、えらんでください/); assert.equal(st.wait.place, 2);
+  const seq = st.seq; r = nmDo(st, "shares", T(3600), { co: ids[2] }, DUO); assert.deepEqual(r.events[0], { t: "prize", p: 0, place: 2, id: ids[2], symbol: st.sq.find((s) => s.id === ids[2]).symbol, n: 1, sp: BG.boardShare(st, ids[2], DUO) }); assert.deepEqual(st.players[0].sh, { [ids[2]]: 1 });
+  assert.deepEqual([st.wait, st.mini, st.miniLast, st.cur, st.seq], [null, null, "pop", 0, seq + 1], "終わったら、止まった人の番を終えて、次へ"); assert.deepEqual(st.players.map((p) => p.coins), coins, "コインは、動かない");
+  assert.equal(BG.boardAct(st, { a: "mini", m: "shares", co: ids[2], seq }, () => 0, DUO, T(3601)).stale, true); assert.deepEqual(st.players[0].sh, { [ids[2]]: 1 }, "2度押しても、1回だけ");
+  // 自分が1位: 空きマスを1つ(1段で、自分のものになる)
+  st = nmEntry(0, SOLO); T = nmRun(st, {}, SOLO); nmDo(st, "sell", T(3.15), {}, SOLO); r = nmDo(st, "tick", T(5.2), {}, SOLO); const lots = st.sq.map((s, i) => (s.kind === "stock" && s.owner < 0 ? i : -1)).filter((i) => i >= 0);
+  assert.deepEqual(st.wait, { type: "mini", kind: "pop", phase: "pick", by: 0, place: 1, n: 3, lots, pop: 1.69, res: [1.29], order: [0] }); assert.equal(lots.length, 36);
+  for (const sq of [0, 6, 11, -1, 44, 1.5, "7; drop", null]) assert.throws(() => nmDo(st, "lot", T(6), { sq }, SOLO), /盤のマスか、盤の株を、えらんでください/);
+  r = nmDo(st, "lot", T(6), { sq: 7 }, SOLO); assert.deepEqual(r.events[0], { t: "prize", p: 0, place: 1, sq: 7, lv: 1, n: 1, at: [[7, BG.boardToll(st, 7, SOLO)]], sp: BG.boardShare(st, st.sq[7].id, SOLO) }); assert.deepEqual([st.sq[7].owner, st.sq[7].lv, st.players[0].coins], [0, 1, 1600]);
+  // 持てる株の数までしか、もらえない。さいごの1マスをもらえば、制覇
+  st = nmEntry(0, SOLO); T = nmRun(st, {}, SOLO); st.players[0].sh = { [ids[0]]: NB.stock.max - 1 }; for (const i of NB.areas[0].slice(0, 5)) { st.sq[i].owner = 0; st.sq[i].lv = 1; } nmDo(st, "sell", T(3.15), {}, SOLO); nmDo(st, "tick", T(5.2), {}, SOLO);
+  assert.deepEqual(st.wait.lots.filter((i) => NB.areas[0].includes(i)), [7]); const s2 = structuredClone(st); r = nmDo(s2, "shares", T(6), { co: ids[0] }, SOLO); assert.equal(r.events[0].n, 1); assert.equal(s2.players[0].sh[ids[0]], NB.stock.max);
+  r = nmDo(st, "lot", T(6), { sq: 7 }, SOLO); assert.deepEqual(r.events.slice(0, 2).map((e) => [e.t, e.p]), [["prize", 0], ["mono", 0]]); assert.equal(r.events[0].n, 6);
+  // おまかせ: 自分がマスを持つ町の空きマス(多く持つ町から。並べば、大きいマス)。無ければ、自分がマスを持つ会社の株。2位は、いつも株
+  st = nbNew(NB); const own = (pi, list) => list.forEach((i) => { st.sq[i].owner = pi; st.sq[i].lv = 1; }); own(1, [1, 15, 17]);
+  assert.deepEqual(BG.miniAuto(st, 1, 1, NB), { sq: 21 }, "2つ持つ町(15・17)の、いちばん大きい空きマス"); assert.deepEqual(BG.miniAuto(st, 1, 2, NB), { id: st.sq[15].id }); assert.deepEqual(BG.miniAuto(st, 1, 1, { ...NB, mini: { ...NM, prize: { ...NM.prize, lot: false } } }), { id: st.sq[15].id });
+  own(2, [18, 19, 20, 21, 2, 3, 4, 5, 7]); assert.deepEqual(BG.miniAuto(st, 1, 1, NB), { id: st.sq[15].id }, "自分の町に空きマスが無ければ、株"); assert.ok("id" in BG.miniAuto(st, 3, 1, NB), "マスを持たない人は、株");
+  st = nmEntry(0, SOLO); T = nmRun(st, {}, SOLO); st.sq[3].owner = 0; st.sq[3].lv = 1; nmDo(st, "sell", T(3.15), {}, SOLO); nmDo(st, "tick", T(5.2), {}, SOLO); r = nmDo(st, "auto", T(99), {}, SOLO); assert.deepEqual([r.events[0].t, r.events[0].sq], ["prize", 7], "時間切れ(おまかせ)も、同じえらび方");
+});
+
+test("売り抜けの筋書き: 何度回しても、決まりの中。答えになるもの(はじける時点・この先の震え・CPU がいつ売るか)は、画面に渡らない", () => {
+  let seed = 20261211; const rand = (n) => { seed = (seed * 48271) % 2147483647; return seed % n; }, P = NM.pop, N = 1500, c = { tell: 0, late: 0, fake: 0, out: [0, 0, 0, 0] };
+  for (let g = 0; g < N; g++) {
+    const st = nmEntry(g % 2); nmDo(st, "play", 1e9, {}, NB, rand); const G = st.mini, t0 = G.t0;
+    assert.ok(G.T >= P.t0 && G.T <= P.t0 + P.span, `はじける時点 ${G.T}`); if (G.tell) { c.tell++; assert.deepEqual(G.tell, [Math.round(Math.max(0, G.T - P.lead) * 1000) / 1000, G.T]); }
+    if (G.T > P.fakeMin) c.late++; if (G.fake) { c.fake++; assert.ok(G.T > P.fakeMin && G.fake[0] >= P.fakeFrom && G.fake[0] <= G.T - P.fakeGap + 0.001 && Math.abs(G.fake[1] - G.fake[0] - P.fakeLen) < 0.002, JSON.stringify(G)); }
+    for (const [i, at] of Object.entries(G.cpu)) { if (at == null) c.out[i]++; else assert.ok(at > 0 && at < G.T); } assert.deepEqual(Object.keys(G.cpu), ["1", "2", "3"]);
+    for (const s of [-0.5, 0.5, G.T / 2, G.T - 0.01, G.T + 0.1]) { const v = BG.boardView(st, NB, t0 + s * 1000), j = JSON.stringify(v);
+      assert.ok(!/"T"|"tell"|"fake"|"cpu":\{|"sold"/.test(j), "筋書きは、入れない"); assert.deepEqual(Object.keys(v.mini), ["kind", "t0", "e", "shake", "pop", "res"]); assert.equal(v.mini.pop, false);
+      v.mini.res.forEach((x, i) => { if (x) assert.ok(i > 0 && G.cpu[i] <= s && x.m === nmMul(G.cpu[i]), "売ったあとの人だけ、倍率が出る"); }); }
+    assert.deepEqual(BG.boardView(st, NB, t0 + 1000).miniCfg, { readyMs: 1000, pick1Ms: 8000, pick2Ms: 5000, tickMs: 200, first: 3, second: 1, lot: true, pop: { a: 0.045, k: 1.7, max: 3 } }, "画面に渡す決まりは、倍率の式と、持ち時間だけ");
+  }
+  assert.ok(c.tell / N > 0.64 && c.tell / N < 0.76, `本物の震え ${c.tell / N}`); assert.ok(c.fake / c.late > 0.43 && c.fake / c.late < 0.57, `だましの震え ${c.fake / c.late}`);
+  assert.ok(c.out[2] < c.out[3] && c.out[3] < c.out[1], `はじける回数は、慎重(CPU 2)< ふつう(CPU 3)< 強気(CPU 1): ${c.out}`); assert.ok(c.out[1] / N < 0.75 && c.out[2] / N > 0.02);
+});
+
+test("窓口(screen130): ミニゲームの時計は、サーバーが渡す。様子を見に来ただけの返事は、軽い。画面と同じ形の注文で、さいごまで通る。MINI を切ると、カードだけ", async () => {
+  const { cg } = fakeCg(), rows = (await stockFetchFull(cg)).rows.filter((r) => r.ok), q = [], rand = (n) => (q.length ? q.shift() : 0) % n; let t = 1e12, on = true, rate = 1;
+  const api = tryApiNow({ cg, lineup: () => rows, asOf: () => t, logos: () => true, on: () => true, seen: () => {}, view: new Map(), rule: () => ({}), app: "/app", board: { on: () => true, mini: () => on, miniRate: () => rate } }, { rand, now: () => t });
+  const act = (g, a, more = {}) => api.board.act(g.id, { do: "act", id: g.id, a, seq: g.seq, ...more }), land = async () => { let g = await api.board.start([]); q.push(5, 5); g = act(g, "roll"); assert.deepEqual(g.wait.dice, [6, 6]); return act(g, "pick", { i: 0 }); }; // サイコロ 6 で、出来事マス(6)へ
+  assert.equal(api.list().mini, true); let g = await land(); assert.deepEqual(g.wait, { type: "mini", kind: "pop", phase: "entry", by: 0, card: true }); assert.equal(g.mini, null); assert.equal(g.miniCfg.tickMs, 200);
+  // 様子を見に来ただけ: 軽い返事(盤の全部は、送らない)。番号は、進まない
+  let r = act(g, "mini", { m: "tick" }); assert.deepEqual(r, { id: g.id, quiet: true, seq: g.seq, now: t, mini: null, events: [] });
+  g = act(g, "mini", { m: "play" }); assert.deepEqual(g.events, [{ t: "mini", ph: "go", kind: "pop", by: 0, t0: t + 1000 }]); assert.deepEqual([g.now, g.mini.e, g.wait.phase], [t, -1, "run"]);
+  t += 2000; r = act(g, "mini", { m: "tick" }); assert.deepEqual(Object.keys(r), ["id", "quiet", "seq", "now", "mini", "events"]); assert.deepEqual([r.mini.e, r.seq, r.now], [1, g.seq, t], "時計は、サーバーの時刻"); assert.ok(!/"T"|"tell"|"fake"|"cpu"|"sold"/.test(JSON.stringify(r)));
+  assert.deepEqual(r.mini.res, [null, null, null, null]); t += 800; r = act(g, "mini", { m: "tick" }); assert.deepEqual(r.mini.res.map((x) => !!x), [false, true, true, true], "CPU は、震えを見て売った(乱数が 0 の筋書き)"); assert.equal(r.mini.shake, true);
+  // 売る → 全員が売ったので、すぐ終わる。自分が1位: 画面と同じ形(会社は co。id は、ゲームの番号)で、株をえらぶ
+  t += 350; g = act(g, "mini", { m: "sell" }); assert.deepEqual([g.events[0].t, g.events[0].ph, g.events[0].order, g.events[0].res[0]], ["mini", "end", [0, 1, 2, 3], BG.popMul(2)]); assert.deepEqual([g.wait.phase, g.wait.place, g.wait.n], ["pick", 1, 3]); assert.equal(g.mini, null);
+  const co = g.co[1].id, coins = g.players.map((p) => p.coins); r = act(g, "mini", { m: "shares", co }); assert.deepEqual(r.events.slice(0, 2).map((e) => [e.t, e.p, e.place, e.n]), [["prize", 0, 1, 3], ["prize", 1, 2, 1]]); assert.equal(r.co[1].held[0], 3);
+  assert.equal(r.events[0].id, co); assert.equal(act(g, "mini", { m: "shares", co }).stale, true, "2度押しても、1回"); assert.equal(api.board.view(g.id).co[1].held[0], 3); assert.equal(r.players[0].coins, coins[0], "コインは、動かない");
+  // 起きる割合の付けかえ(手元の確かめ用): 0 なら、出ない。決めていなければ、決まりどおり(半分)
+  rate = 0; g = await land(); assert.ok(g.events.some((e) => e.t === "card") && !g.events.some((e) => e.t === "mini")); rate = null; q.length = 0; g = await api.board.start([]); q.push(5, 5); g = act(g, "roll"); q.push(499); g = act(g, "pick", { i: 0 }); assert.equal(g.wait.type, "mini");
+  // スイッチを切る: 一覧に出さない。出来事マスは、カードだけ。入口で止まっていたゲームは、次の操作で、カードにもどる
+  on = false; assert.equal(api.list().mini, undefined); r = act(g, "mini", { m: "play" }); assert.deepEqual(r.events.slice(0, 2).map((e) => e.t), ["mini", "card"]); assert.equal(r.miniCfg, null); rate = 1; g = await land(); assert.ok(g.events.some((e) => e.t === "card") && !g.events.some((e) => e.t === "mini")); assert.equal(g.miniCfg, null);
+  assert.match(read("scripts", "try-core.mjs"), /const r = B\.boardAct\(g\.st, action \|\| \{\}, rand, cfg\(\), t\); if \(r\.quiet\) return \{ id: String\(id\), quiet: true, seq: g\.st\.seq, now: t, mini: B\.boardMini\(g\.st, cfg\(\), t\), events: \[\] \};/);
+  for (const f of ["web.mjs", "try-server.mjs"]) { if (!fs.existsSync(path.join(root, "scripts", f))) continue; const src = read("scripts", f); // 様子を見に来る回(?tick=1)は、全体の回数に入れず、専用の上限で数える。中身が「様子を見る」でなければ、断る
+    assert.match(src, /const tick = p === "\/api\/try\/board" && post && url\.searchParams\.get\("tick"\) === "1";/, f); assert.match(src, /!tick && tooMany\(/, f); assert.match(src, /BOARD\.mini\?\.tickPerMin \|\| BOARD\.perMin/, f); assert.match(src, /if \(tick && !\(body\.a === "mini" && body\.m === "tick"\)\) return reply\(400,/, f); } assert.equal(NM.tickPerMin, 1200);
+  assert.match(read("web", "try.html"), /tyApi\(m === "tick" \? "\/api\/try\/board\?tick=1" : "\/api\/try\/board", true, \{ do: "act", id: BD\.id, a: "mini", m, seq: BD\.seq \}\)/);
 });

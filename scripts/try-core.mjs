@@ -42,7 +42,7 @@ export function tryApi(src, { rand = (n) => randomInt(n), now = () => Date.now()
       src.seen(); if (board && src.board.on()) board.warm(); const nv = night(), lineup = rows().map((r) => { const x = nv ? nv.moves.get(r.id) : null; return x ? { ...r, night: x.move, ...(x.moon ? { moon: true } : {}) } : r; }); // night: 夜の値動き(%)。moon: 月の印
       return { ready: ready(), lineup, market: nv ? nv.market : null, counts: S.rankCounts(new Map(lineup.map((r) => [r.id, r.k]))), pack: C.pack, perDay: C.perDay, logos: src.logos(), asOf: src.asOf(), now: now(), rule: src.rule(), app: src.app,
         league: !!(league && src.league.on()), board: !!(board && src.board.on()), // league・board: 週のリーグ・ボードを開けているか(閉じているときは、ページにタブを出さない)
-        ...(board && src.board.on() ? { lens: board.lens() } : {}), ...(board && src.board.on() && board.replay() ? { replay: true } : {}) }; // replay: ボードで、値動きの早送りを使える(日ごとの値段を、持っている)
+        ...(board && src.board.on() ? { lens: board.lens(), ...(board.mini() ? { mini: true } : {}) } : {}), ...(board && src.board.on() && board.replay() ? { replay: true } : {}) }; // replay: ボードで、値動きの早送りを使える(日ごとの値段を、持っている)
     },
     pull() {
       gate(); src.seen();
@@ -72,7 +72,10 @@ function boardApi(src, { rand, now, C, ready, K = B.BOARD }) {
   const gate = () => { if (!src.on() || !G.on()) throw new TryError("ボードは、いま準備中です。", 404); };
   const tidy = (t) => { for (const [id, g] of games) if (t - g.at > K.ttlMs) games.delete(id); for (const id of [...games.keys()].slice(0, Math.max(0, games.size - K.maxGames + 1))) games.delete(id); };
   const find = (id) => { const g = games.get(String(id || "").slice(0, 40)); if (!g) throw new TryError("このゲームは、もう残っていません。新しく始めてください。", 404); return g; };
-  const out = (id, g, extra) => ({ id, ...B.boardView(g.st, K), ...extra });
+  // ミニゲーム(screen130): 止めるスイッチ(G.mini() が false なら、これまでどおりカードだけ)。G.miniRate(): 手元の確かめ用に、起きる割合を付けかえる(本番では、渡さない)
+  const KOFF = K.mini ? { ...K, mini: null } : K, KR = new Map();
+  const cfg = () => { if (!K.mini) return K; if (G.mini && !G.mini()) return KOFF; const r = G.miniRate ? G.miniRate() : null; if (typeof r !== "number" || !(r >= 0 && r <= 1)) return K; /* 決めていなければ(null)、決まりどおり */ if (!KR.has(r)) KR.set(r, { ...K, mini: { ...K.mini, rate: r } }); return KR.get(r); };
+  const out = (id, g, extra, t = now()) => ({ id, ...B.boardView(g.st, cfg(), t), ...extra });
   const hist = () => (src.hist && (!src.histOn || src.histOn()) ? src.hist : null), enough = (h, rows) => h.have(rows) >= Math.max(1, Math.ceil(rows.length * S.HISTORY.minIds));
   return {
     count: () => games.size,
@@ -95,7 +98,10 @@ function boardApi(src, { rand, now, C, ready, K = B.BOARD }) {
     },
     view(id) { gate(); return out(String(id), find(id), { events: [] }); },
     /** 操作を1つ進める(サイコロ・えらぶ・買う・増資・買い取り・見送る・売る・予想)。2度押しや、古い画面からの操作は、何もしないで、いまの様子を返す */
-    act(id, action) { gate(); const g = find(id); g.at = now(); const r = B.boardAct(g.st, action || {}, rand, K); return out(String(id), g, { events: r.events, ...(r.stale ? { stale: true } : {}) }); },
+    act(id, action) { gate(); const g = find(id), t = now(); g.at = t; const r = B.boardAct(g.st, action || {}, rand, cfg(), t); if (r.quiet) return { id: String(id), quiet: true, seq: g.st.seq, now: t, mini: B.boardMini(g.st, cfg(), t), events: [] }; // 様子を見に来ただけ: 軽い返事(盤の全部は、送らない)
+      return out(String(id), g, { events: r.events, ...(r.stale ? { stale: true } : {}) }, t); },
+    /** ミニゲームが、いま出せるか(止めるスイッチ) */
+    mini: () => !!cfg().mini,
   };
 }
 

@@ -10,6 +10,8 @@
 //   PUBLIC             "1" にすると、外からも開ける(Render などに置くとき)。はじめは、このコンピューターの中からだけ
 //   APP_URL            「ゲームへ」のボタンの行き先(はじめは https://cardlend.io/app)
 //   COINGECKO_BASE     接続先の付けかえ(手元の確かめ用の見本サーバー。ふだんは使わない)
+//   MINI=off           ボードのミニゲームを止める(出来事マスは、カードだけになる)
+//   MINI_RATE          ミニゲームが起きる割合の付けかえ(0〜1。手元の確かめ用。ふだんは使わない)
 //   LEAGUE_GUEST       週のリーグに、ゲスト(このブラウザの印)で出られるようにする。手元で動かすときは、はじめから入(PUBLIC=1 のときは、"1" と書いたときだけ)。
 //                      公開しているサイト(cardlend.io)では、ゲストは無く、ウォレットでログインした人だけが出られる
 //   LEAGUE             "off" にすると、週のリーグを出さない
@@ -66,7 +68,7 @@ function nightWake() { if (NIGHT_ON && lineup.length) night.ensure(lineup).catch
 const LEAGUE_ON = process.env.LEAGUE !== "off", GUEST = process.env.LEAGUE_GUEST === "1" || (!PUBLIC && process.env.LEAGUE_GUEST !== "0"), BOOT_SECRET = randomBytes(32).toString("hex");
 const core = tryApi({ cg, lineup: () => lineup, asOf: () => data.lightAt, logos: () => process.env.LOGOS !== "off", on: () => true, view: new Map(), app: APP_URL,
   seen: () => { seenAt = Date.now(); if (seenAt - data.lightAt >= S.STOCK_DATA.lightMs) tick(); nightWake(); },
-  night, nightOn: () => NIGHT_ON, board: { on: () => process.env.BOARD !== "off" }, hist: histKeeper(cg), histOn: () => process.env.REPLAY !== "off", // 値動きの早送り(screen124): 日ごとの値段は、動いている間だけ覚える
+  night, nightOn: () => NIGHT_ON, board: { on: () => process.env.BOARD !== "off", mini: () => process.env.MINI !== "off", miniRate: () => (process.env.MINI_RATE ? Number(process.env.MINI_RATE) : null) }, hist: histKeeper(cg), histOn: () => process.env.REPLAY !== "off", // 値動きの早送り(screen124): 日ごとの値段は、動いている間だけ覚える
   rule: () => ({ minLiq: S.STOCK_DATA.minLiq, minVol: S.STOCK_DATA.minVol, hour: S.STOCK_DATA.refreshHourJst }),
   price: (id) => { const r = data.rows.find((x) => x.id === id); return r && r.price > 0 ? r.price : 0; },
   league: { on: () => LEAGUE_ON, state: { weeks: {} }, save: () => {}, secret: BOOT_SECRET } });
@@ -100,7 +102,8 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://localhost"), p = url.pathname, post = req.method === "POST", ip = ipOf(req);
     if (p === "/healthz") return reply(200, "ok", "text/plain; charset=utf-8");
     if (p.startsWith("/api/")) {
-      if (tooMany(`a:${ip}`, 120)) return reply(429, json({ error: BUSY }));
+      const tick = p === "/api/try/board" && post && url.searchParams.get("tick") === "1"; // ミニゲームの様子を見に来る回(0.2秒ごと)。全体の回数には入れず、専用の上限で見る(下の窓口)
+      if (!tick && tooMany(`a:${ip}`, 120)) return reply(429, json({ error: BUSY }));
       if (!post && req.method !== "GET") return reply(405, json({ error: "使えない方法です。" }));
       if (post && (!/^application\/json/.test(req.headers["content-type"] || "") || !sameOrigin(req))) return reply(403, json({ error: "この画面からの操作だけを受け付けます。" }));
       const fail = (e, text) => reply(e?.explained ? e.status : 502, json({ error: e?.explained ? e.message : text }));
@@ -108,8 +111,9 @@ const server = http.createServer(async (req, res) => {
       if (p === "/api/try/pull" && post) { if (tooMany(`p:${ip}`, S.TRY.perMin)) return reply(429, json({ error: BUSY })); try { return reply(200, json(core.pull())); } catch (e) { return fail(e, "引けませんでした。少し待ってから、もう一度お試しください。"); } }
       if (p === "/api/try/stock" && !post) { if (tooMany(`k:${ip}`, S.TRY.viewPerMin)) return reply(429, json({ error: BUSY })); try { return reply(200, json(await core.detail(url.searchParams.get("id"), url.searchParams.get("days")))); } catch (e) { return fail(e, "銘柄のデータを読み込めませんでした。少し待ってから、もう一度お試しください。"); } }
       if (p === "/api/try/board" && post) { // ボード: 始める・見る・操作を1つ進める
-        if (tooMany(`b:${ip}`, BOARD.perMin)) return reply(429, json({ error: BUSY }));
+        if (tooMany(tick ? `bt:${ip}` : `b:${ip}`, tick ? BOARD.mini?.tickPerMin || BOARD.perMin : BOARD.perMin)) return reply(429, json({ error: BUSY }));
         let body; try { body = await bodyOf(req, 2000); } catch { return reply(400, json({ error: "読み取れない内容です。" })); }
+        if (tick && !(body.a === "mini" && body.m === "tick")) return reply(400, json({ error: "読み取れない内容です。" })); // 「?tick=1」で来てよいのは、様子を見に来る回だけ
         try { return reply(200, json(body.do === "start" ? await core.board.start(body.cards, body.mode) : body.do === "view" ? core.board.view(body.id) : core.board.act(body.id, body))); } catch (e) { return fail(e, "進められませんでした。少し待ってから、もう一度お試しください。"); }
       }
       if (p === "/api/try/league" && !post) return reply(200, json(core.league.view(guestOf(req, res))));
