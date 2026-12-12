@@ -57,6 +57,7 @@ The US stock market is open about 19% of the week. Tokenized stocks on Solana tr
 A board game for four players (you and three CPUs in this version), played on a full-screen map with the cards you pulled.
 
 - **The map is a tall figure eight of 44 squares**: 36 stock squares, 4 exchange stops and 4 Event squares. Start is the middle of the eight, so you pass it twice per lap, and each pass counts (salary, level-up, and the win check).
+- **Each company town is its own island.** The six towns are six islands joined by wooden bridges, laid out as a tall figure eight around the Start plaza in the middle. An island's look follows the company's industry: a chip island, a rocket island, a vault mountain, a test-track island, a campus, a warehouse port and so on (13 kinds), with a landmark in the middle and the town's squares around it. A sign on each island shows the token icon, the ticker and the island's name. Owning most or all of a town tints the island's shoreline in the owner's colour. All island art is original and drawn in the page itself: no company logos, no real buildings, no copies of other maps.
 - **Six company towns.** The 36 stock squares form six towns of six squares in a row, and every square of a town is the same company. The companies you bring cards for become the towns, and the rest are drawn at random. Within a town the price, toll and value rise as you go deeper (x0.8 to x1.2); the last square is the head office. Own 3 squares of a town and its tolls become x1.5, 4 or 5 makes them x2, and all 6 completes the town: x3 tolls, plus 600 added to your total assets while you hold it.
 - **Every stock square starts as an empty grey lot.** Buy it and that company's building goes up on it: a car factory, a chip plant, a tech campus, a warehouse, a vault tower and so on. The buildings are original drawings by industry, with no company logos. The ground takes the owner's color, and each upgrade makes the building bigger.
 - **Every turn you roll two dice and choose which one to move by.** Tap a die to preview where it lands. Whoever is alone in last place rolls three.
@@ -127,7 +128,8 @@ CARDLEND (the game) existed before the hackathon. **Stock Cards is a new, separa
 - the Board (a four-player board game on a full-screen map, whose prices, tolls and event cards follow each stock's 24-hour move),
 - the Board's market replay (every turn is one real trading day from a hidden past period; squares re-price by the real daily moves, and you can sell or call a stock up or down),
 - buildings and areas on the Board (empty lots turn into company buildings that grow with upgrades; three squares in an area power up, four complete it for a bonus), and a longer 30-turn game,
-- three real-time mini-games on the Board's Event squares (Sell at the Top, Ride the Wave, Quick-Press Auction), with a server-held clock and board-only prizes.
+- three real-time mini-games on the Board's Event squares (Sell at the Top, Ride the Wave, Quick-Press Auction), with a server-held clock and board-only prizes,
+- the island map (each company town is an island themed by its industry; original art drawn in the page).
 
 None of the game's other code is here.
 
