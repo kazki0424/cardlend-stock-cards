@@ -97,12 +97,125 @@ function boardApi(src, { rand, now, C, ready, K = B.BOARD }) {
       const t = now(); tidy(t); const id = randomBytes(12).toString("base64url"), g = { st: B.boardNew(rows, (Array.isArray(cards) ? cards : []).slice(0, 20), rand, K, win, T), at: t };
       games.set(id, g); return out(id, g, { events: g.st.intro.splice(0) });
     },
+    room: K.room ? roomApi({ src, G, rand, now, C, ready, K: KOFF, gate, hist, enough }) : null, // 通信対戦(screen134)。ミニゲームは、出さない
     view(id) { gate(); return out(String(id), find(id), { events: [] }); },
     /** 操作を1つ進める(サイコロ・えらぶ・買う・増資・買い取り・見送る・売る・予想)。2度押しや、古い画面からの操作は、何もしないで、いまの様子を返す */
     act(id, action) { gate(); const g = find(id), t = now(); g.at = t; const r = B.boardAct(g.st, action || {}, rand, cfg(), t); if (r.quiet) return { id: String(id), quiet: true, seq: g.st.seq, now: t, mini: B.boardMini(g.st, cfg(), t), events: [] }; // 様子を見に来ただけ: 軽い返事(盤の全部は、送らない)
       return out(String(id), g, { events: r.events, ...(r.stale ? { stale: true } : {}) }, t); },
     /** ミニゲームが、いま出せるか(止めるスイッチ) */
     mini: () => !!(cfg().mini && cfg().mini.kinds.length),
+  };
+}
+
+/**
+ * 通信対戦の部屋(screen134)。4人まで。合言葉で、友だちを呼ぶ。空いた席は、CPU。持ち時間を過ぎた番は、おまかせ。試合は、だれでも見られる(見るだけ)。
+ * 部屋は、動いている間だけ覚える(記録は、書かない。ポイントも、動かさない)。me: { id: だれ(ウォレット), name: 画面に出す名前(ウォレットの頭と末尾) }。席にすわれるのは、me のある人(ログインした人)だけ。
+ * 合言葉(code)を知っている人だけが、席にすわれる。見るための番号(w)は、合言葉とは別のもの(w からは、合言葉は分からない)。
+ * 番を進めるのは、その席の人だけ。時間切れ・るす番は、だれかが様子を見に来たときに、サーバーが進める(だれも見ていなければ、止まったまま)
+ */
+function roomApi({ src, G, rand, now, C, ready, K, gate, hist, enough }) {
+  const R = K.room, rooms = new Map(), byW = new Map(), ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", PIC = /^\/nft\/img\/[a-z0-9_-]{1,40}\.png$/i;
+  const open = () => { gate(); if (G.room && !G.room()) throw new TryError("通信対戦は、いま準備中です。", 404); };
+  const need = (me) => { if (!me || !me.id) throw new TryError("通信対戦で遊ぶには、ログインが要ります。", 401); };
+  const codeOf = (c) => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, R.codeLen);
+  const find = (q) => { const r = q && q.w != null && q.code == null ? byW.get(String(q.w).slice(0, 24)) : rooms.get(codeOf(q && q.code)); if (!r) throw new TryError("その部屋は、見つかりません。", 404); return r; };
+  const drop = (r) => { rooms.delete(r.code); byW.delete(r.w); };
+  const tidy = (t) => { for (const r of [...rooms.values()]) if (t - r.at > R.ttlMs) drop(r); };
+  const seatOf = (r, me) => (me && me.id ? r.seats.findIndex((s) => s && s.id === me.id) : -1);
+  const push = (r, ev) => { for (const e of ev) r.log.push(e); r.n += ev.length; if (r.log.length > R.logKeep) r.log.splice(0, r.log.length - R.logKeep); };
+  const key = (st) => `${st.turn}:${st.cur}`;
+  const away = (r, i, on) => { r.seats[i].away = on; r.g.st.players[i].cpu = on; r.rev++; };
+  const auto = (r, t) => { const k = key(r.g.st); for (let n = 0; n < 12 && !r.g.st.over && key(r.g.st) === k && !r.g.st.players[r.g.st.cur].cpu; n++) push(r, B.boardAuto(r.g.st, rand, K, t).events); }; // いまの番(人)を、おまかせで終える
+  /** 時間で進むものを、進める: 時間切れの番は、おまかせ。つづけて切れた席・画面から、はなれた席は、るす番(CPU が代わる)。人がだれもいなくなったら、止めておく */
+  function settle(r, t) {
+    if (r.phase !== "play") return; const st = r.g.st;
+    for (let guard = 0; guard < 40 && !st.over; guard++) {
+      if (r.seats.every((s) => !s || s.away)) break; // 人が、だれもいない: 止めておく(もどってきたら、つづき)
+      const i = st.cur, s = r.seats[i], p = st.players[i];
+      if (p.cpu) { if (st.wait) break; push(r, B.boardAuto(st, rand, K, t).events); continue; } // るす番の席の番
+      if (r.turn !== key(st)) { r.turn = key(st); r.due = t + R.turnMs; r.rev++; if (t - s.seen > R.goneMs) { away(r, i, true); continue; } }
+      if (t < r.due) break;
+      auto(r, t); if (++s.miss >= R.miss) away(r, i, true); // 時間切れ
+    }
+    if (st.over) { r.phase = "over"; r.rev++; }
+  }
+  const eyes = (r, t) => { let n = 0; for (const [id, at] of r.eyes) if (t - at > R.eyeMs) r.eyes.delete(id); else n++; return n; };
+  const seats = (r) => r.seats.map((s) => (s ? { name: s.name, ...(s.pawn ? { pawn: s.pawn } : {}), ...(s.away ? { away: true } : {}) } : null));
+  /** 画面に渡す形。席の人には、その人の目で見た盤。見るだけの人には、0番の席の目で見た盤(操作は、できない)。合言葉は、席の人と、合言葉で開いた人にだけ返す */
+  function view(r, me, q, t) {
+    const i = seatOf(r, me), st = r.g && r.g.st; const v = q && typeof q.v === "string" ? q.v.slice(0, 20) : ""; if (i >= 0) r.seats[i].seen = t; else if (v && (r.eyes.has(v) || r.eyes.size < R.eyes)) r.eyes.set(v, t);
+    settle(r, t);
+    const room = { w: r.w, ...(i >= 0 || (q && q.code != null) ? { code: r.code } : {}), phase: r.phase, me: i, rev: r.rev, n: r.n, mode: r.mode, seats: seats(r), eyes: eyes(r, t), ...(r.phase === "play" ? { due: r.due } : {}) };
+    if (!st) return { room, now: t };
+    const since = Number(q && q.since), first = r.n - r.log.length;
+    if (q && Number(q.rev) === r.rev && since === r.n && Number(q.seq) === st.seq) return { quiet: true, room: { phase: r.phase, me: i, rev: r.rev, n: r.n, eyes: room.eyes, ...(r.phase === "play" ? { due: r.due } : {}) }, now: t }; // 変わりなし: 軽い返事
+    const ok = Number.isInteger(since) && since >= first && since <= r.n && r.n - since <= R.behind;
+    return { ...B.boardView(st, K, t, i), room, events: ok ? r.log.slice(since - first) : [], ...(ok ? {} : { reset: true }) }; // reset: 遅れすぎた画面・はじめて開いた画面は、いまの盤だけ(できごとの演出は、なし)
+  }
+  const mine = (q) => ({ cards: (Array.isArray(q && q.cards) ? q.cards : []).slice(0, 20).map((x) => String(x).slice(0, 80)), pawn: q && typeof q.pawn === "string" && PIC.test(q.pawn) ? q.pawn : null });
+  /** ほかの部屋の席を、空ける(ひとりが、同時にすわれる部屋は1つ)。始まる前の部屋は、席を立つ。試合中の部屋は、るす番にする */
+  function quit(me, keep, t) {
+    for (const r of [...rooms.values()]) { if (r === keep) continue; const i = seatOf(r, me); if (i < 0) continue;
+      if (r.phase === "lobby") { if (r.busy) continue; r.seats.splice(i, 1); r.seats.push(null); r.rev++; if (!r.seats[0]) drop(r); }
+      else if (r.phase === "play" && !r.seats[i].away) { if (r.g.st.cur === i) auto(r, t); away(r, i, true); settle(r, t); } }
+  }
+  return {
+    count: () => rooms.size,
+    on: () => !G.room || !!G.room(),
+    /** 部屋を作る(作った人が、0番の席)。mode: 長さ(ターン数)。cards: 持ちこむカード。pawn: コマの絵(呼ぶ側で、その人のものと確かめた絵の場所) */
+    create(me, q) {
+      open(); need(me); src.seen(); if (!ready()) throw new TryError("株のデータを取れていないため、いまは始められません。少し待ってから、もう一度お試しください。", 503);
+      const t = now(); tidy(t); quit(me, null, t); if (rooms.size >= R.max) throw new TryError("部屋が、いっぱいです。少し待ってから、もう一度お試しください。", 503);
+      const lens = Object.keys(K.lengths || {}).map(Number), T = lens.includes(Number(q && q.mode)) ? Number(q.mode) : K.turns;
+      let code = ""; do { code = Array.from({ length: R.codeLen }, () => ABC[rand(ABC.length)]).join(""); } while (rooms.has(code));
+      const r = { code, w: randomBytes(9).toString("base64url"), phase: "lobby", mode: T, seats: [{ id: me.id, name: String(me.name || "").slice(0, 24), ...mine(q), away: false, miss: 0, seen: t }, null, null, null].slice(0, K.players), g: null, log: [], n: 0, rev: 1, due: 0, turn: "", at: t, eyes: new Map(), busy: false };
+      rooms.set(code, r); byW.set(r.w, r); return view(r, me, { code }, t);
+    },
+    /** 席にすわる(始まる前だけ。合言葉が要る)。もう すわっていれば、カードとコマを入れかえるだけ */
+    sit(me, q) {
+      open(); need(me); const r = find({ code: q && q.code }), t = now(); let i = seatOf(r, me);
+      if (r.phase !== "lobby" || r.busy) { if (i >= 0) return view(r, me, { code: r.code }, t); throw new TryError("この試合は、もう始まっています。見ることは、できます。", 409); }
+      if (i < 0) { i = r.seats.indexOf(null); if (i < 0) throw new TryError("席が、いっぱいです。見ることは、できます。", 409); quit(me, r, t); r.seats[i] = { id: me.id, name: String(me.name || "").slice(0, 24), away: false, miss: 0, seen: t }; }
+      Object.assign(r.seats[i], mine(q)); r.at = t; r.rev++; return view(r, me, { code: r.code }, t);
+    },
+    /** 席を立つ。始まる前: 席が空く(作った人が立ったら、つぎの人が、作った人の代わり。だれもいなくなったら、部屋は消える)。試合中: るす番(CPU が代わる。もどれる) */
+    leave(me, q) {
+      open(); need(me); const r = find(q), t = now(), i = seatOf(r, me); if (i < 0) return view(r, me, q, t);
+      if (r.phase === "lobby") { if (r.busy) return view(r, me, q, t); r.seats.splice(i, 1); r.seats.push(null); r.rev++; if (!r.seats[0]) { drop(r); return { gone: true, now: t }; } }
+      else if (r.phase === "play" && !r.seats[i].away) { if (r.g.st.cur === i) auto(r, t); away(r, i, true); }
+      return view(r, me, q, t);
+    },
+    /** るす番から、もどる */
+    back(me, q) { open(); need(me); const r = find(q), t = now(), i = seatOf(r, me); if (i >= 0 && r.phase === "play" && r.seats[i].away) { r.seats[i].miss = 0; r.seats[i].seen = t; away(r, i, false); } r.at = t; return view(r, me, q, t); },
+    /** 試合を始める(作った人だけ)。空いた席は、CPU。2度押しても、始まるのは1回 */
+    async start(me, q) {
+      open(); need(me); const r = find(q); if (seatOf(r, me) !== 0) throw new TryError("始められるのは、部屋を作った人だけです。", 403);
+      if (r.phase !== "lobby" || r.busy) return view(r, me, q, now());
+      if (!ready()) throw new TryError("株のデータを取れていないため、いまは始められません。少し待ってから、もう一度お試しください。", 503);
+      r.busy = true;
+      try {
+        src.seen(); const rows = S.tryRows(src.lineup(), src.logos(), C), h = hist(), lens = Object.keys(K.lengths || {}).map(Number).sort((a, b) => b - a), T = r.mode; let win = null;
+        if (h) { if (!enough(h, src.lineup())) await Promise.race([h.ensure(src.lineup()), new Promise((res) => setTimeout(res, S.HISTORY.waitMs))]).catch(() => {}); for (const n of [T, ...lens.filter((x) => x < T)]) { win = h.window(rows.map((x) => x.id), n, rand); if (win) break; } }
+        const t = now(), st = B.boardNew(rows, [], rand, K, win, T, r.seats.map((s) => (s ? { name: `@${s.name}`, cards: s.cards } : null)));
+        r.g = { st }; r.log = []; r.n = 0; push(r, st.intro.splice(0)); r.phase = "play"; r.turn = ""; r.at = t; r.rev++; for (const s of r.seats) if (s) { s.away = false; s.miss = 0; }
+        return view(r, me, q, t);
+      } finally { r.busy = false; }
+    },
+    /** 操作を1つ進める(自分の番だけ)。自分の番でないとき・古い画面からの操作は、何もしないで、いまの様子を返す */
+    act(me, q) {
+      open(); need(me); const r = find(q), t = now(), i = seatOf(r, me); if (i < 0) throw new TryError("この部屋の席に、すわっていません。", 403);
+      r.at = t; r.seats[i].seen = t; settle(r, t); const st = r.g && r.g.st;
+      if (r.phase !== "play" || st.cur !== i || st.players[i].cpu) return { ...view(r, me, q, t), stale: true };
+      const res = B.boardAct(st, q || {}, rand, K, t); if (res.stale) return { ...view(r, me, q, t), stale: true };
+      push(r, res.events); r.seats[i].miss = 0; return view(r, me, q, t);
+    },
+    /** もう一度(作った人だけ。おしまいのあと)。同じ部屋・同じ席で、始める前にもどる */
+    again(me, q) { open(); need(me); const r = find(q), t = now(); if (seatOf(r, me) !== 0) throw new TryError("始められるのは、部屋を作った人だけです。", 403); if (r.phase === "over") { r.phase = "lobby"; r.g = null; r.log = []; r.n = 0; r.turn = ""; r.rev++; r.at = t; r.seats[0].away = false; const keep = r.seats.filter((s) => s && !s.away); /* るす番のままの人の席は、空ける */ for (const s of keep) s.miss = 0; r.seats = [...keep, null, null, null, null].slice(0, K.players); } return view(r, me, q, t); },
+    /** 様子を見る(だれでも)。q: { code か w, since: 受け取ったできごとの数, seq・rev: 手元の番号, v: 見ている人の印(でたらめな文字) } */
+    view(me, q) { open(); const r = find(q), t = now(); if (seatOf(r, me) >= 0) r.at = t; return view(r, me, q, t); },
+    /** 観戦できる試合の一覧(試合中の部屋。新しい順)。合言葉は、入れない */
+    list() { open(); if (G.roomList && !G.roomList()) return { rooms: [] }; const t = now(); tidy(t);
+      return { rooms: [...rooms.values()].filter((r) => r.phase === "play").sort((a, b) => b.at - a.at).slice(0, R.list).map((r) => ({ w: r.w, turn: r.g.st.turn, turns: r.g.st.turns, eyes: eyes(r, t), seats: r.g.st.players.map((p, i) => ({ name: p.name, cpu: !r.seats[i], ...(r.seats[i] && r.seats[i].pawn ? { pawn: r.seats[i].pawn } : {}) })) })), now: t }; },
   };
 }
 

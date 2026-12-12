@@ -216,6 +216,68 @@ button.gc-t{color:var(--ink);padding:0;cursor:pointer;width:100%}
 .bd-hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.bd-hand .gc-mini{min-height:58px;font-size:10px}.bd-hand .gc-mini small{font-size:9px;font-weight:900}
 .bd-loan{display:grid;place-content:center;min-height:58px;border:2px dashed var(--line2);border-radius:10px;background:var(--wash);color:var(--sub);font-size:9.5px;font-weight:900;text-align:center;line-height:1.3}
 .bd-pws{display:flex;gap:10px;overflow-x:auto;padding:4px 3px 8px}.bd-pwb{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:18px;border:2px solid var(--ink);background:#fff;padding:0;cursor:pointer;overflow:hidden}.bd-pwb .av{width:52px;height:52px}.bd-pwb .av.pic{width:44px;height:58px;border-radius:13px;background-size:auto 100%;background-position:50% 50%}.bd-pwb[aria-pressed="true"]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--label)}
+/* 取引所の窓(screen135): 地図の上の、下から出る窓。うしろに、地図が見える。えらんだ会社の町は、マスが光って、名札が立つ */
+.bxs{pointer-events:auto;grid-template-rows:auto auto minmax(0,1fr) auto;gap:6px;max-height:min(46vh,400px);max-height:min(46dvh,400px);border:3px solid var(--ink);border-top:5px solid var(--label);border-radius:20px;background:#fff;padding:9px 10px 10px;box-shadow:0 5px 0 var(--ink)}
+.bxs-h{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+.bxs h3{margin:0;font-size:16px;font-weight:900;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.bxs h3>svg{width:24px;height:24px}
+.bxs .bx-top{display:flex;gap:6px}
+.bxs .bx-top>div{display:flex;align-items:baseline;gap:5px;padding:3px 8px;border-width:2px;border-radius:10px;font-size:10.5px;white-space:nowrap}
+.bxs .bx-top b{font-size:15px}
+.bxs .bx-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;grid-auto-rows:max-content;align-content:start;padding:3px 3px 5px}
+.bxs .bx-r.on{box-shadow:0 0 0 2.5px var(--label)}
+.bxs .ty-nt{margin:2px 0 0;text-align:left}
+.bxs .bs-acts button{min-height:50px}
+.bt.spot{z-index:4;animation:btSpot .55s ease-in-out infinite alternate}
+@keyframes btSpot{from{box-shadow:0 5px 0 var(--ink),0 0 0 5px #fff,0 0 0 10px var(--label)}to{box-shadow:0 5px 0 var(--ink),0 0 0 9px #fff,0 0 0 15px var(--label)}}
+.bw-pin{position:absolute;z-index:70;display:grid;justify-items:center;transform:translate(-50%,-100%);pointer-events:none;animation:bwPin .5s ease-in-out infinite alternate}
+.bw-pin[hidden]{display:none}
+.bw-pin b{display:inline-flex;align-items:center;gap:8px;border:5px solid var(--ink);border-radius:999px;background:#fff;padding:8px 20px 8px 10px;font:900 40px/1 var(--num);box-shadow:0 7px 0 var(--ink);white-space:nowrap}
+.bw-pin .gc-ml{width:48px;height:48px;flex:none}
+.bw-pin i{width:0;height:0;margin-top:8px;border:22px solid transparent;border-top:30px solid var(--label);border-bottom:0;filter:drop-shadow(0 4px 0 var(--ink))}
+@keyframes bwPin{from{transform:translate(-50%,-100%)}to{transform:translate(-50%,calc(-100% - 16px))}}
+.bs.calm .bt.spot,.bs.calm .bw-pin{animation:none}
+.bs.calm .bt.spot{box-shadow:0 5px 0 var(--ink),0 0 0 7px #fff,0 0 0 13px var(--label)}
+.bd-info .bx-h{font:inherit;font-weight:900}
+/* 通信対戦(screen134): 部屋(合言葉・席)・入口・いまの試合・持ち時間・るす番・観戦 */
+.rm,.rm-list{--p1:#FFD21F;--p2:#3E8BFF;--p3:#2DBE6C;--p4:#FF6AC1}
+.rm .ty-h2 small{margin-left:8px;font-size:11px;font-weight:900;color:var(--sub)}
+.rm-code{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:8px 8px 8px 14px;box-shadow:0 4px 0 var(--ink);font-size:12px;font-weight:900}
+.rm-code{margin-bottom:4px}
+.rm-code b{font:900 26px/1 var(--num);letter-spacing:.12em;user-select:all;-webkit-user-select:all}
+.rm-code .gc-b{min-height:44px;padding:0 12px;font-size:12px}
+.rm-seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rm-s{display:grid;justify-items:center;align-content:start;gap:3px;min-width:0;min-height:92px;padding:8px 2px 9px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;box-shadow:inset 0 -6px 0 var(--pc);font:900 10.5px/1.2 var(--num);text-align:center}
+.rm-s .av{width:40px;height:40px}
+.rm-s .av.pic{width:34px;height:44px;border-radius:10px;background-size:auto 100%;background-position:50% 50%}
+.rm-s span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm-s small{font-size:9.5px;color:var(--sub)}
+.rm-s.e{border-style:dashed;background:var(--wash);box-shadow:none;color:var(--sub)}
+.rm-s.e .av{opacity:.4}
+.rm-s.me{outline:3px solid var(--label);outline-offset:2px}
+.rm-in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.rm-in input{min-width:0;height:50px;border:2.5px solid var(--ink);border-radius:14px;padding:0 14px;font:900 20px/1 var(--num);letter-spacing:.12em;text-transform:uppercase;background:#fff;color:var(--ink)}
+.rm-in input::placeholder{font-size:14px;letter-spacing:0;color:var(--sub)}
+.rm-in .gc-b{min-width:84px}
+.rm-list{display:grid;gap:6px}
+.rm-list button{display:grid;grid-template-columns:repeat(4,26px) minmax(0,1fr) auto;align-items:center;gap:5px;min-height:50px;padding:5px 8px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:900 12px/1.2 var(--num);cursor:pointer;text-align:left}
+.rm-list .av{width:26px;height:26px}
+.rm-list .av.pic{width:22px;height:28px;border-radius:7px;background-size:auto 100%;background-position:50% 50%}
+.rm-list button>span{padding-left:4px;white-space:nowrap}
+.rm-list b{border:2px solid var(--ink);border-radius:999px;padding:5px 12px;background:var(--label);color:#fff}
+.rm-t{flex:none;min-width:54px;height:36px;display:inline-grid;place-items:center;padding:0 8px;border:2.5px solid var(--ink);border-radius:999px;background:var(--pc,#fff);color:var(--ink);font:900 13px/1 var(--num);box-shadow:0 3px 0 var(--ink)}
+.rm-t[hidden]{display:none}
+.rm-t.low{background:#E5484D;color:#fff}
+.rm-bar{grid-column:2;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;pointer-events:none}
+.rm-bar>*{pointer-events:auto}
+.rm-eb{flex:none;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 9px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:900 13px/1 var(--num);box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.rm-eb svg{width:19px;height:19px;flex:none}
+.bs-p .rm-z{position:absolute;left:-3px;top:-8px;z-index:1;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font:900 8.5px/1 var(--num);font-style:normal;padding:2px 5px;white-space:nowrap}
+.bs-p .rm-z.me{background:var(--label)}
+.rm-aw{display:grid;gap:6px;justify-items:center;font-weight:900;font-size:13px;pointer-events:auto}
+.rm-aw>span,.bs-bot .rm-wt{justify-self:center;border:2.5px solid var(--ink);border-radius:999px;background:#fff;padding:5px 12px}
+.rm-wt{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:0;font-weight:900;font-size:13px}
+.rm-wt svg{width:20px;height:20px}
 .bd-rule{display:grid;gap:7px;margin:12px 0;padding:0;list-style:none}.bd-rule li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;align-items:start;font-size:13px;line-height:1.5;font-weight:700}.bd-rule li>i{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:900 11px/1 var(--num);font-style:normal;background:#fff}
 .bd-bust,.bd-win{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:900;margin-left:6px;line-height:1.5}.bd-win{background:var(--label)}
 /* 顔(av): 持っているキャラクターの絵か、色ちがいのマスコット */
@@ -653,7 +715,7 @@ const TY_TIER = ["", "n", "r", "sr", "lend", "real"]; // 色の段(1〜5)→ 色
 const TY_KEY = "cardlend_try_v1", TY_MAX = 60;
 let G = null, tyErr = "", tyBusy = false;
 // 週のリーグ(screen120)。LG: /api/try/league の答え。lgSel: えらんでいるカード(銘柄の ID)。tyTab: いま見ているタブ
-const tyHashTab = () => (location.hash === "#league" ? "league" : location.hash === "#board" ? "board" : "pack");
+const tyHashTab = () => (location.hash === "#league" ? "league" : location.hash === "#board" || /^#(room|watch)=/.test(location.hash) ? "board" : "pack");
 let LG = null, lgErr = "", lgSel = [], lgBusy = false, lgAll = false, tyTab = tyHashTab();
 /** 本体のゲームでログインしていれば、その印(同じサイトの中に入っている)。週のリーグに出るときだけ使う。無ければ、ログインしていない */
 const tySession = () => { try { return localStorage.getItem("cardlend_session") || ""; } catch { return ""; } };
@@ -670,7 +732,7 @@ const tyMove = (p0, price) => (p0 > 0 && price > 0 ? Math.round((price / p0 - 1)
 const tyPctText = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}%`;
 const tyBars = (k) => gsBars(k);
 async function tyApi(path, post, data) {
-  const ses = path.startsWith("/api/try/league") || path === "/api/try/pawns" ? tySession() : "", auth = ses ? { authorization: `Bearer ${ses}` } : {}; // ログインの印を付けるのは、週のリーグと、コマの絵の窓口だけ
+  const ses = path.startsWith("/api/try/league") || path === "/api/try/pawns" || path.startsWith("/api/try/room") ? tySession() : "", auth = ses ? { authorization: `Bearer ${ses}` } : {}; // ログインの印を付けるのは、週のリーグ・コマの絵・通信対戦の部屋の窓口だけ
   const r = await fetch(path, post ? { method: "POST", headers: { "content-type": "application/json", ...auth }, body: JSON.stringify(data || {}) } : { headers: { accept: "application/json", ...auth } });
   let j = null; try { j = await r.json(); } catch {}
   if (!r.ok) { const e = new Error((j && j.error) || "読み込みに失敗しました。少し待ってから、もう一度お試しください。"); e.status = r.status; throw e; }
@@ -961,9 +1023,12 @@ const BD_LEN = "cardlend_board_len", BD_LN = { 30: "半年", 60: "1年", 120: "2
 /** えらんでいる長さ(ターン数)。前にえらんだものを、このブラウザが覚えている */
 const bdLen = () => { const l = Object.keys((G && G.lens) || {}).map(Number); if (!bdLenSel) { try { bdLenSel = Number(localStorage.getItem(BD_LEN)) || 0; } catch {} } return l.includes(bdLenSel) ? bdLenSel : l[0] || 30; };
 let BD = null, bdBusy = false, bdErr = "", bdAnim = false, bdMsg = "";
+// 通信対戦(screen134): RM は、いま開いている部屋(無ければ null)。bdMe: 自分の席(ひとりで遊ぶときは 0。見るだけなら −1)。bdMv: だれの目で見るか。bdMine: いま、自分が操作する番か
+let RM = null;
+const bdMe = () => (RM ? RM.me : 0), bdMv = () => Math.max(0, bdMe()), bdMine = () => !!BD && BD.cur === bdMe() && !BD.players[BD.cur].cpu;
 const BS = { el: null, world: null, cam: null, top: null, bot: null, ov: null, tiles: [], pawns: [], areas: [], x: BD_W / 2, y: BD_H / 2, s: 0.5, wide: false, sel: -1, aim: -1, walk: -1, fast: false, drag: null, skip: 0 };
 const bdSleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const bdName = (n) => BD_NAME[n] || "CPU";
+const bdName = (n) => BD_NAME[n] || (n && n[0] === "@" ? (RM && RM.me >= 0 && BD && BD.players[RM.me] && BD.players[RM.me].name === n ? BD_NAME.you : esc(n.slice(1))) : "CPU"); // 通信対戦の人の名前は、ウォレットの頭と末尾(自分は「あなた」)
 const bdDie = (n, cls = "") => `<span class="bd-dice${cls ? ` ${cls}` : ""}" role="img" aria-label="${n}" translate="no">${Array.from({ length: 9 }, (_, i) => `<i${(BD_PIPS[n] || []).includes(i) ? ` class="on"` : ""}></i>`).join("")}</span>`;
 /** 色ちがいのマスコット(i: 0 = あなた・1〜3 = CPU)。絵は、このページの中でかく */
 const bdFace = (i) => `<svg viewBox="0 0 64 64" aria-hidden="true">${[`<path d="M32 13c0-5 3-8 7-8" fill="none" stroke="#16181D" stroke-width="3" stroke-linecap="round"/>`, `<path d="M32 12V6" stroke="#16181D" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="5" r="3.5" fill="#fff" stroke="#16181D" stroke-width="2.5"/>`, `<path d="M32 13c0-6 6-9 11-8-1 6-5 9-11 8z" fill="#8BE28B" stroke="#16181D" stroke-width="2.5" stroke-linejoin="round"/>`, `<path d="M21 15l-8-8 1 13zM43 15l8-8-1 13z" fill="#FF6AC1" stroke="#16181D" stroke-width="2.5" stroke-linejoin="round"/>`][i] || ""}<rect x="10" y="12" width="44" height="44" rx="${[20, 12, 22, 17][i] || 16}" fill="${BD_COL[i] || "#ccc"}" stroke="#16181D" stroke-width="3"/><circle cx="24" cy="31" r="5.5" fill="#fff" stroke="#16181D" stroke-width="2.5"/><circle cx="40" cy="31" r="5.5" fill="#fff" stroke="#16181D" stroke-width="2.5"/><circle cx="25" cy="32" r="2.2" fill="#16181D"/><circle cx="41" cy="32" r="2.2" fill="#16181D"/>${[`<path d="M26 43q6 6 12 0" fill="none" stroke="#16181D" stroke-width="3" stroke-linecap="round"/>`, `<path d="M25 44h14" stroke="#16181D" stroke-width="3" stroke-linecap="round"/>`, `<circle cx="32" cy="44" r="3.5" fill="#16181D"/>`, `<path d="M25 42q7 8 14 0z" fill="#fff" stroke="#16181D" stroke-width="2.5" stroke-linejoin="round"/>`][i] || ""}</svg>`;
@@ -978,8 +1043,8 @@ async function pwLoad() {
   if (PW.length) { pwSprite(); if (tyTab === "board" && !dlg.open) render(); bsSync(); }
 }
 /** えらんだキャラクターの絵から、背景(はしの色)を抜いて、体だけの絵にする(地図の上に立たせるため)。できないときは、わくつきの絵のまま */
-function pwSprite() {
-  const x = pwMine(); if (!x || PWS[x.img] !== undefined) return; PWS[x.img] = null; const im = new Image();
+function pwSprite(x = pwMine()) {
+  if (!x || PWS[x.img] !== undefined) return; PWS[x.img] = null; const im = new Image();
   im.onload = () => { try { const S = 132, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, S, S);
     const d = g.getImageData(0, 0, S, S), a = d.data, at = (px, py) => (py * S + px) * 4, bg = [a[0], a[1], a[2]], same = (o) => a[o + 3] > 0 && Math.abs(a[o] - bg[0]) + Math.abs(a[o + 1] - bg[1]) + Math.abs(a[o + 2] - bg[2]) < 24;
     const q = []; for (let i = 0; i < S; i++) q.push([i, 0], [i, S - 1], [0, i], [S - 1, i]);
@@ -990,22 +1055,25 @@ function pwSprite() {
   im.src = x.img;
 }
 /** 顔(小さい絵): 自分は、えらんだキャラクター。ほかは、色ちがいのマスコット */
-const bdAv = (i) => { const x = i === 0 ? pwMine() : null; return x ? `<i class="av pic p1" ${pwStyle(x)} aria-hidden="true"></i>` : `<i class="av" aria-hidden="true">${bdFace(i)}</i>`; };
+/** その席のコマの絵。ひとりで遊ぶとき: 自分(0番)だけ、えらんだキャラクター。通信対戦: 席の人が持ってきた絵(サーバーが、その人のものと確かめた場所だけ) */
+const pwOf = (i) => (RM ? (RM.seats && RM.seats[i] && PW_OK.test(RM.seats[i].pawn || "") ? { img: RM.seats[i].pawn } : null) : i === 0 ? pwMine() : null);
+const bdAv = (i) => { const x = pwOf(i); return x ? `<i class="av pic p${i + 1}" ${pwStyle(x)} aria-hidden="true"></i>` : `<i class="av" aria-hidden="true">${bdFace(i)}</i>`; };
 /** 持ちこむカード: 引いたカードのうち、いまの中身にある銘柄を、きょうの色の強い順に5枚 */
 const bdPickHand = () => { const by = new Map(((G && G.lineup) || []).map((r) => [r.id, r])); return Object.keys(deck.cards).filter((id) => by.has(id)).map((id) => by.get(id)).sort((x, y) => y.k - x.k || Math.abs(y.ch24 || 0) - Math.abs(x.ch24 || 0)).slice(0, 5); };
 const bdLogo = (id) => ((G && G.lineup) || []).find((r) => r.id === id) || {};
 /** タブの中身: はじめる前(コマと、持ちこむカード)か、遊びかけのゲームへの入口。ゲームそのものは、画面いっぱいの地図で出す */
 function bdHtml() {
   const head = `<div class="gc-h"><b>株カード ボード</b><button type="button" class="rb-q" data-bdrule aria-label="ボードの決まり">?</button></div>`, tail = `${gcCg(G.asOf)}<p class="ty-nt">お試しです。ごほうびは、つきません。ポイントは、動きません。マスの色は、24時間の値動きの大きさです。</p>`;
-  if (BD && !BD.over) { const me = BD.players[0]; // 遊びかけ
+  if (RM) return rmHtml(head, tail); // 通信対戦の部屋
+  if (BD && !BD.over) { // 遊びかけ
     return `<div class="ty-col bd-a">${head}<p class="lead">遊びかけのゲームがあります。</p><div class="bd-rk">${BD.players.map((p, i) => `<div class="p${i + 1}">${bdAv(i)}<span>${bdName(p.name)}</span><i><u style="width:${Math.min(100, Math.round((p.assets / BD.goal) * 100))}%"></u></i><b translate="no">${money(p.assets)}</b></div>`).join("")}</div>
-      <div class="gc-btns"><button class="gc-b f gc-full" data-bdopen>つづきから あそぶ<small><span>ターン</span> <span translate="no">${BD.turn} / ${BD.turns}</span></small></button></div><div class="gc-btns"><button class="gc-b s" data-bdstart ${bdBusy ? "disabled" : ""}>はじめから</button></div></div><div class="ty-col bd-b">${tail}</div>`; }
+      <div class="gc-btns"><button class="gc-b f gc-full" data-bdopen>つづきから あそぶ<small><span>ターン</span> <span translate="no">${BD.turn} / ${BD.turns}</span></small></button></div><div class="gc-btns"><button class="gc-b s" data-bdstart ${bdBusy ? "disabled" : ""}>はじめから</button></div></div><div class="ty-col bd-b rm">${G.room ? rmSetup() : ""}${tail}</div>`; }
   const mine = bdPickHand(), slots = Array.from({ length: 5 }, (_, i) => (mine[i] ? `<div class="gc-mini t-${TY_TIER[mine[i].k] || "n"}" translate="no">${gcMiniLogo(mine[i], mine[i].symbol)}<span>${esc(mine[i].symbol)}</span></div>` : `<div class="bd-loan"><span>貸しカード</span></div>`)).join("");
   return `<div class="ty-col bd-a">${head}<p class="lead">4人で地図を回って、株のマスを買います。取引所では、会社の株を売り買いできます。総資産が目標に届いて、スタートに戻った人が勝ちです。</p>
       <div class="bd-how"><div>${bdDie(4, "s")}<span>サイコロをえらぶ</span></div><div>${BD_SQ}<span>マスを買う</span></div><div>${BD_COIN}<span>通行料をもらう</span></div><div>${BD_EXI}<span>株を売り買い</span></div></div>${G.replay ? `<p class="bd-rp">${BD_CHART}<span>1ターンが、実際の1日。毎ターン、実際の値動きで、マスの値段が動きます。</span></p>` : ""}</div>
       <div class="ty-col bd-b">${G.pawns && !tySession() ? `<p class="ty-h2">コマ</p><div class="ty-in"><span>持っているキャラクターを、コマにできます<small>ウォレットでログインすると、えらべます</small></span><a class="btn primary" href="/app?from=try&amp;to=board">ログイン</a></div>` : ""}${PW && PW.length ? `<p class="ty-h2">コマ</p><div class="bd-pws" role="group" aria-label="コマをえらぶ"><button type="button" class="bd-pwb" data-bdpawn="-" aria-pressed="${!pwMine()}" aria-label="ふつうのコマ"><i class="av">${bdFace(0)}</i></button>${PW.map((x) => `<button type="button" class="bd-pwb" data-bdpawn="${esc(x.id)}" aria-pressed="${pwMine() === x}" aria-label="${esc(x.name || x.id)}" translate="no"><i class="av pic" ${pwStyle(x)}></i></button>`).join("")}</div>` : ""}<p class="ty-h2">持ちこむカード(5枚まで)</p><div class="bd-hand">${slots}</div>
       <p class="ty-nt">引いたカードから、色の強い順に入ります。足りない分は、貸しカードです。カードは、減りません。</p></div>
-      <div class="ty-col bd-c">${bdErr ? `<div class="err">${esc(bdErr)}</div>` : ""}${G.lens ? `<p class="ty-h2">長さ</p><div class="bd-len" role="group" aria-label="長さをえらぶ">${Object.entries(G.lens).map(([n, goal]) => `<button type="button" data-bdlen="${n}" aria-pressed="${bdLen() === Number(n)}"><b>${BD_LN[n] || ""}</b><span><span translate="no">${n}</span><span>ターン</span></span><small translate="no">${BD_C}${money(goal)}</small></button>`).join("")}</div>` : ""}<div class="gc-btns"><button class="gc-b f gc-full" data-bdstart ${G.ready && !bdBusy ? "" : "disabled"}>はじめる<small>れんしゅう · CPU 3人と対戦</small></button></div>${tail}</div>`;
+      <div class="ty-col bd-c rm">${bdErr ? `<div class="err">${esc(bdErr)}</div>` : ""}${G.lens ? `<p class="ty-h2">長さ</p><div class="bd-len" role="group" aria-label="長さをえらぶ">${Object.entries(G.lens).map(([n, goal]) => `<button type="button" data-bdlen="${n}" aria-pressed="${bdLen() === Number(n)}"><b>${BD_LN[n] || ""}</b><span><span translate="no">${n}</span><span>ターン</span></span><small translate="no">${BD_C}${money(goal)}</small></button>`).join("")}</div>` : ""}<div class="gc-btns"><button class="gc-b f gc-full" data-bdstart ${G.ready && !bdBusy ? "" : "disabled"}>はじめる<small>れんしゅう · CPU 3人と対戦</small></button></div>${G.room ? rmSetup() : ""}${tail}</div>`;
 }
 // ---- 舞台(画面いっぱいの地図)
 const bsXY = (i) => BD_POS[i]; // マスのまん中(地図の中の場所)
@@ -1015,7 +1083,7 @@ const bsStand = (i) => { const [x, y] = bsXY(i); return [x, y + 16]; };
 const bsSpot = (i) => { const [x, y] = bsXY(i); return [x, y - 18]; };
 /** 同じマスに何人か立つときの、ずらし方と大きさ(1人・2人・3人・4人) */
 const BS_SLOT = { 1: [[0, 0]], 2: [[-24, -2], [24, 2]], 3: [[-30, -10], [30, -10], [0, 6]], 4: [[-27, -14], [27, -14], [-27, 8], [27, 8]] }, BS_SIZE = [1, 1, 0.84, 0.74, 0.7];
-const bsMineIn = (area, who = 0) => BD.sq.filter((s) => s.kind === "stock" && s.area === area && s.owner === who).length;
+const bsMineIn = (area, who = bdMv()) => BD.sq.filter((s) => s.kind === "stock" && s.area === area && s.owner === who).length;
 /** 通行料を、段(lv)と、エリアに持つ数(n)から出す(下見用。正しい計算は、サーバー) */
 const bsToll = (s, lv, n) => Math.round(s.t1 * (s.m || 1) * BD.levelMul[Math.max(1, lv)] * BD.areaMul[Math.min(BD.areaMul.length - 1, Math.max(1, n))] * (s.star ? BD.starMul : 1)), bsIn = (a) => BD.sq.filter((x) => x.kind === "stock" && x.area === a).length, bsMy = (s) => Math.round(s.toll * (1 - (s.off || 0))), bsOffT = (r) => `<i class="bs-nw"><span>株主割引</span> <span translate="no">−${Math.round(r * 100)}%</span></i>`;
 function bsBuild() {
@@ -1023,9 +1091,9 @@ function bsBuild() {
   // 地図の絵(海・島・橋)は、bsIsle が、そのゲームの会社に合わせてかく。ここは、入れ物と、マス・看板・掲示板・コマ
   el.innerHTML = `<div class="bs-cam"><div class="bw" style="width:${BD_W}px;height:${BD_H}px"><svg class="bw-svg" viewBox="0 0 ${BD_W} ${BD_H}" width="${BD_W}" height="${BD_H}" aria-hidden="true"></svg>
     ${BL.mid.map(([x, y], i) => `<div class="bw-park" style="left:${x}px;top:${y - 8}px"><div class="bw-sign">${i ? `<span>長さ</span><b translate="no" data-bslen></b><small>ターン</small>` : `<span>目標</span><b translate="no" data-bsgoal></b><small>総資産</small>`}</div></div>`).join("")}
-    ${BD_POS.map(([x, y], i) => (BD_TW[i] != null ? "" : `<button type="button" class="bt" data-bdtile="${i}" style="left:${x - 59}px;top:${y - 59}px"></button>`)).join("")}${BL.isles.map((q) => `<div class="bw-is" style="left:${q.sign[0]}px;top:${q.sign[1]}px"></div>`).join("")}${[0, 1, 2, 3].map((i) => `<div class="bp p${i + 1}"></div>`).join("")}</div></div>
+    ${BD_POS.map(([x, y], i) => (BD_TW[i] != null ? "" : `<button type="button" class="bt" data-bdtile="${i}" style="left:${x - 59}px;top:${y - 59}px"></button>`)).join("")}${BL.isles.map((q) => `<div class="bw-is" style="left:${q.sign[0]}px;top:${q.sign[1]}px"></div>`).join("")}${[0, 1, 2, 3].map((i) => `<div class="bp p${i + 1}"></div>`).join("")}<div class="bw-pin" aria-hidden="true" hidden></div></div></div>
     <div class="bs-top"></div><div class="bs-dl" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="bs-bot"></div><div class="bs-ov"></div>`;
-  document.body.appendChild(el); Object.assign(BS, { el, cam: el.querySelector(".bs-cam"), world: el.querySelector(".bw"), top: el.querySelector(".bs-top"), dl: el.querySelector(".bs-dl"), bot: el.querySelector(".bs-bot"), ov: el.querySelector(".bs-ov"), tiles: BD_POS.map((_, i) => el.querySelector(`[data-bdtile="${bdTw(i)}"]`)), pawns: [...el.querySelectorAll(".bp")], svg: el.querySelector(".bw-svg"), signs: [...el.querySelectorAll(".bw-is")], areas: [], key: "" });
+  document.body.appendChild(el); Object.assign(BS, { el, cam: el.querySelector(".bs-cam"), world: el.querySelector(".bw"), top: el.querySelector(".bs-top"), dl: el.querySelector(".bs-dl"), bot: el.querySelector(".bs-bot"), ov: el.querySelector(".bs-ov"), tiles: BD_POS.map((_, i) => el.querySelector(`[data-bdtile="${bdTw(i)}"]`)), pawns: [...el.querySelectorAll(".bp")], svg: el.querySelector(".bw-svg"), signs: [...el.querySelectorAll(".bw-is")], pin: el.querySelector(".bw-pin"), areas: [], key: "" });
   // 地図を、指やマウスで動かす(動かしたあとの「押した」は、数えない)
   BS.cam.addEventListener("pointerdown", (e) => { BS.drag = { x: e.clientX, y: e.clientY, cx: BS.x, cy: BS.y, moved: false }; });
   addEventListener("pointermove", (e) => { const d = BS.drag; if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.moved && Math.abs(dx) + Math.abs(dy) < 9) return; d.moved = true; BS.cam.classList.add("drag"); bsCam(d.cx - dx / BS.s, d.cy - dy / BS.s, BS.s); });
@@ -1041,8 +1109,8 @@ const bsTileHtml = (s, i) => (s.kind !== "stock" ? `${s.kind === "start" ? BD_FL
 /** そのマスに置いてある「予想」の印(置いた人の色の丸に、▲ か ▼) */
 const bsBets = (i) => { const l = BD.players.map((p, pi) => (p.bet && p.bet.sq === i ? `<i class="p${pi + 1}" translate="no">${bdArrow(p.bet.dir)}</i>` : "")).join(""); return l ? `<span class="bt-bets">${l}</span>` : ""; };
 /** コマの立つ場所と大きさ(同じマスに何人かいるときは、ずらして、少し小さくする。自分のコマは、いちばん手前)。歩いている途中のコマは、ほかのコマを動かさない */
-function bsPawnXY(pi) { const [x, y] = bsStand(BD.players[pi].pos); if (BS.walk === pi) return [x, y + 4, 1]; const here = BD.players.map((_, n) => n).filter((n) => n !== BS.walk && bdTw(BD.players[n].pos) === bdTw(BD.players[pi].pos)).sort((a, b) => (a === 0) - (b === 0) || a - b), [dx, dy] = BS_SLOT[here.length][here.indexOf(pi)]; return [x + dx, y + dy, BS_SIZE[here.length]]; }
-const bsPawnHtml = (pi) => { const x = pi === 0 ? pwMine() : null; if (!x) return bdFace(pi); const sp = PWS[x.img]; return `<i class="bp-nft p1"${sp ? "" : ` ${pwStyle(x)}`}>${sp ? `<img src="${sp}" alt="">` : ""}</i>`; };
+function bsPawnXY(pi) { const [x, y] = bsStand(BD.players[pi].pos); if (BS.walk === pi) return [x, y + 4, 1]; const here = BD.players.map((_, n) => n).filter((n) => n !== BS.walk && bdTw(BD.players[n].pos) === bdTw(BD.players[pi].pos)).sort((a, b) => (a === bdMv()) - (b === bdMv()) || a - b), [dx, dy] = BS_SLOT[here.length][here.indexOf(pi)]; return [x + dx, y + dy, BS_SIZE[here.length]]; }
+const bsPawnHtml = (pi) => { const x = pwOf(pi); if (!x) return bdFace(pi); const sp = PWS[x.img]; return `<i class="bp-nft p${pi + 1}"${sp ? "" : ` ${pwStyle(x)}`}>${sp ? `<img src="${sp}" alt="">` : ""}</i>`; };
 function bsPawns(redraw) {
   BD.players.forEach((p, pi) => { const el = BS.pawns[pi]; if (redraw || !el.firstChild) el.innerHTML = `<i class="bp-sh"></i><div class="bp-in">${bsPawnHtml(pi)}</div>`; const [x, y, sz] = bsPawnXY(pi); el.style.transform = `translate(${x}px,${y}px)`; el.style.setProperty("--sz", String(sz)); el.style.zIndex = String(20 + Math.round(y / 4) + (pi === BS.walk ? 40 : pi === BD.cur ? 1 : 0));
     el.classList.toggle("cur", pi === BD.cur && !BD.over); el.classList.toggle("out", BD.bust === pi); });
@@ -1057,13 +1125,13 @@ function bsIsle() {
 /** 地図・コマ・上と下の表示を、いまの BD に合わせる。redraw: コマの絵も、かき直す */
 function bsSync(redraw) {
   if (!BS.el || !BD) return; bsIsle();
-  const aim = BS.aim >= 0 ? bdTw(BS.aim) : -1, via = new Set(BS.via || []);
-  BD.sq.forEach((s, i) => { if (BD_TW[i] != null) return; const t = BS.tiles[i]; t.className = s.kind !== "stock" ? `bt cn${s.kind === "event" ? " ev" : s.kind === "exchange" ? " ex" : ""}${aim === i ? " aim" : via.has(i) ? " via" : ""}` : `bt${s.owner >= 0 ? ` own p${s.owner + 1}${bsPow(s) ? " up" : ""}` : " lot"}${s.owner >= 0 && BD.players[s.owner].nap ? " shut" : ""}${aim === i ? " aim" : via.has(i) ? " via" : ""}`; t.innerHTML = bsTileHtml(s, i); t.setAttribute("aria-label", s.kind === "stock" ? s.symbol : BS_KN[s.kind]); if (s.kind === "stock") t.setAttribute("translate", "no"); });
+  const aim = BS.aim >= 0 ? bdTw(BS.aim) : -1, via = new Set(BS.via || []); const spot = BS.spot || new Set(), sp = (i) => (spot.has(i) ? " spot" : ""); // spot: 取引所の窓で えらんだ会社の町(場所を教える)
+  BD.sq.forEach((s, i) => { if (BD_TW[i] != null) return; const t = BS.tiles[i]; t.className = s.kind !== "stock" ? `bt cn${s.kind === "event" ? " ev" : s.kind === "exchange" ? " ex" : ""}${aim === i ? " aim" : via.has(i) ? " via" : ""}` : `bt${sp(i)}${s.owner >= 0 ? ` own p${s.owner + 1}${bsPow(s) ? " up" : ""}` : " lot"}${s.owner >= 0 && BD.players[s.owner].nap ? " shut" : ""}${aim === i ? " aim" : via.has(i) ? " via" : ""}`; t.innerHTML = bsTileHtml(s, i); t.setAttribute("aria-label", s.kind === "stock" ? s.symbol : BS_KN[s.kind]); if (s.kind === "stock") t.setAttribute("translate", "no"); });
   BS.areas.forEach(({ a, g, r, b, size }) => { let who = -1, n = 0; BD.players.forEach((_, pi) => { const c = bsMineIn(a, pi); if (c > n) { n = c; who = pi; } }); const full = n >= size, m = BD.areaMul[Math.min(BD.areaMul.length - 1, n)]; b.hidden = m <= 1; b.textContent = `${full ? "★" : "▲"}×${m}`; b.className = `bw-bd${m > 1 ? ` p${who + 1}` : ""}`; const cls = `${m > 1 ? ` up p${who + 1}` : ""}${full ? " full" : ""}`; g.setAttribute("class", `bw-ar${cls}`); r.setAttribute("class", `bw-rim${cls}`); }); // 町を全部持つと、制覇(★) // 3つでパワーアップ(持ち主のうすい色)・4つで制覇(持ち主の色)
   BS.el.querySelector("[data-bsgoal]").textContent = money(BD.goal); BS.el.querySelector("[data-bslen]").textContent = String(BD.turns); bsPawns(redraw); bsTop(); bsBot();
 }
 function bsTop() {
-  BS.top.innerHTML = `<div class="bs-ps">${BD.players.map((p, i) => `<button type="button" class="bs-p p${i + 1}${i === BD.cur && !BD.over ? " cur" : ""}${BD.bust === i ? " out" : ""}" data-bdwho="${i}" aria-label="${bdName(p.name)}">${bdAv(i)}<span class="bs-pw"><b class="${money(p.assets).length > 6 ? "lg" : ""}" translate="no">${money(p.assets)}</b><em translate="no">${BD_C}${money(p.coins)}</em></span><small translate="no">Lv${p.lv}</small><i class="g"><u style="width:${Math.min(100, Math.round((p.assets / BD.goal) * 100))}%"></u></i></button>`).join("")}</div><button type="button" class="bs-x" data-bdclose aria-label="とじる">×</button><button type="button" class="bs-ib" data-bdwide aria-pressed="${BS.wide}" aria-label="地図ぜんたい">${BD_MAPI}</button>`; bsDiff();
+  BS.top.innerHTML = `<div class="bs-ps">${BD.players.map((p, i) => `<button type="button" class="bs-p p${i + 1}${i === BD.cur && !BD.over ? " cur" : ""}${BD.bust === i ? " out" : ""}" data-bdwho="${i}" aria-label="${bdName(p.name)}">${bdAv(i)}<span class="bs-pw"><b class="${money(p.assets).length > 6 ? "lg" : ""}" translate="no">${money(p.assets)}</b><em translate="no">${BD_C}${money(p.coins)}</em></span><small translate="no">Lv${p.lv}</small><i class="g"><u style="width:${Math.min(100, Math.round((p.assets / BD.goal) * 100))}%"></u></i>${RM && RM.seats[i] && RM.seats[i].away ? `<i class="rm-z">るす番</i>` : RM && i === RM.me ? `<i class="rm-z me">${BD_NAME.you}</i>` : ""}</button>`).join("")}</div><button type="button" class="bs-x" data-bdclose aria-label="とじる">×</button>${RM ? `<div class="rm-bar"><b class="rm-t" data-rmt translate="no" hidden></b><button type="button" class="rm-eb" data-rminfo aria-label="部屋">${RM_EYE}<b translate="no">${RM.eyes || 0}</b></button></div>` : ""}<button type="button" class="bs-ib" data-bdwide aria-pressed="${BS.wide}" aria-label="地図ぜんたい">${BD_MAPI}</button>`; bsDiff(); if (RM) rmClock();
 }
 /**
  * 増えた・減ったを、その人の色で知らせる(screen133)。上の札を書き直すたびに、前とくらべる。
@@ -1087,30 +1155,33 @@ function bsDelta(pi, n, kind) {
 const bsPass = (from, d) => { const at = BD.laps || [0]; for (let k = 1; k <= d; k++) if (at.includes((from + k) % BD.sq.length)) return true; return false; };
 /** サイコロの下に出す下見: その目で止まるマスと、起きること */
 function bsPreview(d) {
-  const me = BD.players[0], to = (me.pos + d) % BD.sq.length, s = BD.sq[to], lap = bsPass(me.pos, d) ? `<b class="gc-up" translate="no">+${money(me.pay)}</b>` : "";
+  const me = BD.players[bdMv()], to = (me.pos + d) % BD.sq.length, s = BD.sq[to], lap = bsPass(me.pos, d) ? `<b class="gc-up" translate="no">+${money(me.pay)}</b>` : "";
   if (s.kind === "start") return `${BD_FLAG}<span>スタート</span>${lap}`; if (s.kind === "event") return `${BD_CARDI}<span>できごと</span>${lap}`; if (s.kind === "exchange") return `${BD_EXI}<span>取引所</span>${lap}`;
-  if (s.owner < 0) return `${gcMiniLogo(s, s.symbol)}<span>買える</span>${lap}`; if (s.owner === 0) return `${gcMiniLogo(s, s.symbol)}<b class="gc-up" translate="no">+${money(s.home)}</b>${lap}`;
+  if (s.owner < 0) return `${gcMiniLogo(s, s.symbol)}<span>買える</span>${lap}`; if (s.owner === bdMe()) return `${gcMiniLogo(s, s.symbol)}<b class="gc-up" translate="no">+${money(s.home)}</b>${lap}`;
   return `${gcMiniLogo(s, s.symbol)}<b class="gc-dn" translate="no">−${money(bsMy(s))}</b>${lap}`;
 }
 /** 下の窓: 買う・増資する・買い取る(えらぶまで、ゲームは進まない) */
 function bsAsk(w) {
   const s = BD.sq[w.sq], n = bsMineIn(s.area), head = (t) => `<h3>${gcMiniLogo(s, s.symbol)}<b translate="no">${esc(s.symbol)}</b><span class="bs-tg">${t}</span></h3>`, kv = (a) => `<div class="bs-kv">${a.map(([k, v]) => `<div><span>${k}</span><b translate="no">${v}</b></div>`).join("")}</div>`, acts = (no, yes, a) => `<div class="bs-acts"><button type="button" data-bdact="pass">${no}</button><button type="button" class="k" data-bdact="${a}">${yes}</button></div>`;
-  if (w.type === "trade") { const me = BD.players[0]; return `<div class="bs-ask" role="dialog" aria-label="取引所"><h3>${BD_EXI}<b>取引所</b><span class="bs-tg">株を売り買いできる</span></h3>${kv([["コイン", money(me.coins)], ["持っている株", money(me.shares || 0)]])}<div class="bs-acts"><button type="button" data-bdact="pass">やめる</button><button type="button" class="k" data-bdex>売り買いする</button></div></div>`; }
+  if (w.type === "trade") { const me = BD.players[bdMv()]; return `<div class="bs-ask" role="dialog" aria-label="取引所"><h3>${BD_EXI}<b>取引所</b><span class="bs-tg">株を売り買いできる</span></h3>${kv([["コイン", money(me.coins)], ["持っている株", money(me.shares || 0)]])}<div class="bs-acts"><button type="button" data-bdact="pass">やめる</button><button type="button" class="k" data-bdex>売り買いする</button></div></div>`; }
   if (w.type === "buy") { const base = Math.round(w.cost / ((w.off ? 1 - BD.cardOff : 1) * (w.sale ? 0.5 : 1)));
     return `<div class="bs-ask" role="dialog" aria-label="マスを買う">${head("買える")}${kv([["値段", `${base !== w.cost ? `<s>${money(base)}</s>` : ""}${money(w.cost)}`], ["通行料", money(bsToll(s, w.lv, n + 1))], ["エリア", `${n + 1} / ${bsIn(s.area)}`]])}${w.off ? `<p class="ty-nt">カードがあるので、2割引き。はじめから 2段です。</p>` : ""}${acts("見送る", "買う", "buy")}</div>`; }
   if (w.type === "up") return `<div class="bs-ask" role="dialog" aria-label="増資する">${head("増資できる")}${kv([["値段", money(w.cost)], ["通行料", `${money(bsToll(s, w.lv - 1, n))} → ${money(bsToll(s, w.lv, n))}`], ["段", `${w.lv - 1} → ${w.lv}`]])}${acts("しない", "増資する", "up")}</div>`;
   return `<div class="bs-ask" role="dialog" aria-label="マスを買い取る">${head("買い取れる")}${kv([["値段", money(w.cost)], ["通行料", money(bsToll(s, s.lv, n + 1))], ["エリア", `${n + 1} / ${bsIn(s.area)}`], ...(s.tm > 1 ? [["町の守り", `×${s.tm}`]] : [])])}${acts("やめる", "買い取る", "take")}</div>`;
 }
 function bsBot() {
-  const w = bdAnim ? null : BD.wait, mine = !BD.over && !bdAnim && BD.cur === 0;
+  const w = bdAnim || (RM && !bdMine()) ? null : BD.wait, mine = !BD.over && !bdAnim && bdMine(); // 通信対戦: えらぶ窓を出すのは、自分の番だけ
   const row = `<div class="bs-row"><span class="bs-turn"><span>ターン</span><b translate="no">${BD.turn}</b><span translate="no">/ ${BD.turns}</span></span><div class="bs-msg" aria-live="polite">${bdMsg}</div><button type="button" class="bs-ib" data-bdsnd aria-pressed="${SFX.on}" aria-label="音">${BD_SNDI}</button><button type="button" class="bs-ib" data-bdfast aria-pressed="${BS.fast}" aria-label="はやおくり">${BD_FASTI}</button></div>`;
+  if (BX && (BX.seq !== BD.seq || !w || w.type !== "trade")) { BX = null; if (BS.spot) { BS.spot = null; BS.pin.hidden = true; } } // 番が進んだら、取引所の窓は、とじる
+  if (BX && BX.on) { const l = BS.bot.querySelector("[data-bxlist]"), top = l ? l.scrollTop : 0; BS.bot.innerHTML = bxSheet(); const l2 = BS.bot.querySelector("[data-bxlist]"); if (l2) l2.scrollTop = top; return; } // 取引所の窓(うしろに、地図が見える)
   let main = "";
   if (BD.over) main = "";
   else if (w && w.type === "pick") main = `<div class="bs-pick">${w.dice.map((d, i) => `<button type="button" class="bs-die" data-bddie="${i}" aria-pressed="${BS.sel === i}" aria-label="${d}">${bdDie(d)}<span class="bs-pv">${bsPreview(d)}</span></button>`).join("")}</div><button type="button" class="bs-go" data-bdact="pick" ${BS.sel < 0 || bdBusy ? "disabled" : ""}>${BS.sel < 0 ? "サイコロをえらぶ" : "すすむ"}</button>`;
   else if (w && w.type === "mini") main = bmAsk(w);
   else if (w) main = bsAsk(w);
-  else if (mine) { const bet = BD.players[0].bet, go = `<button type="button" class="bs-go" data-bdact="roll" ${bdBusy ? "disabled" : ""}>サイコロを振る</button>`;
+  else if (mine) { const bet = BD.players[bdMv()].bet, go = `<button type="button" class="bs-go" data-bdact="roll" ${bdBusy ? "disabled" : ""}>サイコロを振る</button>`;
     main = BD.mkt ? `<div class="bs-pre"><button type="button" class="bs-callb" data-bdcall aria-label="予想">${bet ? `<b class="${bet.dir > 0 ? "up" : "dn"}" translate="no">${bdArrow(bet.dir)} ${esc(BD.sq[bet.sq].symbol)}</b>` : BD_CHART}<span>予想</span></button>${go}</div>` : go; }
+  if (RM && !BD.over && !bdAnim && !main) main = RM.me < 0 ? `<p class="rm-wt">${RM_EYE}<span>観戦中</span></p>` : RM.seats[RM.me] && RM.seats[RM.me].away ? `<div class="rm-aw"><span>るす番中</span><button type="button" class="bs-go" data-rmdo="back" ${rmBusy ? "disabled" : ""}>もどる</button></div>` : ""; // 通信対戦: 見るだけの人・るす番の人
   BS.bot.innerHTML = row + main;
 }
 // カメラ: 地図のどこを、どの大きさで見るか
@@ -1154,7 +1225,7 @@ function bsCut(kind, { a = "", b = "", t = "", n = "", s = "", ms = 900, shake =
   if (calm() || !BS.el || BS.el.hidden) return Promise.resolve();
   return new Promise((res) => { const el = document.createElement("div"); el.className = `ci ci-${kind}`;
     el.innerHTML = `<div class="ci-dim"></div>${conf ? `<div class="ci-conf"></div>` : ""}<div class="ci-band"><div class="ci-row"><div class="${shake ? "ci-shake" : ""}">${a}</div><div class="ci-mid">${t ? `<span class="ci-t">${t}</span>` : ""}${n ? `<span class="ci-n" translate="no">${n}</span>` : ""}${s ? `<span class="ci-s">${s}</span>` : ""}</div><div>${b}</div></div></div>`;
-    BS.ov.appendChild(el); let done = false; const end = () => { if (done) return; done = true; el.classList.add("out"); setTimeout(() => { el.remove(); res(); }, 200); }; el.onclick = end; setTimeout(end, ms * (BS.fast ? 0.5 : BD && BD.cur ? 0.75 : 1)); });
+    BS.ov.appendChild(el); let done = false; const end = () => { if (done) return; done = true; el.classList.add("out"); setTimeout(() => { el.remove(); res(); }, 200); }; el.onclick = end; setTimeout(end, ms * (BS.fast ? 0.5 : BD && BD.cur !== bdMe() ? 0.75 : 1)); });
 }
 /** できごとカードの中身(絵・名前・説明) */
 function bdCardText(e) {
@@ -1184,28 +1255,44 @@ const bxCo = (id) => BD.co.find((c) => c.id === id), bxSym = (id) => (BD.co && b
 /** その会社の町で、持ち主がついているマスの数(町のマスの数ぶんの)。持ち主が1人なら、その人の色 */
 const bxOw = (c) => { const qs = c.sq.map((i) => BD.sq[i]).filter((q) => q.owner >= 0); return qs.length ? `<i class="bx-ow${new Set(qs.map((q) => q.owner)).size === 1 ? ` p${qs[0].owner + 1}` : ""}" translate="no">${qs.length}/${c.sq.length}</i>` : ""; };
 /** のこりのコイン(skip: その会社の分は、数えない) */
-const bxLeft = (skip) => BD.players[0].coins - Object.entries(BX.d).reduce((a, [id, n]) => a + (id === skip ? 0 : n * bxCo(id).sp), 0);
+const bxLeft = (skip) => BD.players[bdMv()].coins - Object.entries(BX.d).reduce((a, [id, n]) => a + (id === skip ? 0 : n * bxCo(id).sp), 0);
 /** その会社で、持てる数の上限(いまのコインで買える分まで) */
-const bxMax = (c) => Math.max(0, Math.min(BD.stock.max, c.held[0] + Math.floor(bxLeft(c.id) / c.sp)));
-const bxNum = (c) => { const d = BX.d[c.id] || 0; return `<b>${c.held[0] + d}</b>${d ? `<em class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${Math.abs(d)}</em>` : ""}`; };
-const bxTop = () => `<div><span>コイン</span><b translate="no">${money(bxLeft())}</b></div><div><span>持っている株</span><b translate="no">${money(BD.co.reduce((a, c) => a + (c.held[0] + (BX.d[c.id] || 0)) * c.sp, 0))}</b></div>`;
+const bxMax = (c) => Math.max(0, Math.min(BD.stock.max, c.held[bdMv()] + Math.floor(bxLeft(c.id) / c.sp)));
+const bxNum = (c) => { const d = BX.d[c.id] || 0; return `<b>${c.held[bdMv()] + d}</b>${d ? `<em class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${Math.abs(d)}</em>` : ""}`; };
+const bxTop = () => `<div><span>コイン</span><b translate="no">${money(bxLeft())}</b></div><div><span>持っている株</span><b translate="no">${money(BD.co.reduce((a, c) => a + (c.held[bdMv()] + (BX.d[c.id] || 0)) * c.sp, 0))}</b></div>`;
+/**
+ * 取引所の窓(screen135 で作り直し): 地図の上に、下から出る窓。うしろに、地図が見える。
+ * 会社の行を押すと、その会社の町(島)へカメラが動いて、町のマスが光り、名札が立つ(場所が分かる)。地図のマスを押しても、その会社の行が開く。決めるまで、ゲームは進まない
+ */
+const bxSheet = () => { const rowH = (c) => { const on = BX.open === c.id;
+    return `<div class="bx-r${on ? " on" : ""}${c.held[bdMv()] + (BX.d[c.id] || 0) > 0 ? " has" : ""}"><button type="button" class="bx-h" data-bxopen="${esc(c.id)}" aria-expanded="${on}"><span translate="no">${gcMiniLogo(c, c.symbol)}<b>${esc(c.symbol)}</b>${bxOw(c)}</span><span class="bx-px" translate="no">${BD.mkt && c.ch ? `<i class="ar ${c.ch > 0 ? "up" : "dn"}"></i>` : ""}${BD_C}${money(c.sp)}</span><span class="bx-n" translate="no" data-bxn="${esc(c.id)}">${bxNum(c)}</span></button>${on ? `<div class="bx-ed"><button type="button" data-bxstep="-1" aria-label="へらす">−</button><input type="range" min="0" max="${Math.max(1, bxMax(c))}" step="1" value="${c.held[bdMv()] + (BX.d[c.id] || 0)}" data-bxrange="${esc(c.id)}" aria-label="持つ株の数"><button type="button" data-bxstep="1" aria-label="ふやす">+</button></div>` : ""}</div>`; };
+  return `<div class="bx bxs" role="dialog" aria-label="取引所"><div class="bxs-h"><h3>${BD_EXI}<b>取引所</b><span class="bs-tg">盤の株</span></h3><div class="bx-top" data-bxtop>${bxTop()}</div></div><div class="bx-hd"><span>会社</span><span>株価</span><span>持ち株</span></div><div class="bx-list" data-bxlist>${BD.co.map(rowH).join("")}
+    <p class="ty-nt">盤の中だけの株です。実際の株ではありません。株価は、その会社のマスの段と、町のそろい方と、値動きで変わります。通行料が払われると、株を持つ人に、分け前のコインが出ます。株を持つ会社のマスでは、通行料が安くなります。</p></div><div class="bs-acts"><button type="button" data-bxcancel>もどる</button><button type="button" class="k" data-bxgo>決める</button></div></div>`; };
+/** 窓を開く(「売り買いする」)。えらびかけの数は、同じ番の間は残る */
 function bsEx() {
-  if (!BD || !BD.co || !BD.wait || BD.wait.type !== "trade" || bdAnim || bdBusy) return; if (!BX || BX.seq !== BD.seq) BX = { seq: BD.seq, d: {}, open: "" }; gsDrop(); const top = dlg.open && body.querySelector(".bx") ? dlg.scrollTop : 0;
-  const rowH = (c) => { const on = BX.open === c.id;
-    return `<div class="bx-r${on ? " on" : ""}${c.held[0] + (BX.d[c.id] || 0) > 0 ? " has" : ""}"><button type="button" class="bx-h" data-bxopen="${esc(c.id)}" aria-expanded="${on}"><span translate="no">${gcMiniLogo(c, c.symbol)}<b>${esc(c.symbol)}</b>${bxOw(c)}</span><span class="bx-px" translate="no">${BD.mkt && c.ch ? `<i class="ar ${c.ch > 0 ? "up" : "dn"}"></i>` : ""}${BD_C}${money(c.sp)}</span><span class="bx-n" translate="no" data-bxn="${esc(c.id)}">${bxNum(c)}</span></button>${on ? `<div class="bx-ed"><button type="button" data-bxstep="-1" aria-label="へらす">−</button><input type="range" min="0" max="${Math.max(1, bxMax(c))}" step="1" value="${c.held[0] + (BX.d[c.id] || 0)}" data-bxrange="${esc(c.id)}" aria-label="持つ株の数"><button type="button" data-bxstep="1" aria-label="ふやす">+</button></div>` : ""}</div>`; };
-  body.innerHTML = `<h3 id="dlgTitle">取引所</h3><div class="bx"><div class="bx-top" data-bxtop>${bxTop()}</div><div class="bx-hd"><span>会社</span><span>株価</span><span>持ち株</span></div><div class="bx-list">${BD.co.map(rowH).join("")}</div>
-    <div class="gc-btns"><button class="gc-b s" data-bxcancel>もどる</button><button class="gc-b k" data-bxgo>決める</button></div><p class="ty-nt">盤の中だけの株です。実際の株ではありません。株価は、その会社のマスの段と、町のそろい方と、値動きで変わります。通行料が払われると、株を持つ人に、分け前のコインが出ます。株を持つ会社のマスでは、通行料が安くなります。</p></div>`;
-  if (!dlg.open) dlg.showModal(); dlg.scrollTop = top;
+  if (!BD || !BD.co || !BD.wait || BD.wait.type !== "trade" || bdAnim || bdBusy || !bdMine()) return; if (!BX || BX.seq !== BD.seq) BX = { seq: BD.seq, d: {}, open: "" }; BX.on = true; gsDrop(); if (dlg.open) dlg.close();
+  bsBot(); if (BX.open) bxFind(BX.open); else bsLook(BD.players[bdMv()].pos); // 窓の高さの分、地図の見える所が変わるので、カメラを合わせ直す
 }
+/** 窓をとじる(もどる・決める)。場所の印も、消す */
+function bxOff(keep) { if (BX) BX.on = false; if (!keep) BX = null; bxFind(""); bsBot(); if (BD && !BD.over) bsLook(BD.players[bdMv()].pos); }
+/** 会社の町(島)の場所を、教える: カメラを、その町が入る大きさで向けて、町のマスを光らせ、上に名札を立てる。id が空なら、印を消す */
+function bxFind(id) {
+  if (!BS.el) return; const c = id && BD && BD.co ? bxCo(id) : null; BS.spot = c ? new Set(c.sq.map(bdTw)) : null; BS.pin.hidden = !c; if (!c) return bsSync();
+  const ps = c.sq.map((i) => BD_POS[i]), xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  BS.pin.innerHTML = `<b translate="no">${gcMiniLogo(c, c.symbol)}<span>${esc(c.symbol)}</span></b><i></i>`; BS.pin.style.left = `${(x0 + x1) / 2}px`; BS.pin.style.top = `${y0 - 74}px`; bsSync();
+  const v = bsView(); bsCam((x0 + x1) / 2, (y0 + y1) / 2 - 46, Math.max(0.2, Math.min(1, (v.w - 16) / (x1 - x0 + 180), (v.free - 8) / (y1 - y0 + 290))));
+}
+/** 会社をえらぶ(行を押す・地図のマスを押す): 行を開いて、場所を教える。開いている行をもう1度押すと、とじる */
+function bxPick(id, keep) { if (!BX || !BX.on || !bxCo(id)) return; BX.open = BX.open === id && !keep ? "" : id; bsBot(); bxFind(BX.open); const el = BX.open ? BS.bot.querySelector(`[data-bxopen="${CSS.escape(id)}"]`) : null; if (el) el.closest(".bx-r").scrollIntoView({ block: "nearest" }); }
 /** 持つ数を変える(id: 会社。to: 持ちたい数)。買える分・持っている分の中に、おさめる */
-function bxSet(id, to, redraw) { const c = bxCo(id); if (!c || !BX) return; const n = Math.max(0, Math.min(bxMax(c), Math.round(to))); BX.d[id] = n - c.held[0]; if (!BX.d[id]) delete BX.d[id]; if (redraw) return bsEx(); const el = body.querySelector(`[data-bxn="${CSS.escape(id)}"]`), tp = body.querySelector("[data-bxtop]"); if (el) el.innerHTML = bxNum(c); if (tp) tp.innerHTML = bxTop(); }
+function bxSet(id, to, redraw) { const c = bxCo(id); if (!c || !BX) return; const n = Math.max(0, Math.min(bxMax(c), Math.round(to))); BX.d[id] = n - c.held[bdMv()]; if (!BX.d[id]) delete BX.d[id]; if (redraw) return bsBot(); const el = BS.bot.querySelector(`[data-bxn="${CSS.escape(id)}"]`), tp = BS.bot.querySelector("[data-bxtop]"); if (el) el.innerHTML = bxNum(c); if (tp) tp.innerHTML = bxTop(); }
 document.addEventListener("input", (e) => { const t = e.target; if (t && t.dataset && t.dataset.bxrange) bxSet(t.dataset.bxrange, Number(t.value), false); });
 /** できごとカードを、めくって見せる */
 function bsCard(e, c = bdCardText(e), back = BD_CARDI) {
   if (calm() || !BS.el || BS.el.hidden) return Promise.resolve();
   return new Promise((res) => { const el = document.createElement("div"); el.className = "ci ci-cardw";
     el.innerHTML = `<div class="ci-dim"></div><div class="ci-card"><div class="ci-cd"><div class="ci-cb${back === BD_CARDI ? "" : " ex"}">${back}</div><div class="ci-cf">${c.icon}<h4>${c.title}</h4><p>${c.desc}</p><small>${c.note ? `<span>${c.note}</span> · ` : ""}<span translate="no">Data by CoinGecko API</span></small></div></div></div>`;
-    BS.ov.appendChild(el); let done = false; const end = () => { if (done) return; done = true; el.classList.add("out"); setTimeout(() => { el.remove(); res(); }, 200); }; el.onclick = end; setTimeout(end, (BS.fast ? 0.55 : 1) * (e.p === 0 ? 2300 : 1700)); });
+    BS.ov.appendChild(el); let done = false; const end = () => { if (done) return; done = true; el.classList.add("out"); setTimeout(() => { el.remove(); res(); }, 200); }; el.onclick = end; setTimeout(end, (BS.fast ? 0.55 : 1) * (e.p === bdMe() ? 2300 : 1700)); });
 }
 /**
  * 日が変わる(値動きの早送り): 地図ぜんたいを映して、株のマスに、その日の実際の値動き(▲▼ と %)を出す。上に、いちばん上がった銘柄と、いちばん下がった銘柄。
@@ -1239,20 +1326,21 @@ function bsDice(dice, pick) {
 /** サーバーから来たできごとを、順に見せる(サイコロ → 1マスずつ進む → 買う・払う・カード)。動きを減らす設定のときは、待たずに結果だけ */
 async function bdPlay(events, fin) {
   if (!BD || !events.length || !BS.el) { BD = fin; return; }
-  bdAnim = true; BD.wait = null; BS.sel = -1; BS.aim = -1; BS.via = null; bsSync(); const slow = !calm(), wait = async (ms) => { if (slow) await bdSleep(ms * (BS.fast ? 0.45 : BD.cur ? 0.65 : 1)); }; // CPU の番は、短く見せる(30ターンあるので)
+  const ME = bdMe(), g0 = rmGen; bdAnim = true; BD.wait = null; BS.sel = -1; BS.aim = -1; BS.via = null; bsSync(); const slow = !calm(), wait = async (ms) => { if (slow) await bdSleep(ms * (BS.fast ? 0.45 : BD.cur !== ME ? 0.65 : 1)); }; // CPU の番は、短く見せる(30ターンあるので)
   let who = 0; const P = (i) => BD.players[i], nm = (i) => { who = i; return `${bdAv(i)}<span>${bdName(P(i).name)}</span>`; }, sym = (i) => `<b translate="no">${esc(BD.sq[i].symbol)}</b>`, amt = (n, pi = who) => `<b translate="no" class="bs-am p${pi + 1}${n < 0 ? " m" : ""}">${n < 0 ? "−" : "+"}${money(Math.abs(n))}</b>`, dv = (pi, n) => (n ? `<b translate="no" class="bs-dv p${pi + 1}${n < 0 ? " m" : ""}">${n < 0 ? "−" : "+"}${money(Math.abs(n))}</b>` : ""), /* 金額は、その人の色(amt: さいごに名前を出した人。dv: カットインの、顔の下の札) */ say = (h) => { bdMsg = h; bsBot(); };
-  let spd = 0; const tolls = (e) => { for (const [i, t] of e.at || []) BD.sq[i].toll = t; const c = e.sp != null && BD.co ? bxCo(BD.sq[e.sq].id) : null; spd = c ? e.sp - c.sp : 0; if (e.sp != null) bxSp(BD.sq[e.sq].id, e.sp); }, spc = () => (spd ? `<span>株価</span><b translate="no" class="${spd < 0 ? "gc-dn" : "gc-up"}">${spd < 0 ? "−" : "+"}${money(Math.abs(spd))}</b>` : ""), tile = (i, pop) => { bsSync(); if (pop && slow) { const el = BS.tiles[i]; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } }, big = (e) => e.p === 0 || e.to === 0 || e.from === 0;
-  const pow = async (e) => { if (!(BD.areaMul[e.n] > BD.areaMul[e.n - 1]) || e.n >= BD.areaMul.length - 1) return; bdSnd("up"); say(`${nm(e.p)}<span>パワーアップ</span><b translate="no">×${BD.areaMul[e.n]}</b>`); await bsCut("pow", { a: bdAv(e.p), t: `<span>パワーアップ</span>`, s: `<span>通行料</span> <span translate="no">×${BD.areaMul[e.n]}</span>`, ms: e.p === 0 ? 1200 : 900 }); };
+  let spd = 0; const tolls = (e) => { for (const [i, t] of e.at || []) BD.sq[i].toll = t; const c = e.sp != null && BD.co ? bxCo(BD.sq[e.sq].id) : null; spd = c ? e.sp - c.sp : 0; if (e.sp != null) bxSp(BD.sq[e.sq].id, e.sp); }, spc = () => (spd ? `<span>株価</span><b translate="no" class="${spd < 0 ? "gc-dn" : "gc-up"}">${spd < 0 ? "−" : "+"}${money(Math.abs(spd))}</b>` : ""), tile = (i, pop) => { bsSync(); if (pop && slow) { const el = BS.tiles[i]; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } }, big = (e) => e.p === ME || e.to === ME || e.from === ME;
+  const pow = async (e) => { if (!(BD.areaMul[e.n] > BD.areaMul[e.n - 1]) || e.n >= BD.areaMul.length - 1) return; bdSnd("up"); say(`${nm(e.p)}<span>パワーアップ</span><b translate="no">×${BD.areaMul[e.n]}</b>`); await bsCut("pow", { a: bdAv(e.p), t: `<span>パワーアップ</span>`, s: `<span>通行料</span> <span translate="no">×${BD.areaMul[e.n]}</span>`, ms: e.p === ME ? 1200 : 900 }); };
   const down = async (e, who) => { if (!(BD.areaMul[e.was] > 1)) return; bdSnd("toll"); say(`${nm(who)}<span>パワーダウン</span>`); await wait(700); }; // 3つ以上から減った: エリアの力が、元にもどる
   for (const e of events) {
-    if (e.t === "roll") { BD.cur = e.p; bsTop(); bsPawns(); bsLook(P(e.p).pos); say(nm(e.p)); if (e.p === 0 && BD.turn > 1) await bsCut("turn", { a: bdAv(0), t: `<span>あなたの番</span>`, ms: 620 }); await bsDice(e.dice, e.pick); }
+    if (g0 !== rmGen) return; // 途中で、部屋を出た
+    if (e.t === "roll") { BD.cur = e.p; bsTop(); bsPawns(); bsLook(P(e.p).pos); say(nm(e.p)); if (e.p === ME && BD.turn > 1 && !RM) await bsCut("turn", { a: bdAv(ME), t: `<span>あなたの番</span>`, ms: 620 }); /* 通信対戦では、番が来たときに知らせる(rmTake) */ await bsDice(e.dice, e.pick); }
     else if (e.t === "move") { const p = P(e.p); BD.cur = e.p; BS.walk = e.p; for (let i = 0; i < e.d; i++) { p.pos = (p.pos + 1) % BD.sq.length; bsPawns(); if (slow) { const el = BS.pawns[e.p]; el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop"); bsLook(p.pos, true); bdSnd("hop"); } await wait(175); } BS.walk = -1; bsPawns(); bsLook(p.pos); await wait(160); }
-    else if (e.t === "lap") { const p = P(e.p); p.coins = e.coins; p.lv = e.lv; bsTop(); bdSnd("up"); say(`${nm(e.p)}<span>レベルアップ</span>${amt(e.pay)}`); await bsCut("lap", { a: bdAv(e.p), t: `<span>レベルアップ</span>`, n: `Lv ${e.lv}`, s: `<span translate="no">+${money(e.pay)}</span>`, ms: e.p === 0 ? 1000 : 700 }); }
+    else if (e.t === "lap") { const p = P(e.p); p.coins = e.coins; p.lv = e.lv; bsTop(); bdSnd("up"); say(`${nm(e.p)}<span>レベルアップ</span>${amt(e.pay)}`); await bsCut("lap", { a: bdAv(e.p), t: `<span>レベルアップ</span>`, n: `Lv ${e.lv}`, s: `<span translate="no">+${money(e.pay)}</span>`, ms: e.p === ME ? 1000 : 700 }); }
     else if (e.t === "goal") { bdSnd("win"); say(`${nm(e.p)}<span>ゴール</span>`); await bsCut("win", { a: bdAv(e.p), t: `<span>ゴール</span>`, s: `<span>${bdName(P(e.p).name)}</span>`, conf: true, ms: 1900 }); }
     else if (e.t === "reach") { P(e.p).reached = true; bdSnd("up"); say(`${nm(e.p)}<span>目標に届いた</span>`); await bsCut("reach", { a: bdAv(e.p), t: `<span>目標に届いた</span>`, s: `<span>スタートに戻れば勝ち</span>`, ms: 1300 }); }
     else if (e.t === "buy") { const s = BD.sq[e.sq]; s.owner = e.p; s.lv = e.lv; P(e.p).coins = e.coins; P(e.p).sale = false; tolls(e); tile(e.sq, true); bdSnd("buy"); say(`${nm(e.p)}<span>買った</span>${sym(e.sq)}${amt(-e.cost)}${spc()}`);
-      if (e.p === 0) await bsCut("buy", { a: `<span class="ci-bld p1">${bdBld(s.symbol, s.lv)}</span>`, t: `<span>ゲット</span>`, s: `<span translate="no">${esc(s.symbol)}</span>`, b: bdAv(0), ms: 800 }); else await wait(620); await pow(e); }
-    else if (e.t === "up") { BD.sq[e.sq].lv = e.lv; P(e.p).coins = e.coins; tolls(e); tile(e.sq, true); bdSnd("up"); say(`${nm(e.p)}<span>増資した</span>${sym(e.sq)}${amt(-e.cost)}${spc()}`); if (e.p === 0) await bsCut("up", { a: `<span class="ci-bld p1">${bdBld(BD.sq[e.sq].symbol, e.lv)}</span>`, t: `<span>増資</span>`, n: `Lv ${e.lv}`, ms: 750 }); else await wait(600); }
+      if (e.p === ME) await bsCut("buy", { a: `<span class="ci-bld p${ME + 1}">${bdBld(s.symbol, s.lv)}</span>`, t: `<span>ゲット</span>`, s: `<span translate="no">${esc(s.symbol)}</span>`, b: bdAv(ME), ms: 800 }); else await wait(620); await pow(e); }
+    else if (e.t === "up") { BD.sq[e.sq].lv = e.lv; P(e.p).coins = e.coins; tolls(e); tile(e.sq, true); bdSnd("up"); say(`${nm(e.p)}<span>増資した</span>${sym(e.sq)}${amt(-e.cost)}${spc()}`); if (e.p === ME) await bsCut("up", { a: `<span class="ci-bld p${ME + 1}">${bdBld(BD.sq[e.sq].symbol, e.lv)}</span>`, t: `<span>増資</span>`, n: `Lv ${e.lv}`, ms: 750 }); else await wait(600); }
     else if (e.t === "take") { const s = BD.sq[e.sq], d1 = e.coins - P(e.p).coins, d2 = e.toCoins - P(e.from).coins; s.owner = e.p; P(e.p).coins = e.coins; P(e.from).coins = e.toCoins; tolls(e); tile(e.sq, true); bdSnd("buy"); bsCoins(e.p, e.from); say(`${nm(e.p)}<span>買い取った</span>${sym(e.sq)}${amt(-e.cost)}${spc()}`); await bsCut("take", { a: `${bdAv(e.p)}${dv(e.p, d1)}`, b: `${bdAv(e.from)}${dv(e.from, d2)}`, t: `<span>買い取り</span>`, n: money(e.cost), s: `<span translate="no">${esc(s.symbol)}</span>`, ms: big(e) ? 1250 : 900 }); await down(e, e.from); await pow(e); }
     else if (e.t === "mono") { bdSnd("win"); bsSync(); say(`${nm(e.p)}<span>制覇</span>`); await bsCut("mono", { a: bdAv(e.p), t: `<span>制覇</span>`, s: `<span>通行料</span> <span translate="no">×${BD.areaMul[BD.areaMul.length - 1]}</span>${BD.areaBonus ? ` <span>総資産</span> <span translate="no">+${money(BD.areaBonus)}</span>` : ""}`, conf: true, ms: 1700 }); }
     else if (e.t === "pass") { say(`${nm(e.p)}<span>見送った</span>${sym(e.sq)}`); await wait(420); }
@@ -1262,7 +1350,7 @@ async function bdPlay(events, fin) {
     else if (e.t === "home") { P(e.p).coins = e.coins; bsTop(); bdSnd("coin"); say(`${nm(e.p)}<span>自分のマス</span>${amt(e.gain)}`); await wait(700); }
     else if (e.t === "toll") { const d1 = e.coins - P(e.p).coins, d2 = e.toCoins - P(e.to).coins; P(e.p).coins = e.coins; P(e.to).coins = e.toCoins; bsTop(); bdSnd("toll"); bsCoins(e.p, e.to); say(`${nm(e.p)}<span>通行料</span>${amt(d1 || -e.amt)}<span translate="no">→</span>${bdAv(e.to)}${d2 ? amt(d2, e.to) : ""}${e.off ? bsOffT(e.off) : ""}`); // d1・d2: 実際に動いたコイン(払った人は −、もらった人は +)
       const am = BD.areaMul[e.area] > 1, tag = `${am ? `${e.off ? "" : "<span>エリア</span> "}<span translate="no">×${BD.areaMul[e.area]}</span>` : ""}${e.star ? ` <span>主役</span> <span translate="no">×${BD.starMul}</span>` : ""}${e.off ? ` ${bsOffT(e.off)}` : ""}`; // 割引もあるときは、短く(「エリア」の字をはぶいて、小さめの字)
-      if (big(e) || e.amt >= 250) await bsCut("toll", { a: `${bdAv(e.p)}${dv(e.p, d1)}`, b: `${bdAv(e.to)}${dv(e.to, d2)}`, shake: true, t: `<span>通行料</span>`, n: money(e.amt), s: e.off && (am || e.star) ? `<span class="ci-sm">${tag}</span>` : tag, ms: e.p === 0 ? 1250 : 950 }); else await wait(750); }
+      if (big(e) || e.amt >= 250) await bsCut("toll", { a: `${bdAv(e.p)}${dv(e.p, d1)}`, b: `${bdAv(e.to)}${dv(e.to, d2)}`, shake: true, t: `<span>通行料</span>`, n: money(e.amt), s: e.off && (am || e.star) ? `<span class="ci-sm">${tag}</span>` : tag, ms: e.p === ME ? 1250 : 950 }); else await wait(750); }
     else if (e.t === "free") { say(`${nm(e.p)}<span>おやすみ中</span><b translate="no">0</b>`); await wait(600); }
     else if (e.t === "sell") { const s = BD.sq[e.sq]; s.owner = -1; s.lv = 0; P(e.p).coins = e.coins; tolls(e); tile(e.sq, true); bdSnd("toll"); say(`${nm(e.p)}<span>手放した</span>${sym(e.sq)}${amt(e.gain)}${spc()}`); await wait(850); await down(e, e.p); }
     else if (e.t === "bust") { BD.bust = e.p; bsPawns(); bsTop(); bdSnd("bust"); say(`${nm(e.p)}<span class="bd-bust">倒産</span>`); await bsCut("bust", { a: bdAv(e.p), t: `<span>倒産</span>`, s: `<span>${bdName(P(e.p).name)}</span>`, shake: true, ms: 1600 }); }
@@ -1271,43 +1359,43 @@ async function bdPlay(events, fin) {
     else if (e.t === "news") { const p = P(e.p); bdSnd("card"); say(`${nm(e.p)}<span>取引所のニュース</span>`); await bsCard(e, bdNewsText(e), BD_EXI); p.coins = e.coins; for (const f of e.pays || []) P(f.p).coins = f.coins; if (e.kind === "gift" && e.n) p.sh = { ...(p.sh || {}), [e.id]: ((p.sh || {})[e.id] || 0) + e.n }; bxSp(e.id, e.sp); bsTop();
       if (e.gain) bdSnd("coin"); say(`${nm(e.p)}<span>${bdNewsText(e).title}</span>${e.gain ? amt(e.gain) : ""}`); await wait(550); }
     else if (e.t === "trade") { const p = P(e.p); p.coins = e.coins; p.sh = { ...(p.sh || {}) }; for (const [id, n] of e.list) { p.sh[id] = (p.sh[id] || 0) + n; if (p.sh[id] <= 0) delete p.sh[id]; } bsTop(); if (!e.list.length) { await wait(140); continue; }
-      bdSnd(e.net < 0 ? "buy" : "coin"); say(`${nm(e.p)}<span>${e.list.some(([, n]) => n > 0) ? (e.list.some(([, n]) => n < 0) ? "株を売り買いした" : "株を買った") : "株を売った"}</span>${e.list.slice(0, 2).map(([id, n]) => `<b translate="no">${esc(bxSym(id))} ${n > 0 ? "+" : "−"}${Math.abs(n)}</b>`).join("")}${amt(e.net)}`); await wait(e.p === 0 ? 800 : 650); }
-    else if (e.t === "div") { for (const f of e.pays) P(f.p).coins = f.coins; bsTop(); const mine = e.pays.find((f) => f.p === 0); if (mine) bdSnd("coin"); say(`<span>分け前</span>${sym(e.sq)}${e.pays.map((f) => bdAv(f.p)).join("")}${mine ? amt(mine.gain, 0) : ""}`); await wait(mine ? 750 : 450); }
+      bdSnd(e.net < 0 ? "buy" : "coin"); say(`${nm(e.p)}<span>${e.list.some(([, n]) => n > 0) ? (e.list.some(([, n]) => n < 0) ? "株を売り買いした" : "株を買った") : "株を売った"}</span>${e.list.slice(0, 2).map(([id, n]) => `<b translate="no">${esc(bxSym(id))} ${n > 0 ? "+" : "−"}${Math.abs(n)}</b>`).join("")}${amt(e.net)}`); await wait(e.p === ME ? 800 : 650); }
+    else if (e.t === "div") { for (const f of e.pays) P(f.p).coins = f.coins; bsTop(); const mine = e.pays.find((f) => f.p === ME); if (mine) bdSnd("coin"); say(`<span>分け前</span>${sym(e.sq)}${e.pays.map((f) => bdAv(f.p)).join("")}${mine ? amt(mine.gain, ME) : ""}`); await wait(mine ? 750 : 450); }
     else if (e.t === "shsell") { const p = P(e.p); p.coins = e.coins; p.sh = { ...(p.sh || {}) }; p.sh[e.id] = (p.sh[e.id] || 0) - e.n; if (p.sh[e.id] <= 0) delete p.sh[e.id]; bsTop(); bdSnd("toll"); say(`${nm(e.p)}<span>株を売った</span><b translate="no">${esc(e.symbol)} −${e.n}</b>${amt(e.gain)}`); await wait(750); }
     else if (e.t === "mini") { if (e.ph === "in") { bdSnd("card"); say(`${nm(e.by)}<span>ミニゲーム</span>`); await bsCut("mini", { a: bdAv(e.by), t: `<span>ミニゲーム</span>`, s: `<span>${BMK[e.kind][0]}</span>`, ms: 1150 }); }
-      else if (e.ph === "end" && e.win) { const w = e.win, p = P(w.p); p.coins = w.coins; p.sh = { ...(p.sh || {}), [e.id]: ((p.sh || {})[e.id] || 0) + w.n }; bsTop(); bdSnd("coin"); say(`${nm(w.p)}<span>盤の株</span><b translate="no">${esc(e.symbol)} +${w.n}</b>${amt(-w.px)}`); await wait(w.p === 0 ? 1100 : 850); } } // 早押しせり: 買った人が、その値段を払って、盤の株を受け取る
+      else if (e.ph === "end" && e.win) { const w = e.win, p = P(w.p); p.coins = w.coins; p.sh = { ...(p.sh || {}), [e.id]: ((p.sh || {})[e.id] || 0) + w.n }; bsTop(); bdSnd("coin"); say(`${nm(w.p)}<span>盤の株</span><b translate="no">${esc(e.symbol)} +${w.n}</b>${amt(-w.px)}`); await wait(w.p === ME ? 1100 : 850); } } // 早押しせり: 買った人が、その値段を払って、盤の株を受け取る
     else if (e.t === "prize") { const p = P(e.p); // ミニゲームのごほうび: 盤のマス(1段で、その人のものになる)か、盤の株。コインは、動かない
-      if (e.sq != null) { const s = BD.sq[e.sq]; s.owner = e.p; s.lv = e.lv; tolls(e); bsLook(e.sq); tile(e.sq, true); bdSnd("buy"); say(`${bmRk(e.place)}${nm(e.p)}<span>盤のマス</span>${sym(e.sq)}`); if (e.p === 0) await bsCut("buy", { a: `<span class="ci-bld p1">${bdBld(s.symbol, s.lv)}</span>`, t: `<span>ゲット</span>`, s: `<span translate="no">${esc(s.symbol)}</span>`, b: bdAv(0), ms: 900 }); else await wait(950); await pow(e); }
-      else { p.sh = { ...(p.sh || {}), [e.id]: ((p.sh || {})[e.id] || 0) + e.n }; bxSp(e.id, e.sp); bsTop(); bdSnd("coin"); say(`${bmRk(e.place)}${nm(e.p)}<span>盤の株</span><b translate="no">${esc(e.symbol)} +${e.n}</b>`); await wait(e.p === 0 ? 1100 : 850); } }
+      if (e.sq != null) { const s = BD.sq[e.sq]; s.owner = e.p; s.lv = e.lv; tolls(e); bsLook(e.sq); tile(e.sq, true); bdSnd("buy"); say(`${bmRk(e.place)}${nm(e.p)}<span>盤のマス</span>${sym(e.sq)}`); if (e.p === ME) await bsCut("buy", { a: `<span class="ci-bld p${ME + 1}">${bdBld(s.symbol, s.lv)}</span>`, t: `<span>ゲット</span>`, s: `<span translate="no">${esc(s.symbol)}</span>`, b: bdAv(ME), ms: 900 }); else await wait(950); await pow(e); }
+      else { p.sh = { ...(p.sh || {}), [e.id]: ((p.sh || {})[e.id] || 0) + e.n }; bxSp(e.id, e.sp); bsTop(); bdSnd("coin"); say(`${bmRk(e.place)}${nm(e.p)}<span>盤の株</span><b translate="no">${esc(e.symbol)} +${e.n}</b>`); await wait(e.p === ME ? 1100 : 850); } }
     else if (e.t === "turn") { BD.turn = e.n; bsBot(); await wait(200); }
     else if (e.t === "day") { say(`<span>きょうの値動き</span>`); await bsDay(e); }
-    else if (e.t === "bet") { P(e.p).coins = e.coins; bsTop(); if (e.p === 0) { bdSnd(e.gain >= 0 ? "coin" : "toll"); say(`${nm(0)}<span>予想</span><b translate="no">${bdArrow(e.dir)} ${esc(BD.sq[e.sq].symbol)}</b>${amt(e.gain)}`); await wait(850); } else await wait(160); }
-    else if (e.t === "call") { P(e.p).bet = e.dir ? { sq: e.sq, dir: e.dir } : null; bsSync(); if (e.p === 0) { say(e.dir ? `${nm(0)}<span>予想を置いた</span><b translate="no">${bdArrow(e.dir)} ${esc(BD.sq[e.sq].symbol)}</b>` : `${nm(0)}<span>予想をはずした</span>`); await wait(300); } else await wait(140); }
+    else if (e.t === "bet") { P(e.p).coins = e.coins; bsTop(); if (e.p === ME) { bdSnd(e.gain >= 0 ? "coin" : "toll"); say(`${nm(ME)}<span>予想</span><b translate="no">${bdArrow(e.dir)} ${esc(BD.sq[e.sq].symbol)}</b>${amt(e.gain)}`); await wait(850); } else await wait(160); }
+    else if (e.t === "call") { P(e.p).bet = e.dir ? { sq: e.sq, dir: e.dir } : null; bsSync(); if (e.p === ME) { say(e.dir ? `${nm(ME)}<span>予想を置いた</span><b translate="no">${bdArrow(e.dir)} ${esc(BD.sq[e.sq].symbol)}</b>` : `${nm(ME)}<span>予想をはずした</span>`); await wait(300); } else await wait(140); }
     else if (e.t === "sold") { const s = BD.sq[e.sq]; s.owner = -1; s.lv = 0; s.price = e.price; P(e.p).coins = e.coins; tolls(e); tile(e.sq, true); bdSnd("coin"); say(`${nm(e.p)}<span>売った</span>${sym(e.sq)}${amt(e.gain)}${spc()}`); await wait(600); await down(e, e.p); }
   }
-  BD = fin; bdAnim = false; BS.walk = -1; if (BD.over) bdMsg = ""; bsSync(); if (BD.over) bsResult(); else { bsLook(BD.players[BD.cur].pos); if (BD.wait && BD.wait.sq != null) bsLook(BD.wait.sq); }
+  if (g0 !== rmGen) return; BD = fin; bdAnim = false; BS.walk = -1; if (BD.over) bdMsg = ""; bsSync(); if (BD.over) bsResult(); else { bsLook(BD.players[BD.cur].pos); if (BD.wait && BD.wait.sq != null) bsLook(BD.wait.sq); }
 }
 const bdIso = (d) => new Date(d * 86400e3).toISOString().slice(0, 10); // 日(1970年からの日数)を、年-月-日に
 /** 結果(地図の上に重ねる)。値動きの早送りのときは、使った期間の種明かしも出す */
 function bsResult() {
   if (!BS.el || !BD || !BD.over) return; const max = Math.max(1, ...BD.players.map((p) => p.assets)), pc = (v) => Math.round((v / max) * 100), order = BD.players.map((p, i) => ({ ...p, i })).sort((a, b) => a.rank - b.rank), old = BS.ov.querySelector(".bs-res"); if (old) old.remove();
   const el = document.createElement("div"); el.className = "bs-res";
-  el.innerHTML = `<div><h3>結果</h3><div class="bd-res">${order.map((p) => `<div class="r${p.rank === 1 ? " r1" : ""}${p.i === 0 ? " me" : ""}"><u translate="no">${p.rank}</u>${bdAv(p.i)}<span><span>${bdName(p.name)}${BD.win === p.i ? `<small class="bd-win">ゴール</small>` : ""}${BD.bust === p.i ? `<small class="bd-bust">倒産</small>` : ""}</span><i><u class="c" style="width:${pc(p.coins)}%"></u><u class="v" style="width:${pc(p.assets - p.coins - (p.bonus || 0) - (p.shares || 0))}%"></u>${p.shares ? `<u class="s" style="width:${pc(p.shares)}%"></u>` : ""}${p.bonus ? `<u class="b" style="width:${pc(p.bonus)}%"></u>` : ""}</i></span><b translate="no">${money(p.assets)}</b></div>`).join("")}</div>
-    <p class="bd-leg"><span><i class="c"></i><span>コイン</span></span><span><i class="v"></i><span>マスの価値</span></span>${BD.players.some((p) => p.shares) ? `<span><i class="s"></i><span>株</span></span>` : ""}${BD.players.some((p) => p.bonus) ? `<span><i class="b"></i><span>制覇ボーナス</span></span>` : ""}</p>${BD.mkt && BD.mkt.from ? `<div class="bs-rev"><span>値動きは、実際の、この期間のものでした</span><b translate="no">${bdIso(BD.mkt.from)} → ${bdIso(BD.mkt.to)}</b>${BD.mkt.loop ? `<span>期間が足りないため、同じ期間をくり返しました</span>` : ""}<small translate="no">Data by CoinGecko API</small></div>` : ""}<div class="gc-btns"><button class="gc-b s" data-bdclose>とじる</button><button class="gc-b k" data-bdstart ${bdBusy ? "disabled" : ""}>もう1回 あそぶ</button></div><p class="ty-nt">お試しです。ごほうびは、つきません。ポイントは、動きません。</p></div>`;
+  el.innerHTML = `<div><h3>結果</h3><div class="bd-res">${order.map((p) => `<div class="r${p.rank === 1 ? " r1" : ""}${p.i === bdMe() ? " me" : ""}"><u translate="no">${p.rank}</u>${bdAv(p.i)}<span><span>${bdName(p.name)}${BD.win === p.i ? `<small class="bd-win">ゴール</small>` : ""}${BD.bust === p.i ? `<small class="bd-bust">倒産</small>` : ""}</span><i><u class="c" style="width:${pc(p.coins)}%"></u><u class="v" style="width:${pc(p.assets - p.coins - (p.bonus || 0) - (p.shares || 0))}%"></u>${p.shares ? `<u class="s" style="width:${pc(p.shares)}%"></u>` : ""}${p.bonus ? `<u class="b" style="width:${pc(p.bonus)}%"></u>` : ""}</i></span><b translate="no">${money(p.assets)}</b></div>`).join("")}</div>
+    <p class="bd-leg"><span><i class="c"></i><span>コイン</span></span><span><i class="v"></i><span>マスの価値</span></span>${BD.players.some((p) => p.shares) ? `<span><i class="s"></i><span>盤の株</span></span>` : ""}${BD.players.some((p) => p.bonus) ? `<span><i class="b"></i><span>制覇ボーナス</span></span>` : ""}</p>${BD.mkt && BD.mkt.from ? `<div class="bs-rev"><span>値動きは、実際の、この期間のものでした</span><b translate="no">${bdIso(BD.mkt.from)} → ${bdIso(BD.mkt.to)}</b>${BD.mkt.loop ? `<span>期間が足りないため、同じ期間をくり返しました</span>` : ""}<small translate="no">Data by CoinGecko API</small></div>` : ""}<div class="gc-btns"><button class="gc-b s" data-bdclose>とじる</button>${RM ? (RM.me === 0 ? `<button class="gc-b k" data-rmdo="again">もう1回 あそぶ</button>` : "") : `<button class="gc-b k" data-bdstart ${bdBusy ? "disabled" : ""}>もう1回 あそぶ</button>`}</div><p class="ty-nt">お試しです。ごほうびは、つきません。ポイントは、動きません。</p></div>`;
   BS.ov.appendChild(el);
 }
 function bsOpen() {
   if (!BD) return; bsBuild(); for (const x of [...BS.ov.children]) x.remove(); BS.el.hidden = false; BS.el.classList.toggle("calm", calm()); document.documentElement.style.overflow = "hidden"; BS.sel = -1; BS.aim = -1; pwSprite(); bsSync(true);
   if (BD.over) { bsWide(); bsResult(); } else if (BD.wait && BD.wait.sq != null) bsLook(BD.wait.sq); else bsLook(BD.players[BD.cur].pos); bmWake();
 }
-function bsClose() { if (BS.el) BS.el.hidden = true; document.documentElement.style.overflow = ""; if (BD && BD.over) { BD = null; try { localStorage.removeItem(BD_KEY); } catch {} } if (tyTab === "board" && !dlg.open) render(); }
+function bsClose() { if (BS.el) BS.el.hidden = true; document.documentElement.style.overflow = ""; if (BD && BD.over && !RM) { BD = null; try { localStorage.removeItem(BD_KEY); } catch {} } if (tyTab === "board" && !dlg.open) render(); }
 async function bdStart() {
-  if (bdBusy || bdAnim || !G || !G.ready) return; bdBusy = true; bdErr = ""; sfxWake(); render();
+  if (bdBusy || bdAnim || RM || !G || !G.ready) return; bdBusy = true; bdErr = ""; sfxWake(); render();
   let intro = [];
   try { BD = await tyApi("/api/try/board", true, { do: "start", cards: bdPickHand().map((r) => r.id), mode: bdLen() }); intro = BD.events || []; bdMsg = ""; try { localStorage.setItem(BD_KEY, BD.id); } catch {} }
   catch (e) { bdErr = e.message; BD = BD && !BD.over ? BD : null; if (BS.el) BS.el.hidden = true; document.documentElement.style.overflow = ""; }
   finally { bdBusy = false; render(); if (BD && !bdErr) { BS.wide = false; bsOpen();
-    if (intro.length) { if (!calm()) { bsWide(); await bdSleep(450); } await bdPlay(intro, BD); } // はじめの日の値動きを見せてから、自分の番
+    if (intro.length) { bdAnim = true; bsBot(); if (!calm()) { bsWide(); await bdSleep(450); } await bdPlay(intro, BD); } // はじめの日の値動きを見せてから、自分の番(見せ終わるまで、サイコロは押せない)
     else if (!calm()) { bsWide(); setTimeout(() => { if (BD && !bdAnim && !BS.drag) bsLook(BD.players[BD.cur].pos); }, 900); } } }
 }
 // ---- 出来事マスのミニゲーム(screen130・131): 売り抜け・波のり・早押しせり。だれが止まっても、4人で勝負する。売り抜けと波のりは、順位で、盤のマスか盤の株をもらう(コインは、動かない)。早押しせりは、買った人だけが、盤のコインで払う。
@@ -1406,15 +1494,132 @@ async function bmEnd(j) {
 }
 /** 操作を1つ送る(サイコロ・えらぶ・買う・増資・買い取る・見送る・売る・予想)。2度押しても、進むのは1回(サーバーが、番号で見分ける) */
 async function bdDo(a, more) {
-  if (!BD || bdBusy || bdAnim || BD.over) return; const i = BS.sel; if (a === "pick" && i < 0) return; bdBusy = true; sfxWake(); if (a === "mini") pkStop(); bsBot();
-  try { const j = await tyApi("/api/try/board", true, { do: "act", id: BD.id, a, seq: BD.seq, ...(a === "pick" ? { i } : {}), ...(a === "sell" || a === "bet" || a === "trade" || a === "mini" ? more : {}) }); bdBusy = false; await bdPlay(j.events || [], j); }
+  if (!BD || bdBusy || bdAnim || BD.over || (RM && !bdMine())) return; const i = BS.sel; if (a === "pick" && i < 0) return; bdBusy = true; sfxWake(); if (a === "mini") pkStop(); bsBot();
+  const act = { a, seq: BD.seq, ...(a === "pick" ? { i } : {}), ...(a === "sell" || a === "bet" || a === "trade" || a === "mini" ? more : {}) }, g = rmGen;
+  if (RM) return void rmRun(async () => { // 通信対戦: 部屋へ送る(返事には、ほかの人のできごとも入っている)
+    try { const j = await rmAsk("act", { ...act, since: RM.n, rev: RM.rev }); bdBusy = false; if (g === rmGen) await rmTake(j); }
+    catch (e) { if (g !== rmGen) return; if (e.status === 404) return rmDrop(e.message); bdMsg = `<span class="gc-dn">${esc(e.message)}</span>`; }
+    if (g !== rmGen) return; bdBusy = false; bdAnim = false; BS.walk = -1; if (BD) bsSync(); });
+  try { const j = await tyApi("/api/try/board", true, { do: "act", id: BD.id, ...act }); bdBusy = false; await bdPlay(j.events || [], j); }
   catch (e) { if (e.status === 404) { BD = null; bdErr = e.message; try { localStorage.removeItem(BD_KEY); } catch {} bsClose(); } else { bdMsg = `<span class="gc-dn">${esc(e.message)}</span>`; } }
   finally { bdBusy = false; bdAnim = false; BS.walk = -1; bsSync(); bmWake(); if (tyTab === "board" && !dlg.open && (!BS.el || BS.el.hidden)) render(); }
 }
 /** サイコロを1つえらぶ: 止まるマスを光らせて、カメラを向ける。同じサイコロをもう1度押すと、進む */
-function bsPickDie(i) { if (!BD || bdBusy || bdAnim || !BD.wait || BD.wait.type !== "pick") return; if (BS.sel === i) return void bdDo("pick"); BS.sel = i; BS.aim = (BD.players[0].pos + BD.wait.dice[i]) % BD.sq.length; BS.via = Array.from({ length: BD.wait.dice[i] - 1 }, (_, k) => bdTw((BD.players[0].pos + k + 1) % BD.sq.length)); bsSync(); bsLook(BS.aim); }
+function bsPickDie(i) { if (!BD || bdBusy || bdAnim || !BD.wait || BD.wait.type !== "pick" || !bdMine()) return; if (BS.sel === i) return void bdDo("pick"); const at = BD.players[bdMv()].pos; BS.sel = i; BS.aim = (at + BD.wait.dice[i]) % BD.sq.length; BS.via = Array.from({ length: BD.wait.dice[i] - 1 }, (_, k) => bdTw((at + k + 1) % BD.sq.length)); bsSync(); bsLook(BS.aim); }
+// ---- 通信対戦(screen134): 合言葉の部屋に、4人まで。空いた席は CPU。1つの番は 2分まで(過ぎたら、おまかせ)。試合は、だれでも見られる(見るだけ)。ミニゲームは、出ない。
+//      部屋とのやりとりは、1つずつ順に送る(rmRun)。様子は、少しおきに見に行く(rmTick)。サーバーが返す「できごと」を、受け取った数(RM.n)のつづきから、順に見せる。
+//      RM: { code: 合言葉(席の人と、合言葉で開いた人だけ), w: 見るための番号, me: 自分の席(見るだけなら −1), phase: lobby・play・over, rev・n: 手元の番号, seats, eyes: 見ている人の数, due: 持ち時間の終わり, off: サーバーとの時計の差 }
+const RM_KEY = "cardlend_room_v1", RM_V = Math.random().toString(36).slice(2, 12), RM_EYE = `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M1.5 10S5 4 10 4s8.5 6 8.5 6-3.5 6-8.5 6S1.5 10 1.5 10z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/></svg>`;
+let rmQ = Promise.resolve(), rmGen = 0, rmTm = 0, rmBusy = false, rmErr = "", rmCode = "", RL = null, rlKey = "";
+const rmRun = (fn) => (rmQ = rmQ.then(fn, fn));
+const rmAsk = (d, more, poll) => tyApi(poll ? "/api/try/room?poll=1" : "/api/try/room", true, { do: d, ...(RM ? (RM.code ? { code: RM.code } : { w: RM.w }) : {}), ...more });
+const rmSave = () => { try { if (RM && (RM.code || RM.w)) localStorage.setItem(RM_KEY, RM.code ? `c:${RM.code}` : `w:${RM.w}`); else localStorage.removeItem(RM_KEY); } catch {} };
+const rmBring = () => ({ cards: bdPickHand().map((r) => r.id), ...(pwMine() ? { pawn: pwMine().id } : {}) }); // 持ちこむカードと、コマ(サーバーが、自分のものかを確かめる)
+const rmShut = () => { if (BS.el) BS.el.hidden = true; document.documentElement.style.overflow = ""; };
+const rmShown = () => !!BS.el && !BS.el.hidden;
+const rmDraw = () => { if (tyTab === "board" && !dlg.open && !rmShown()) render(); };
+const rmLogin = `<div class="ty-in"><span>通信対戦で遊ぶ<small>ウォレットでログインすると、遊べます</small></span><a class="btn primary" href="/app?from=try&amp;to=board">ログイン</a></div>`;
+const rmSeats = () => `<div class="rm-seats">${(RM.seats || []).map((x, i) => `<div class="rm-s p${i + 1}${x ? "" : " e"}${i === RM.me ? " me" : ""}">${bdAv(i)}<span${x && i !== RM.me ? ` translate="no"` : ""}>${x ? (i === RM.me ? BD_NAME.you : esc(x.name)) : RM.phase === "lobby" ? "空席" : "CPU"}</span>${x && x.away ? `<small>るす番</small>` : !x && RM.phase === "lobby" ? `<small translate="no">CPU</small>` : ""}</div>`).join("")}</div>`;
+/** 持ち時間の時計(いまの番が、人のときだけ)。サーバーの時計に合わせる */
+function rmClock() {
+  const el = rmShown() ? BS.el.querySelector("[data-rmt]") : null; if (!el) return;
+  const on = !!RM && RM.phase === "play" && !!BD && !BD.over && !bdAnim && !BD.players[BD.cur].cpu && RM.due > 0, left = on ? Math.max(0, Math.ceil((RM.due - Date.now() - RM.off) / 1000)) : 0;
+  el.hidden = !on; if (on) { el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; el.className = `rm-t p${BD.cur + 1}${left <= 15 ? " low" : ""}`; }
+}
+/** サーバーの返事を、受け取る。盤があれば、できごとを順に見せてから、いまの盤に合わせる。show: 舞台を開く(入ったとき・始まったとき) */
+async function rmTake(j, show) {
+  if (!RM || !j) return; if (j.gone) return rmDrop("");
+  const was = RM.phase, rev = RM.rev, eyes = RM.eyes; RM = { ...RM, ...j.room, off: j.now - Date.now() }; if (j.quiet) return rmClock();
+  for (const x of RM.seats || []) if (x && PW_OK.test(x.pawn || "")) pwSprite({ img: x.pawn });
+  if (!j.sq) { if (BD) { BD = null; rmShut(); } rmSave(); if (rev !== RM.rev || was !== RM.phase || eyes !== RM.eyes) rmDraw(); return; } // 始まる前の部屋(「もう1回」でも、ここへもどる)
+  const open = rmShown(), ev = j.reset ? [] : j.events || [];
+  if (!BD || was === "lobby" || show || j.reset) { BD = j; bdMsg = ""; if (open || show || was === "lobby") { BS.wide = false; bsOpen(); if (ev.length) { bdAnim = true; bsBot(); if (!calm()) { bsWide(); await bdSleep(450); } await bdPlay(ev, j); } } }
+  else if (open) await bdPlay(ev, j); else BD = j;
+  rmSave(); if (!RM) return;
+  if (rmShown()) { bsSync(); const k = `${BD.turn}:${BD.cur}`; if (bdMine() && !BD.over && !BD.wait && RM.told !== k) { RM.told = k; bdSnd("up"); await bsCut("turn", { a: bdAv(RM.me), t: `<span>あなたの番</span>`, ms: 700 }); } } else rmDraw();
+  rmClock();
+}
+function rmLoop(ms) { clearTimeout(rmTm); if (RM) rmTm = setTimeout(rmTick, ms != null ? ms : document.visibilityState !== "visible" ? 6000 : RM.phase === "play" ? 1500 : RM.phase === "over" ? 4000 : 2200); }
+function rmTick() {
+  const g = rmGen; if (!RM) return;
+  rmRun(async () => {
+    try { if (g === rmGen && RM) await rmTake(await rmAsk("view", { since: RM.n, rev: RM.rev, seq: BD ? BD.seq : -1, v: RM_V }, true)); }
+    catch (e) { if (g === rmGen && e.status === 404) rmDrop(e.message); }
+    if (g === rmGen) rmLoop();
+  });
+}
+/** 部屋を開く。q: { code }(合言葉)か { w }(見るための番号)。sit: 席が空いていれば、すわる(ログインしているときだけ)。すわれなければ、見るだけ */
+function rmEnter(q, sit) {
+  if (rmBusy) return; rmBusy = true; rmErr = ""; const g = ++rmGen; clearTimeout(rmTm); BD = null; RM = { ...q, me: -1, phase: "", n: 0, rev: 0, seats: [], eyes: 0, due: 0, off: 0 }; rmDraw();
+  rmRun(async () => {
+    try { let j = null; if (sit && q.code && tySession()) { try { j = await rmAsk("sit", rmBring()); } catch (e) { if (e.status !== 409 && e.status !== 401) throw e; } }
+      if (!j) j = await rmAsk("view", { v: RM_V }); if (g === rmGen) await rmTake(j, true); }
+    catch (e) { if (g === rmGen) { RM = null; rmSave(); rmErr = e.message; } }
+    if (g !== rmGen) return; rmBusy = false; if (rmShown() && BD) bsBot(); else rmDraw(); rmLoop(); if (!RM) bdResume(); // 舞台が開いていれば、下の帯をかき直す(「もどる」を押せるように)
+  });
+}
+/** 部屋を作る(作った人が、0番の席)。長さ・持ちこむカード・コマは、いまえらんでいるもの */
+function rmNew() {
+  if (rmBusy || RM || !G || !G.ready) return; rmBusy = true; rmErr = ""; const g = ++rmGen; render();
+  rmRun(async () => {
+    try { const j = await tyApi("/api/try/room", true, { do: "create", mode: bdLen(), ...rmBring() }); if (g !== rmGen) return; BD = null; RM = { me: -1, phase: "", n: 0, rev: 0, seats: [], eyes: 0, due: 0, off: 0 }; await rmTake(j); }
+    catch (e) { if (g === rmGen) rmErr = e.message; }
+    if (g !== rmGen) return; rmBusy = false; rmDraw(); rmLoop();
+  });
+}
+/** 部屋への操作(すわる・始める・もう1回・るす番からもどる)。返事は、ほかと同じに受け取る。2度押しても、1回 */
+function rmDo(d) {
+  if (!RM || rmBusy || !["sit", "start", "again", "back"].includes(d)) return; rmBusy = true; rmErr = ""; const g = rmGen; sfxWake(); if (rmShown()) bsBot(); else rmDraw();
+  rmRun(async () => {
+    try { const j = await rmAsk(d, { since: RM.n, ...(d === "sit" ? rmBring() : {}) }); if (g === rmGen) await rmTake(j, d === "start"); }
+    catch (e) { if (g !== rmGen) return; if (e.status === 404) return rmDrop(e.message); rmErr = e.message; }
+    if (g !== rmGen) return; rmBusy = false; if (rmShown() && BD) bsSync(); else rmDraw();
+  });
+}
+/** 部屋を出る。席にすわっていたら、席を立つ(試合中なら、るす番になって、CPU が代わる) */
+function rmLeave() { if (!RM) return; const sat = RM.me >= 0 && RM.phase !== "over", q = RM.code ? { code: RM.code } : { w: RM.w }; rmDrop(""); if (sat) tyApi("/api/try/room", true, { do: "leave", ...q }).catch(() => {}); }
+function rmDrop(msg) { rmGen++; clearTimeout(rmTm); RM = null; BD = null; rmBusy = false; bdBusy = false; bdAnim = false; BS.walk = -1; rmErr = msg || ""; rmSave(); rmShut(); if (dlg.open) dlg.close(); render(); bdResume(); }
+/** リンクを写す。kind: c = 合言葉のリンク(すわれる)・w = 観戦のリンク(見るだけ) */
+async function rmCopy(btn, kind) {
+  if (!RM) return; const url = `${location.origin}${location.pathname}#${kind === "c" && RM.code ? `room=${RM.code}` : `watch=${RM.w}`}`; let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch { try { const t = document.createElement("textarea"); t.value = url; t.style.cssText = "position:fixed;opacity:0"; (dlg.open ? dlg : document.body).appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove(); } catch {} }
+  if (ok && btn.isConnected) { const was = btn.innerHTML; btn.innerHTML = `<span>コピーしました</span>`; setTimeout(() => { if (btn.isConnected) btn.innerHTML = was; }, 1400); }
+}
+/** 押すと出る: 部屋のこと(席・合言葉・観戦のリンク・出る) */
+function rmInfo() {
+  if (!RM) return; gsDrop();
+  body.innerHTML = `<h3 id="dlgTitle">通信対戦</h3><div class="bd-info rm">${RM.me < 0 ? `<p class="rm-wt">${RM_EYE}<span>観戦中</span></p>` : ""}${rmSeats()}<div class="bd-kv">${RM.code ? `<div><span>合言葉</span><b translate="no">${esc(RM.code)}</b></div>` : ""}<div><span>見ている人</span><b translate="no">${RM.eyes || 0}</b></div></div>
+    <div class="gc-btns"><button class="gc-b s gc-full" data-rmcopy="w">観戦のリンクをコピー</button></div><div class="gc-btns"><button class="gc-b s gc-full" data-rmleave>部屋を出る</button></div></div>${tipClose}`;
+  $("#dlgClose").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+}
+/** タブの中身(部屋に入っているとき): 始まる前は、合言葉と席。試合中・おしまいは、舞台への入口 */
+function rmHtml(head, tail) {
+  if (!RM.phase) return `<div class="ty-col bd-a">${head}<div class="empty">読み込んでいます…</div></div><div class="ty-col bd-b">${tail}</div>`;
+  const lobby = RM.phase === "lobby", sat = RM.me >= 0, free = (RM.seats || []).some((x) => !x);
+  const act = lobby ? (RM.me === 0 ? `<div class="gc-btns"><button class="gc-b f gc-full" data-rmdo="start" ${rmBusy || !G.ready ? "disabled" : ""}>はじめる<small>空いた席は、CPU</small></button></div>` : sat ? `<p class="lead">作った人が、始めるのを待っています。</p>` : !RM.code || !free ? "" : tySession() ? `<div class="gc-btns"><button class="gc-b f gc-full" data-rmdo="sit" ${rmBusy ? "disabled" : ""}>席にすわる</button></div>` : rmLogin)
+    : `<div class="gc-btns"><button class="gc-b f gc-full" data-bdopen>${RM.phase === "over" ? "結果" : sat ? "つづきから あそぶ" : "観戦する"}${BD && !BD.over ? `<small><span>ターン</span> <span translate="no">${BD.turn} / ${BD.turns}</span></small>` : ""}</button></div>`;
+  return `<div class="ty-col bd-a rm">${head}<p class="ty-h2">通信対戦${RM.me < 0 ? `<small class="rm-wt">${RM_EYE}<span>観戦中</span></small>` : ""}</p>${RM.code && lobby ? `<div class="rm-code"><span>合言葉</span><b translate="no">${esc(RM.code)}</b><button type="button" class="gc-b s" data-rmcopy="c">リンクをコピー</button></div>` : ""}${rmSeats()}</div>
+    <div class="ty-col bd-c rm">${rmErr ? `<div class="err">${esc(rmErr)}</div>` : ""}${act}<div class="gc-btns">${lobby ? "" : `<button class="gc-b s" data-rmcopy="w">観戦のリンクをコピー</button>`}<button class="gc-b s" data-rmleave>部屋を出る</button></div>${tail}</div>`;
+}
+/** はじめる前の画面に足す分: 部屋を作る・合言葉で入る・いまの試合(見るだけ) */
+const rlAv = (x, i) => (x.pawn && PW_OK.test(x.pawn) ? `<i class="av pic p${i + 1}" ${pwStyle({ img: x.pawn })} aria-hidden="true"></i>` : `<i class="av" aria-hidden="true">${bdFace(i)}</i>`);
+const rmSetup = () => `<p class="ty-h2">通信対戦<small>4人まで</small></p>${rmErr ? `<div class="err">${esc(rmErr)}</div>` : ""}${tySession() ? `<div class="gc-btns"><button class="gc-b k gc-full" data-rmnew ${G.ready && !rmBusy ? "" : "disabled"}>部屋を作る<small>合言葉で、友だちを呼ぶ</small></button></div>` : rmLogin}
+      <form class="rm-in" data-rmform><input name="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="合言葉" aria-label="合言葉" value="${esc(rmCode)}"><button class="gc-b s" ${rmBusy ? "disabled" : ""}>入る</button></form>
+      ${RL && RL.length ? `<p class="ty-h2">いまの試合</p><div class="rm-list">${RL.map((r) => `<button type="button" data-rmwatch="${esc(r.w)}">${r.seats.map(rlAv).join("")}<span><span>ターン</span> <span translate="no">${r.turn} / ${r.turns}</span></span><b>観戦する</b></button>`).join("")}</div>` : ""}`;
+/** いまの試合の一覧(見るだけ)。変わったときだけ、かき直す(合言葉を打っている間は、かき直さない) */
+async function rmList() {
+  if (!G || !G.room || RM) return;
+  try { const j = await tyApi("/api/try/room", true, { do: "list" }), l = (Array.isArray(j.rooms) ? j.rooms : []).filter((r) => r && typeof r.w === "string" && Array.isArray(r.seats)).slice(0, 8), k = JSON.stringify(l); if (k === rlKey) return; rlKey = k; RL = l; const a = document.activeElement; if (!RM && tyTab === "board" && !dlg.open && !rmShown() && !(a && a.matches && a.matches("[data-rmform] input"))) render(); } catch {}
+}
+/** アドレスの「#room=合言葉」「#watch=番号」か、前に開いていた部屋があれば、開く。開いたら true */
+function rmBoot() {
+  if (RM) return true; const m = /^#(room|watch)=([A-Za-z0-9_-]{1,24})$/.exec(location.hash); let k = ""; try { k = localStorage.getItem(RM_KEY) || ""; } catch {}
+  const q = m ? (m[1] === "room" ? { code: m[2].toUpperCase() } : { w: m[2] }) : /^c:[A-Z0-9]{1,12}$/.test(k) ? { code: k.slice(2) } : /^w:[A-Za-z0-9_-]{1,24}$/.test(k) ? { w: k.slice(2) } : null; if (!q || rmBusy) return !!q;
+  if (m) { try { history.replaceState(null, "", "#board"); } catch {} } rmEnter(q, !!m && m[1] === "room"); return true;
+}
 /** 遊びかけのゲームがあれば、読んでおく(サーバーが覚えている間だけ)。つづきは、「つづきから あそぶ」で開く */
 async function bdResume() {
+  if (rmBoot()) return; rmList(); // 通信対戦の部屋(アドレス・前に開いていた部屋)が先
   let id = ""; try { id = localStorage.getItem(BD_KEY) || ""; } catch {}
   if (!id || BD || bdBusy) return; bdBusy = true;
   try { BD = await tyApi("/api/try/board", true, { do: "view", id }); if (BD.over) { BD = null; try { localStorage.removeItem(BD_KEY); } catch {} } } catch (e) { try { localStorage.removeItem(BD_KEY); } catch {} }
@@ -1423,22 +1628,22 @@ async function bdResume() {
 /** 町の中の、そのマスの大きさ(おくほど高い。いちばんおくが本社) */
 const bsSize = (m) => (m >= 1.2 ? "本社" : m >= 1.1 ? "大きい" : m >= 1 ? "ふつう" : "小さい");
 /** 株価の一覧(見るだけ。売り買いは、取引所に止まったとき) */
-const bxTable = () => `<p class="ty-h2">株価</p><div class="bx-hd"><span>会社</span><span>株価</span><span>持ち株</span></div><div class="bx-list">${BD.co.map((c) => { return `<div class="bx-r${c.held[0] ? " has" : ""}"><div class="bx-h"><span translate="no">${gcMiniLogo(c, c.symbol)}<b>${esc(c.symbol)}</b>${bxOw(c)}</span><span class="bx-px" translate="no">${BD.mkt && c.ch ? `<i class="ar ${c.ch > 0 ? "up" : "dn"}"></i>` : ""}${BD_C}${money(c.sp)}</span><span class="bx-n" translate="no"><b>${c.held[0]}</b></span></div></div>`; }).join("")}</div>`;
+const bxTable = () => `<p class="ty-h2">株価</p><div class="bx-hd"><span>会社</span><span>株価</span><span>持ち株</span></div><div class="bx-list">${BD.co.map((c) => { return `<div class="bx-r${c.held[bdMv()] ? " has" : ""}"><button type="button" class="bx-h" data-bxfind="${esc(c.id)}"><span translate="no">${gcMiniLogo(c, c.symbol)}<b>${esc(c.symbol)}</b>${bxOw(c)}</span><span class="bx-px" translate="no">${BD.mkt && c.ch ? `<i class="ar ${c.ch > 0 ? "up" : "dn"}"></i>` : ""}${BD_C}${money(c.sp)}</span><span class="bx-n" translate="no"><b>${c.held[bdMv()]}</b></span></button></div>`; }).join("")}</div>`;
 /** 押すと出る: マスのくわしいこと */
 function bsInfo(i) {
   if (!BD || Date.now() - BS.skip < 350) return; const s = BD.sq[i]; gsDrop(); const row = (k, v) => `<div><span>${k}</span><b translate="no">${v}</b></div>`;
-  if (s.kind === "start") body.innerHTML = `<h3 id="dlgTitle">スタート</h3><div class="bd-info"><p class="lead">通るたびに、レベルが上がって、給料をもらえます。総資産が目標に届いてから戻ると、その場で勝ちです。</p>${BD.stock ? `<p class="lead">止まると、取引所になります(ニュースと、株の売り買い)。</p>` : ""}<div class="bd-kv">${row("目標(総資産)", money(BD.goal))}${row("あなたの、つぎの給料", `+${money(BD.players[0].pay)}`)}${row("あなたの総資産", money(BD.players[0].assets))}</div>${BD.co ? bxTable() : ""}</div>${tipClose}`;
+  if (s.kind === "start") body.innerHTML = `<h3 id="dlgTitle">スタート</h3><div class="bd-info"><p class="lead">通るたびに、レベルが上がって、給料をもらえます。総資産が目標に届いてから戻ると、その場で勝ちです。</p>${BD.stock ? `<p class="lead">止まると、取引所になります(ニュースと、株の売り買い)。</p>` : ""}<div class="bd-kv">${row("目標(総資産)", money(BD.goal))}${bdMe() < 0 ? "" : `${row("あなたの、つぎの給料", `+${money(BD.players[bdMv()].pay)}`)}${row("あなたの総資産", money(BD.players[bdMv()].assets))}`}</div>${BD.co ? bxTable() : ""}</div>${tipClose}`;
   else if (s.kind === "exchange") body.innerHTML = `<h3 id="dlgTitle">取引所</h3><div class="bd-info"><p class="lead">止まると、ニュースが1つ出て、そのあと、盤に出ている会社の株を売り買いできます。</p><div class="bd-kv">${["hot", "cold", "gift", "bonus", "payout"].map((k) => `<div><span>${bdNewsText({ kind: k, id: "", symbol: "", n: 0, gain: 0, was: 0, sp: 0 }).title}</span></div>`).join("")}</div>${BD.co ? bxTable() : ""}</div>${gcCg(G.asOf)}${tipClose}`;
   else if (s.kind === "event") body.innerHTML = `<h3 id="dlgTitle">できごと</h3><div class="bd-info"><p class="lead">止まると、カードを1枚引きます。いくつかは、その日の実際の値動きで、中身が決まります。</p>${BD.miniCfg ? `<p class="lead">2回に1回くらいは、4人のミニゲームになります。</p>` : ""}<div class="bd-kv">${["again", "gift", "collect", "star", "tide", "sale", "fee", "nap"].map((c) => `<div><span>${bdCardText({ card: c, gain: 0, amt: 0, n: 0, mul: BD.starMul, symbol: "", id: "", ch: null }).title}</span></div>`).join("")}</div></div>${gcCg(G.asOf)}${tipClose}`;
-  else { const can = !BD.over && !bdAnim && !bdBusy && BD.cur === 0 && !BD.wait, bet = BD.players[0].bet, on = bet && bet.sq === i ? bet.dir : 0; // 売る・予想は、自分の番のはじめ(サイコロの前)だけ
+  else { const can = !BD.over && !bdAnim && !bdBusy && bdMine() && !BD.wait, bet = BD.players[bdMv()].bet, on = bet && bet.sq === i ? bet.dir : 0; // 売る・予想は、自分の番のはじめ(サイコロの前)だけ
     const mk = BD.mkt ? `<div><span>この日の値動き</span><b translate="no">${gcPct(s.ch)}</b></div>${row("盤の値段(はじめ 100)", s.px)}` : "", line = BD.mkt && (s.line || []).length > 1 ? bdSpark(s.line) : "";
     const call = BD.mkt && can ? `<p class="ty-h2">予想(つぎの日の値動き)</p><div class="bd-call"><button type="button" class="up" data-bdbet="1" data-sq="${i}" aria-pressed="${on === 1}"><i translate="no">▲</i><span>上がる</span></button><button type="button" class="dn" data-bdbet="-1" data-sq="${i}" aria-pressed="${on === -1}"><i translate="no">▼</i><span>下がる</span></button></div><p class="ty-nt">当たると、動いた分のコインをもらえます。外れると、同じだけ払います。置けるのは1つだけ。もう1度押すと、はずせます。</p>` : BD.mkt && !BD.over ? `<p class="ty-nt">売る・予想は、自分の番のはじめ(サイコロを振る前)にできます。</p>` : "";
-    const sell = can && s.owner === 0 ? `<button class="gc-b s gc-full" data-bdsell="${i}"><span>売る</span> <b translate="no">+${money(s.value)}</b></button>` : "";
+    const sell = can && s.owner === bdMe() ? `<button class="gc-b s gc-full" data-bdsell="${i}"><span>売る</span> <b translate="no">+${money(s.value)}</b></button>` : "";
     const own = s.owner >= 0 ? `<div><span>持ち主</span><b class="who">${bdAv(s.owner)}<span>${bdName(BD.players[s.owner].name)}</span></b></div>` : row("持ち主", "–"), dots = BD.sq.filter((x) => x.kind === "stock" && x.area === s.area).map((x) => `<i class="${x.owner >= 0 ? `on p${x.owner + 1}` : ""}"></i>`).join(""), n = Math.max(1, s.n);
     body.innerHTML = `<h3 id="dlgTitle">マスのくわしいこと</h3><div class="bd-info"><div class="hd">${gcMiniLogo(s, s.symbol)}<div><b translate="no">${esc(s.symbol)}</b><small translate="no">${esc(s.name)}</small></div><span class="bd-ib${s.owner >= 0 ? ` p${s.owner + 1}` : ""}">${bdBld(s.symbol, Math.max(1, s.lv), bsPow(s))}</span></div>
       ${line}<div class="bd-kv">${mk}<div><span>きょうの色(24時間の値動き)</span><b translate="no">${gsBars(s.k)} ${gcPct(s.c24 ?? s.ch)}</b></div>${own}<div><span>建物</span><b>${BD_BN[bdKind(s.symbol)]}</b></div><div><span>${BD.town ? "同じ町のマス" : "同じエリアのマス"}</span><span class="bd-ar4">${dots}</span></div>${BD.town ? row("町の中の大きさ", bsSize(s.m)) : ""}
-      ${s.owner >= 0 ? `${row("通行料(いま)", money(s.toll))}${row("段", `${s.lv} / ${BD.maxLevel}`)}${s.owner !== 0 ? `${s.off ? row("あなたが払う通行料(株主割引)", `${money(bsMy(s))} −${Math.round(s.off * 100)}%`) : ""}${row("買い取りの値段", `${money(s.take)}${s.tm > 1 ? ` ×${s.tm}` : ""}`)}` : row("止まるともらえる", `+${money(s.home)}`)}` : `${row("買う値段", money(s.price))}${row("通行料(1段・2段・3段)", [1, 2, 3].map((lv) => money(bsToll(s, lv, 1))).join(" · "))}`}
-      ${BD.co ? `${row("株価(1株)", money(bxCo(s.id).sp))}${row("あなたの持ち株", bxCo(s.id).held[0])}` : ""}${row(BD.town ? "町に 3つ・4つ・5つ・6つ持つと(通行料)" : "エリアに 3つ・4つ持つと(通行料)", BD.areaMul.slice(3).map((m) => `×${m}`).join(" · "))}${BD.areaBonus ? row(BD.town ? "町を制覇している間(総資産)" : "エリアを制覇している間(総資産)", `+${money(BD.areaBonus)}`) : ""}</div>
+      ${s.owner >= 0 ? `${row("通行料(いま)", money(s.toll))}${row("段", `${s.lv} / ${BD.maxLevel}`)}${s.owner !== bdMe() ? `${s.off && bdMe() >= 0 ? row("あなたが払う通行料(株主割引)", `${money(bsMy(s))} −${Math.round(s.off * 100)}%`) : ""}${row("買い取りの値段", `${money(s.take)}${s.tm > 1 ? ` ×${s.tm}` : ""}`)}` : row("止まるともらえる", `+${money(s.home)}`)}` : `${row("買う値段", money(s.price))}${row("通行料(1段・2段・3段)", [1, 2, 3].map((lv) => money(bsToll(s, lv, 1))).join(" · "))}`}
+      ${BD.co ? `${row("株価(1株)", money(bxCo(s.id).sp))}${bdMe() < 0 ? "" : row("あなたの持ち株", bxCo(s.id).held[bdMv()])}` : ""}${row(BD.town ? "町に 3つ・4つ・5つ・6つ持つと(通行料)" : "エリアに 3つ・4つ持つと(通行料)", BD.areaMul.slice(3).map((m) => `×${m}`).join(" · "))}${BD.areaBonus ? row(BD.town ? "町を制覇している間(総資産)" : "エリアを制覇している間(総資産)", `+${money(BD.areaBonus)}`) : ""}</div>
       ${call}<div class="gc-btns">${sell}<button class="gc-b s gc-full" data-stock="${esc(s.id)}">銘柄のページ</button></div></div>${gcCg(G.asOf)}${tipClose}`; }
   $("#dlgClose").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
 }
@@ -1449,7 +1654,7 @@ function bsWho(pi) {
     <div class="bd-kv">${row("コイン", money(p.coins))}${row(BD.stock ? "総資産(コイン + マスの価値 + 株)" : "総資産(コイン + マスの価値)", money(p.assets))}${p.shares ? row("持っている株(総資産にふくむ)", money(p.shares)) : ""}${p.bonus ? row("制覇ボーナス(総資産にふくむ)", `+${money(p.bonus)}`) : ""}${row("目標まで", money(Math.max(0, BD.goal - p.assets)))}${row("つぎの給料", `+${money(p.pay)}`)}${p.bet ? row("予想", `${bdArrow(p.bet.dir)} ${esc(BD.sq[p.bet.sq].symbol)}`) : ""}</div>
     <p class="ty-h2">持っているマス</p><div class="bd-hand">${mine.length ? mine.map((s) => `<div class="gc-mini t-${TY_TIER[s.k] || "n"}" translate="no">${gcMiniLogo(s, s.symbol)}<span>${esc(s.symbol)}</span><small>${money(s.toll)}</small></div>`).join("") : `<div class="bd-loan"><span>まだ ありません</span></div>`}</div>
     ${BD.co ? `<p class="ty-h2">持っている株</p><div class="bd-hand">${BD.co.some((c) => c.held[pi]) ? BD.co.filter((c) => c.held[pi]).map((c) => `<div class="gc-mini t-${TY_TIER[c.k] || "n"}" translate="no">${gcMiniLogo(c, c.symbol)}<span>${esc(c.symbol)}</span><small>×${c.held[pi]}</small></div>`).join("") : `<div class="bd-loan"><span>まだ ありません</span></div>`}</div>` : ""}
-    ${pi === 0 ? `<p class="ty-h2">持ちこんだカード</p><div class="bd-hand">${p.hand.map((h) => `<div class="gc-mini t-${TY_TIER[h.k] || "n"}">${gcMiniLogo(bdLogo(h.id), h.symbol)}<span translate="no">${esc(h.symbol)}</span>${h.loan ? `<small>貸し</small>` : ""}</div>`).join("")}</div>` : ""}</div>${tipClose}`;
+    ${pi === bdMe() ? `<p class="ty-h2">持ちこんだカード</p><div class="bd-hand">${p.hand.map((h) => `<div class="gc-mini t-${TY_TIER[h.k] || "n"}">${gcMiniLogo(bdLogo(h.id), h.symbol)}<span translate="no">${esc(h.symbol)}</span>${h.loan ? `<small>貸し</small>` : ""}</div>`).join("")}</div>` : ""}</div>${tipClose}`;
   $("#dlgClose").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
 }
 /** ボードの決まりの窓 */
@@ -1458,6 +1663,7 @@ function bdRule() {
   const rp = BD ? BD.mkt : G.replay, lens = Object.entries(G.lens || {});
   body.innerHTML = `<h3 id="dlgTitle">ボードの決まり</h3><ul class="bd-rule">${li(1, "4人で、6つの島を橋でつないだ、44マスの地図を回ります。総資産(コイン + マスの価値 + 株)が目標に届いて、スタートに戻った人が勝ちです。")}${li(2, "毎ターン、サイコロを2つ振って、どちらで進むかをえらびます(ひとりだけ最下位の人は、3つ)。")}${li(3, "株のマスに止まると、買えます。買うと、その会社の建物が建ちます。値段と通行料は、その銘柄の、きょうの色(24時間の値動きの大きさ)で決まります。")}${li(4, "地図は、6つの島(町)に分かれています。1つの島は、道なりの6マスが、ぜんぶ同じ会社です。島の絵は、その会社の業種で決まります。おくへ行くほど、値段も通行料も高くなります(いちばんおくが、本社)。持ちこんだカードの会社が、島になります。")}${li(5, "カードがある銘柄のマスは、2割引きで買えて、はじめから2段になります。カードは、減りません。")}${li(6, "同じ町のマスを3つ持つと、パワーアップで、通行料が1.5倍。4つ・5つで2倍になります。減ると、元にもどります。6マス全部を持つと制覇で、3倍になり、持っている間、総資産に 600 が足されます。")}${li(7, "自分のマスに止まると、コインをもらえて、増資もできます(3段まで。建物が大きくなります)。")}${li(8, "ほかの人のマスでは、通行料を払います。払ったあと、割高な値段で、そのマスを買い取れます。持ち主がその町に多く持っているほど、買い取りは高くなります(全部そろえた町は、4倍)。")}${li(9, "スタートは、8の字のまん中です。1周に2回通ります。通るたびに、レベルが上がって、給料をもらえます。")}${li(10, "「できごと」のマスでは、カードを1枚引きます。")}${li(11, "取引所(スタートと、上下の端)に止まると、ニュースが1つ出て、そのあと、盤に出ている会社の株を売り買いできます。盤の中だけの株で、実際の株ではありません。")}${li(12, "株価は、その会社のマスに持ち主がついたり、増資されたり、1人が町をそろえたりすると上がり、手放されると下がります。値動きと、ニュースでも変わります。")}${li(13, "通行料が払われるたびに、その会社の株を持つ人に、分け前のコインが出ます(1株につき通行料の 0.5%。合わせて 30% まで)。株を持っている会社のマスでは、払う通行料が安くなります(1株につき 3%。45% まで)。")}${li(14, "通行料を払えないときは、先に株を売り、それでも足りなければ、自分のマスを半額で手放して払います。それでも足りないと倒産で、その場でゲームが終わります。えらんだターン数で、だれも目標に届かなければ、総資産の多い順です。")}${rp ? `${li(15, "1ターンは、実際の1日です。毎ターン、株のマスの値段が、その日の実際の値動き(盤の上では、大きくして効かせます)で動きます。どの期間かは、終わるまでひみつです。")}${li(16, "自分の番のはじめに、マスを押すと、いまの価値で売ったり、予想(上がる・下がる)を1つ置いたりできます。")}${(BD ? BD.miniCfg : G.mini) ? li(17, "「できごと」のマスは、2回に1回くらい、カードのかわりに、4人のミニゲームになります。「売り抜け」と「波のり」は、順位を競います。1位は、盤のマス1つか盤の株3株、2位は、盤の株1株をもらえます(コインは、動きません)。「早押しせり」は、下がっていく値段で、盤の株を買います。買った人だけが、その値段を、盤のコインで払います。") : ""}` : ""}</ul>
     ${lens.length ? `<p class="ty-h2">長さと目標</p><div class="bd-kv">${lens.map(([n, g]) => `<div><span><span>${BD_LN[n] || ""}</span> <span translate="no">${n}</span> <span>ターン</span></span><b translate="no">${money(g)}</b></div>`).join("")}</div>` : ""}
+    ${G.room ? `<p class="ty-h2">通信対戦</p><p class="lead">合言葉で、4人まで。空いた席は、CPU が入ります。1つの番は、2分まで。過ぎると、その番は、おまかせで進みます。2回つづくと、るす番(CPU が代わる)になります。ミニゲームは、出ません。試合は、だれでも見られます。</p>` : ""}
     <p class="gc-box gc-w">お試しです。ごほうびは、つきません。コインは、盤の中だけのものです。ポイントは、動きません。</p>${gcCg(G.asOf)}${tipClose}`;
   $("#dlgClose").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
 }
@@ -1473,19 +1679,26 @@ async function tyStock(id, days = 7) {
   const top = dlg.scrollTop; body.innerHTML = gkHtml(d); close(); dlg.scrollTop = days === 7 && !top ? 0 : top;
 }
 document.addEventListener("click", (e) => {
-  const t = e.target.closest ? e.target.closest("[data-typull],[data-stock],[data-gkdays],[data-tyrule],[data-tydeck],[data-tyload],[data-tytab],[data-lgpick],[data-lgenter],[data-lgmore],[data-lglast],[data-lgload],[data-gnrule],[data-bdstart],[data-bdact],[data-bdrule],[data-bdpawn],[data-bdopen],[data-bdclose],[data-bdtile],[data-bdwho],[data-bddie],[data-bdwide],[data-bdfast],[data-bdsnd],[data-bdcall],[data-bdbet],[data-bdsell],[data-bdex],[data-bxopen],[data-bxstep],[data-bxgo],[data-bxcancel],[data-bdlen],[data-bm],[data-bmtab],[data-bmlot],[data-bmsh]") : null; if (!t) return;
+  const t = e.target.closest ? e.target.closest("[data-typull],[data-stock],[data-gkdays],[data-tyrule],[data-tydeck],[data-tyload],[data-tytab],[data-lgpick],[data-lgenter],[data-lgmore],[data-lglast],[data-lgload],[data-gnrule],[data-bdstart],[data-bdact],[data-bdrule],[data-bdpawn],[data-bdopen],[data-bdclose],[data-bdtile],[data-bdwho],[data-bddie],[data-bdwide],[data-bdfast],[data-bdsnd],[data-bdcall],[data-bdbet],[data-bdsell],[data-bdex],[data-bxopen],[data-bxfind],[data-bxstep],[data-bxgo],[data-bxcancel],[data-bdlen],[data-bm],[data-bmtab],[data-bmlot],[data-bmsh],[data-rmnew],[data-rmdo],[data-rmleave],[data-rmcopy],[data-rminfo],[data-rmwatch]") : null; if (!t) return;
   if (t.dataset.tytab) { tyTab = ["league", "board"].includes(t.dataset.tytab) ? t.dataset.tytab : "pack"; try { history.replaceState(null, "", tyTab === "pack" ? location.pathname + location.search : `#${tyTab}`); } catch {} render(); if (tyTab === "league") lgLoad(!!LG); if (tyTab === "board") { bdResume(); pwLoad(); } window.scrollTo(0, 0); return; }
   if (t.dataset.bdpawn) { pwSel = t.dataset.bdpawn; try { localStorage.setItem(BD_PAWN, pwSel); } catch {} pwSprite(); render(); return; }
   if (t.dataset.bdlen) { bdLenSel = Number(t.dataset.bdlen); try { localStorage.setItem(BD_LEN, String(bdLenSel)); } catch {} render(); const f = document.querySelector(`[data-bdlen="${bdLenSel}"]`); if (f) f.focus({ preventScroll: true }); return; }
   if (t.dataset.bdex !== undefined) return bsEx();
-  if (t.dataset.bxopen) { if (!BX) return; BX.open = BX.open === t.dataset.bxopen ? "" : t.dataset.bxopen; return bsEx(); }
-  if (t.dataset.bxstep) { if (!BX || !BX.open) return; const c = bxCo(BX.open); return bxSet(BX.open, c.held[0] + (BX.d[BX.open] || 0) + Number(t.dataset.bxstep), true); }
-  if (t.dataset.bxcancel !== undefined) return dlg.close();
-  if (t.dataset.bxgo !== undefined) { if (!BX) return; const orders = Object.entries(BX.d).filter(([, n]) => n); BX = null; dlg.close(); return void (orders.length ? bdDo("trade", { orders }) : bdDo("pass")); } // 何も変えていなければ、売り買いなしで進む
+  if (t.dataset.bxopen) return bxPick(t.dataset.bxopen);
+  if (t.dataset.bxfind) { if (dlg.open) dlg.close(); const id = t.dataset.bxfind; bxFind(id); const sp = BS.spot; return void setTimeout(() => { if (BS.spot === sp && !(BX && BX.on)) bxFind(""); }, 4500); } // 株価の一覧から: 場所を、少しの間 教える
+  if (t.dataset.bxstep) { if (!BX || !BX.open) return; const c = bxCo(BX.open); return bxSet(BX.open, c.held[bdMv()] + (BX.d[BX.open] || 0) + Number(t.dataset.bxstep), true); }
+  if (t.dataset.bxcancel !== undefined) return bxOff(true);
+  if (t.dataset.bxgo !== undefined) { if (!BX) return; const orders = Object.entries(BX.d).filter(([, n]) => n); bxOff(); return void (orders.length ? bdDo("trade", { orders }) : bdDo("pass")); } // 何も変えていなければ、売り買いなしで進む
   if (t.dataset.bm) return void bdDo("mini", { m: t.dataset.bm === "card" ? "card" : "play" });
   if (t.dataset.bmtab) { if (PK) PK.tab = t.dataset.bmtab; return bsBot(); }
   if (t.dataset.bmlot) return void bdDo("mini", { m: "lot", sq: Number(t.dataset.bmlot) });
   if (t.dataset.bmsh) return void bdDo("mini", { m: "shares", co: t.dataset.bmsh }); // 会社は co で送る(id は、ゲームの番号)
+  if (t.dataset.rmnew !== undefined) return rmNew();
+  if (t.dataset.rmdo) return rmDo(t.dataset.rmdo);
+  if (t.dataset.rmleave !== undefined) return rmLeave();
+  if (t.dataset.rmcopy) return void rmCopy(t, t.dataset.rmcopy);
+  if (t.dataset.rminfo !== undefined) return rmInfo();
+  if (t.dataset.rmwatch) return rmEnter({ w: t.dataset.rmwatch }, false);
   if (t.dataset.bdstart !== undefined) return void bdStart();
   if (t.dataset.bdact) return void bdDo(t.dataset.bdact);
   if (t.dataset.bdbet) { const dir = Number(t.dataset.bdbet), sq = Number(t.dataset.sq), on = t.getAttribute("aria-pressed") === "true"; if (dlg.open) dlg.close(); return void bdDo("bet", { sq, dir: on ? 0 : dir }); } // もう1度押すと、はずす
@@ -1495,7 +1708,7 @@ document.addEventListener("click", (e) => {
   if (t.dataset.bdopen !== undefined) { sfxWake(); return bsOpen(); }
   if (t.dataset.bdclose !== undefined) return bsClose();
   if (t.dataset.bddie) return bsPickDie(Number(t.dataset.bddie));
-  if (t.dataset.bdtile) return bsInfo(Number(t.dataset.bdtile));
+  if (t.dataset.bdtile) { const i = Number(t.dataset.bdtile), q = BD && BD.sq[i]; if (BX && BX.on && q && q.kind === "stock" && Date.now() - BS.skip >= 350) return bxPick(q.id, true); return bsInfo(i); } // 取引所の窓が開いている間は、マスを押すと、その会社の行が開く
   if (t.dataset.bdwho) return bsWho(Number(t.dataset.bdwho));
   if (t.dataset.bdwide !== undefined) { BS.wide = !BS.wide; bsTop(); return BD && bsLook(BS.aim >= 0 ? BS.aim : BD.players[BD.cur].pos); }
   if (t.dataset.bdfast !== undefined) { BS.fast = !BS.fast; return bsBot(); }
@@ -1513,13 +1726,17 @@ document.addEventListener("click", (e) => {
   if (t.dataset.tyload !== undefined) return void tyLoadData(false);
   if (t.dataset.tydeck !== undefined) { if (dlg.open) dlg.close(); const el = $("#deck"); if (el) el.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" }); }
 });
+document.addEventListener("submit", (e) => { const f = e.target.closest ? e.target.closest("[data-rmform]") : null; if (!f) return; e.preventDefault(); const c = String(f.elements.code.value || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); if (c.length < 4 || RM) return; rmCode = ""; rmEnter({ code: c }, true); }); // 合言葉で入る
+document.addEventListener("input", (e) => { if (e.target.matches && e.target.matches("[data-rmform] input")) rmCode = e.target.value.slice(0, 6); });
 dlg.addEventListener("close", () => { gsDrop(); body.innerHTML = ""; if (tyDirty) { tyDirty = false; render(); } });
 dlg.addEventListener("click", (e) => { if (e.target === dlg && !gsNow) dlg.close(); }); // 窓の外を押したら、閉じる
 addEventListener("storage", (e) => { if (e.key === TY_KEY) { deck = tyLoad(); if (!dlg.open) render(); } }); // ほかのタブで引いたら、こちらにも映す
-addEventListener("hashchange", () => { const want = tyHashTab(); if (want === tyTab) return; tyTab = want; if (!dlg.open) render(); if (want === "league") lgLoad(!!LG); if (want === "board") { bdResume(); pwLoad(); } }); // アドレスの #league・#board で、そのタブを開く
+addEventListener("hashchange", () => { const want = tyHashTab(); if (want === tyTab && !/^#(room|watch)=/.test(location.hash)) return; tyTab = want; if (!dlg.open) render(); if (want === "league") lgLoad(!!LG); if (want === "board") { bdResume(); pwLoad(); } }); // アドレスの #league・#board で、そのタブを開く
 setInterval(() => { if (document.visibilityState === "visible" && !tyBusy) tyLoadData(true); }, 120e3); // 値段の読み直し(見ている間だけ。サーバーは、覚えているものを返すだけ)
 setInterval(() => { if (document.visibilityState === "visible" && tyTab === "league" && !lgBusy) lgLoad(true); }, 60e3); // ランキングの読み直し(リーグを見ている間だけ)
 setInterval(() => { const el = $("[data-gnstrip]"); if (!el || !G || !G.market || dlg.open || document.visibilityState !== "visible") return; if (gnNow(G.market) >= G.market.until) return void tyLoadData(true); el.outerHTML = gnStrip(G.market, G.lineup, gnNow(G.market)); }, 30e3); // 夜の帯(見ている間だけ)
+setInterval(rmClock, 500); // 通信対戦の、持ち時間の時計
+setInterval(() => { if (document.visibilityState === "visible" && tyTab === "board" && !RM && !rmShown()) rmList(); }, 20e3); // いまの試合の一覧(ボードの入口を見ている間だけ)
 render(); tyLoadData(false); if (tyTab === "league") lgLoad(false); if (tyTab === "board") { bdResume(); pwLoad(); }
 </script>
 </body>

@@ -605,7 +605,7 @@ test("ページ: データの出どころを書く。鍵は、どこにも書か
   assert.match(page, /Data by <b>CoinGecko API<\/b>/); assert.ok(!/CG-[A-Za-z0-9]{20,}/.test(all) && !/COINGECKO_API_KEY=[A-Za-z0-9]/.test(all));
   assert.ok(!/x-cg-(pro|demo)-api-key/.test(page) && !/pro-api\.coingecko\.com|api\.coingecko\.com/.test(page), "画面は、CoinGecko を直接は呼ばない(サーバーだけが呼ぶ)");
   assert.match(page, /fetch\(path, post \? \{ method: "POST"/); assert.equal((page.match(/\/api\/try/g) || []).length >= 3, true);
-  assert.deepEqual([...new Set([...page.matchAll(/localStorage\.setItem\(([^,]+),/g)].map((m) => m[1]))].sort(), ["\"cardlend_sfx\"", "BD_KEY", "BD_LEN", "BD_PAWN", "TY_KEY"], "ブラウザに残すのは、音の入・切と、引いたカードと、遊びかけのボードの番号と、えらんだコマの番号と、えらんだ長さだけ");
+  assert.deepEqual([...new Set([...page.matchAll(/localStorage\.setItem\(([^,]+),/g)].map((m) => m[1]))].sort(), ["\"cardlend_sfx\"", "BD_KEY", "BD_LEN", "BD_PAWN", "RM_KEY", "TY_KEY"], "ブラウザに残すのは、音の入・切と、引いたカードと、遊びかけのボードの番号と、えらんだコマの番号と、えらんだ長さと、通信対戦の部屋の番号だけ");
   assert.match(page, /お試しです。ごほうびは、つきません。/); assert.ok(!/稼げる|必ずもらえる|利回り|配当|値上がり/.test(page), "もうけを約束することばは、書かない");
 });
 
@@ -1042,4 +1042,120 @@ test("窓口(screen130): ミニゲームの時計は、サーバーが渡す。�
   for (const f of ["web.mjs", "try-server.mjs"]) { if (!fs.existsSync(path.join(root, "scripts", f))) continue; const src = read("scripts", f); // 様子を見に来る回(?tick=1)は、全体の回数に入れず、専用の上限で数える。中身が「様子を見る」でなければ、断る
     assert.match(src, /const tick = p === "\/api\/try\/board" && post && url\.searchParams\.get\("tick"\) === "1";/, f); assert.match(src, /!tick && tooMany\(/, f); assert.match(src, /BOARD\.mini\?\.tickPerMin \|\| BOARD\.perMin/, f); assert.match(src, /if \(tick && !\(body\.a === "mini" && body\.m === "tick"\)\) return reply\(400,/, f); } assert.equal(NM.tickPerMin, 1200);
   assert.match(read("web", "try.html"), /tyApi\(m === "tick" \? "\/api\/try\/board\?tick=1" : "\/api\/try\/board", true, \{ do: "act", id: BD\.id, a: "mini", m, seq: BD\.seq \}\)/);
+});
+
+// ---- 通信対戦(screen134): 4人までの部屋。空いた席は CPU。持ち時間を過ぎた番は、おまかせ。試合は、だれでも見られる(見るだけ)
+test("通信対戦の決まり: 席ごとに、人か CPU。盤は、見る人の席の目で。おまかせ(boardAuto)は、人の番を CPU のやり方で1つ進める", () => {
+  const C = { ...BG.BOARD, mini: null }, rows = brows(11); let x = 0; const rnd = (n) => x++ % n;
+  const st = BG.boardNew(rows, [], rnd, C, null, 30, [{ name: "@AAAA…1111", cards: ["s3"] }, { name: "@BBBB…2222", cards: ["s5", "s3"] }, null, null]);
+  assert.deepEqual(st.players.map((p) => [p.name, p.cpu]), [["@AAAA…1111", false], ["@BBBB…2222", false], ["cpu2", true], ["cpu3", true]], "人の席は、渡した名前。CPU の席は、席の番号の名前");
+  assert.ok(st.players[0].hand.some((h) => h.id === "s3" && !h.loan) && st.players[1].hand.some((h) => h.id === "s5" && !h.loan), "持ちこんだカードは、その人の手に入る");
+  const towns = [...new Set(st.sq.filter((s) => s.kind === "stock").map((s) => s.id))]; assert.ok(towns.includes("s3") && towns.includes("s5"), "町になる会社は、人が持ちこんだカードから(席の順に1枚ずつ)");
+  const solo = BG.boardNew(rows, ["s1"], fixed(1), C); assert.deepEqual(solo.players.map((p) => [p.name, p.cpu]), [["you", false], ["cpu1", true], ["cpu2", true], ["cpu3", true]], "席を渡さなければ、これまでどおり(0番が人)");
+  // 見る人の席の目: カードがある銘柄の値引きは、その人の分だけ
+  const only = st.players[1].hand.map((h) => h.id).find((id) => !st.players[0].hand.some((h) => h.id === id) && st.sq.some((s) => s.id === id)); assert.ok(only, "1番だけが持つカードの会社が、盤にある");
+  const i5 = st.sq.findIndex((s) => s.kind === "stock" && s.id === only), v0 = BG.boardView(st, C, 0, 0), v1 = BG.boardView(st, C, 0, 1), vw = BG.boardView(st, C, 0, -1);
+  assert.equal(v0.sq[i5].card, false); assert.equal(v1.sq[i5].card, true); assert.equal(v1.sq[i5].price, Math.round(v0.sq[i5].price * (1 - C.cardOff)), "カードの値引きは、持っている人にだけ"); assert.deepEqual(vw.sq[i5], v0.sq[i5], "見るだけの人は、0番の席の目");
+  // 人の操作のあと、つぎの人の番で止まる(人の番を、勝手に進めない)
+  let r = BG.boardAct(st, { a: "roll", seq: st.seq }, rnd, C, 1); assert.equal(st.wait.type, "pick"); assert.equal(st.cur, 0);
+  for (let k = 0; k < 8 && st.cur === 0; k++) r = BG.boardAuto(st, rnd, C, 2); // のこりを、おまかせで
+  assert.equal(st.cur, 1, "0番の番が終わったら、1番(人)の番で止まる"); assert.equal(st.wait, null); assert.ok(r.events.length > 0);
+  // おまかせ: サイコロ → えらぶ → 買う・見送る。番が終わると、つぎの CPU も進んで、つぎの人で止まる
+  const seen = []; for (let k = 0; k < 8 && st.cur === 1; k++) { const a = BG.boardAuto(st, rnd, C, 3); seen.push(...a.events.map((e) => e.t)); }
+  assert.ok(seen.includes("roll") && seen.includes("pick") && seen.includes("move"), `おまかせのできごと ${seen}`); assert.equal(st.cur, 0, "1番 → CPU 2人 → 0番"); assert.equal(st.turn, 2);
+  assert.throws(() => { st.players[0].cpu = true; BG.boardAct(st, { a: "roll", seq: st.seq }, rnd, C, 4); }, /いまは、操作できません/, "るす番(CPU)にした席は、人の操作を受けない");
+  const before = st.turn; r = BG.boardAuto(st, rnd, C, 5); assert.ok(st.cur === 1 && st.turn === before && r.events.some((e) => e.t === "roll" && e.p === 0), "るす番の席の番は、CPU として進む(つぎの人で止まる)");
+  st.over = true; assert.deepEqual(BG.boardAuto(st, rnd, C, 6), { events: [], stale: true });
+  for (const k of ["codeLen", "turnMs", "miss", "goneMs", "max", "ttlMs", "logKeep", "behind", "list", "eyeMs", "eyes", "pollPerMin", "watchPerMin", "actPerMin"]) assert.ok(BG.BOARD.room[k] > 0, `部屋の決まり ${k}`);
+  assert.equal(BG.BOARD.room.turnMs, 120e3, "1つの番の持ち時間は、2分"); assert.equal(BG.BOARD.room.miss, 2);
+});
+
+test("通信対戦の窓口: 部屋を作る・すわる・始める・番を回す。見るのは、だれでも。合言葉は、席の人と、合言葉で開いた人にだけ", async () => {
+  const { cg } = fakeCg(), rows = (await stockFetchFull(cg)).rows.filter((r) => r.ok); let t = Date.now(), x = 0, open = true, roomOn = true, listOn = true;
+  const src = { cg, lineup: () => rows, asOf: () => t, logos: () => true, on: () => open, seen: () => {}, view: new Map(), rule: () => ({}), app: "/app", board: { on: () => true, room: () => roomOn, roomList: () => listOn } };
+  const api = tryApiNow(src, { rand: (n) => x++ % n, now: () => t }), R = api.board.room, who = (c) => ({ id: `${c.repeat(4)}wallet${c}`, name: `${c.repeat(4)}…${c.repeat(4)}` }), [A, Bq, Cq, D, E] = ["A", "B", "C", "D", "E"].map(who);
+  assert.throws(() => R.create(null, {}), (e) => e.status === 401, "作れるのは、ログインした人だけ");
+  let v = R.create(A, { mode: 30, cards: [rows[0].id], pawn: "/nft/img/egg.png" }); const code = v.room.code, w = v.room.w;
+  assert.match(code, /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/, "合言葉は、まぎらわしい字(0・1・I・O)を使わない6文字"); assert.ok(w && w !== code && !w.includes(code));
+  assert.deepEqual([v.room.phase, v.room.me, v.room.mode, v.room.n], ["lobby", 0, 30, 0]); assert.deepEqual(v.room.seats, [{ name: "AAAA…AAAA", pawn: "/nft/img/egg.png" }, null, null, null]);
+  assert.equal(R.create(who("Z"), { pawn: "https://evil.example/x.png" }).room.seats[0].pawn, undefined, "コマの絵は、このサイトの中の NFT の絵の場所だけ");
+  // 見る: だれでも。見るための番号(w)では、合言葉は返らない。w では、すわれない
+  assert.equal(R.view(null, { code }).room.code, code); assert.equal(R.view(null, { w }).room.code, undefined); assert.equal(R.view(null, { w }).room.me, -1); assert.equal(R.view(Bq, { w }).room.code, undefined);
+  assert.throws(() => R.sit(Bq, { w }), (e) => e.status === 404, "すわるには、合言葉が要る"); assert.throws(() => R.sit(null, { code }), (e) => e.status === 401); assert.throws(() => R.view(null, { code: "ZZZZZZ" }), (e) => e.status === 404);
+  assert.equal(R.view(null, { code: code.toLowerCase() }).room.code, code, "小文字で打っても、同じ部屋");
+  // すわる: 空いている席へ。2度すわっても、席は1つ。5人めは、すわれない
+  v = R.sit(Bq, { code, cards: [rows[1].id] }); assert.equal(v.room.me, 1); v = R.sit(Bq, { code }); assert.equal(v.room.me, 1); assert.equal(v.room.seats.filter(Boolean).length, 2);
+  R.sit(Cq, { code }); R.sit(D, { code }); assert.throws(() => R.sit(E, { code }), (e) => e.status === 409 && /席が、いっぱい/.test(e.message));
+  // 席を立つ(始まる前): うしろの人が、前へつめる。作った人が立ったら、つぎの人が、作った人の代わり
+  v = R.leave(Cq, { code }); assert.equal(v.room.me, -1); assert.deepEqual(R.view(null, { code }).room.seats.map((s) => s && s.name), ["AAAA…AAAA", "BBBB…BBBB", "DDDD…DDDD", null]);
+  R.leave(D, { code }); await assert.rejects(() => R.start(Bq, { code }), (e) => e.status === 403, "始められるのは、作った人(0番の席)だけ");
+  // ほかの部屋を作ると、前の部屋の席は空く(ひとりが、すわれる部屋は1つ)
+  const other = R.create(Cq, {}).room.code; R.sit(Cq, { code }); assert.throws(() => R.view(null, { code: other }), (e) => e.status === 404, "だれもいなくなった部屋は、消える"); R.leave(Cq, { code });
+  // 一覧: 始まる前の部屋は、出ない
+  assert.equal(R.list().rooms.some((r) => r.w === w), false);
+  // 始める: 空いた席は、CPU。2度押しても、始まるのは1回
+  v = await R.start(A, { code, since: 0 }); assert.equal(v.room.phase, "play"); assert.deepEqual(v.players.map((p) => [p.name, p.cpu]), [["@AAAA…AAAA", false], ["@BBBB…BBBB", false], ["cpu2", true], ["cpu3", true]]);
+  assert.equal(v.miniCfg, null, "通信対戦では、ミニゲームを出さない"); assert.equal(v.room.due, t + BG.BOARD.room.turnMs, "持ち時間は、2分"); const seq0 = v.seq;
+  assert.equal((await R.start(A, { code })).seq, seq0); assert.throws(() => R.sit(E, { code }), (e) => e.status === 409 && /もう始まっています/.test(e.message)); assert.equal(R.sit(Bq, { code }).room.me, 1, "席の人は、そのまま");
+  const li = R.list().rooms.find((r) => r.w === w); assert.ok(li && !JSON.stringify(li).includes(code), "試合中の部屋は、一覧に出る。合言葉は、入れない"); assert.deepEqual(li.seats.map((s) => s.cpu), [false, false, true, true]); assert.equal(li.seats[0].pawn, "/nft/img/egg.png");
+  listOn = false; assert.deepEqual(R.list().rooms, []); listOn = true;
+  // 番: 進められるのは、その席の人だけ。ほかの人・古い画面からの操作は、何も起きない
+  assert.throws(() => R.act(null, { code, a: "roll", seq: seq0 }), (e) => e.status === 401); assert.throws(() => R.act(E, { code, a: "roll", seq: seq0 }), (e) => e.status === 403);
+  let b = R.act(Bq, { code, a: "roll", seq: seq0 }); assert.equal(b.stale, true); assert.equal(b.cur, 0); assert.equal(b.seq, seq0);
+  let a = R.act(A, { code, a: "roll", seq: seq0, since: v.room.n }); assert.equal(a.wait.type, "pick"); assert.deepEqual(a.events.map((e) => e.t), ["roll"]);
+  assert.equal(R.act(A, { code, a: "pick", i: 0, seq: seq0 }).stale, true, "古い番号(seq)の操作は、何も起きない");
+  for (let k = 0; k < 6 && a.cur === 0; k++) a = R.act(A, { code, ...(a.wait.type === "pick" ? { a: "pick", i: 0 } : { a: "pass" }), seq: a.seq, since: a.room.n });
+  assert.equal(a.cur, 1, "0番の番が終わると、1番(人)の番"); assert.equal(a.wait, null);
+  // できごとは、受け取った数のつづきから。変わりなければ、軽い返事。はじめて開いた画面・遅れすぎた画面は、いまの盤だけ
+  b = R.view(Bq, { code, since: 0 }); assert.equal(b.room.n, a.room.n); assert.equal(b.events.length, a.room.n); assert.equal(b.reset, undefined); assert.equal(b.cur, 1);
+  const q = R.view(Bq, { code, since: b.room.n, seq: b.seq, rev: b.room.rev }); assert.equal(q.quiet, true); assert.equal(q.sq, undefined); assert.equal(q.room.n, b.room.n);
+  const s1 = R.view(null, { w, v: "eye-1" }); assert.deepEqual([s1.reset, s1.events.length, s1.room.me, s1.sq.length], [true, 0, -1, 44]); assert.equal(s1.room.eyes, 1, "見ている人の数");
+  R.view(null, { w, v: "eye-2" }); assert.equal(R.view(A, { code }).room.eyes, 2); assert.equal(R.view(null, { w, since: 5.5 }).reset, true); assert.equal(R.view(null, { w, since: -3 }).reset, true); assert.equal(R.view(null, { w, since: 1e9 }).reset, true);
+  assert.deepEqual(Object.keys(s1).sort(), Object.keys(b).filter((k) => k !== "reset").concat("reset").sort(), "見るだけの人に返すものは、席の人と同じ形(操作は、できない)");
+  // 止めるスイッチ
+  roomOn = false; for (const f of [() => R.view(null, { w }), () => R.list(), () => R.create(A, {}), () => R.act(A, { code })]) assert.throws(f, (e) => e.status === 404 && /通信対戦は、いま準備中/.test(e.message)); roomOn = true;
+  open = false; assert.throws(() => R.view(null, { w }), (e) => e.status === 404); open = true;
+  // 部屋の数の上限・覚えておく時間
+  const tiny = tryApiNow(src, { now: () => t, K: { ...BG.BOARD, room: { ...BG.BOARD.room, max: 1 } } }).board.room; tiny.create(A, {}); assert.throws(() => tiny.create(Bq, {}), (e) => e.status === 503 && /部屋が、いっぱい/.test(e.message));
+  t += BG.BOARD.room.ttlMs + 1; R.list(); assert.throws(() => R.view(null, { w }), (e) => e.status === 404, "だれも来なくなった部屋は、消える"); assert.equal(R.count(), 0);
+  assert.equal(tryApiNow({ ...src, board: undefined }).board, null);
+});
+
+test("通信対戦の時間: 持ち時間(2分)を過ぎた番は、おまかせ。2回つづくと、るす番(CPU が代わる)。もどれる。人がいなくなったら、止めておく。おしまいのあと、同じ部屋で もう1回", async () => {
+  const { cg } = fakeCg(), rows = (await stockFetchFull(cg)).rows.filter((r) => r.ok); let t = Date.now(), x = 0; const RK = BG.BOARD.room;
+  const src = { cg, lineup: () => rows, asOf: () => t, logos: () => true, on: () => true, seen: () => {}, view: new Map(), rule: () => ({}), app: "/app", board: { on: () => true } };
+  const R = tryApiNow(src, { rand: (n) => x++ % n, now: () => t }).board.room, A = { id: "walletA", name: "AAAA…AAAA" }, Bq = { id: "walletB", name: "BBBB…BBBB" };
+  const code = R.create(A, { mode: 30 }).room.code; R.sit(Bq, { code }); let v = await R.start(A, { code, since: 0 });
+  /** A の番を、ふつうに進める(サイコロ → 先頭の目 → 見送る) */
+  const play = () => { let a = R.view(A, { code }); const t0 = a.turn; for (let k = 0; k < 8 && a.cur === 0 && a.turn === t0 && !a.over; k++) a = R.act(A, { code, ...(!a.wait ? { a: "roll" } : a.wait.type === "pick" ? { a: "pick", i: 0 } : { a: "pass" }), seq: a.seq }); return a; };
+  v = play(); assert.equal(v.cur, 1); const due = v.room.due; assert.equal(due, t + RK.turnMs, "番が変わるたびに、持ち時間を数え直す");
+  // 持ち時間の中は、待つ
+  t += RK.turnMs - 1; R.view(Bq, { code }); v = R.view(A, { code }); assert.equal(v.cur, 1); assert.equal(v.turn, 1);
+  // 過ぎたら、その番は、おまかせ(だれが見に来ても、進む)。1回めは、まだ るす番にしない
+  t += 2; v = R.view(null, { w: v.room.w }); assert.equal(v.cur, 0, "B の番は、おまかせで終わって、CPU 2人も進み、A の番"); assert.equal(v.turn, 2); assert.equal(v.room.seats[1].away, undefined); assert.equal(v.players[1].cpu, false);
+  // 自分で進めると、数え直し(つづけて2回、でなければ、るす番にならない)
+  v = play(); assert.equal(v.cur, 1); let bb = R.view(Bq, { code }); for (let k = 0; k < 8 && bb.cur === 1; k++) bb = R.act(Bq, { code, ...(!bb.wait ? { a: "roll" } : bb.wait.type === "pick" ? { a: "pick", i: 0 } : { a: "pass" }), seq: bb.seq });
+  v = play(); assert.equal(v.cur, 1); t += RK.turnMs + 1; R.view(A, { code }); v = R.view(Bq, { code }); assert.equal(v.cur, 0); assert.equal(v.room.seats[1].away, undefined, "あいだに自分で進めていれば、1回の時間切れでは、るす番にならない");
+  // つづけて2回めの時間切れで、るす番(A は、その間も画面を見ている)
+  v = play(); assert.equal(v.cur, 1); t += RK.turnMs + 1; assert.ok(RK.goneMs > RK.turnMs, "持ち時間の間、目をはなしただけでは、るす番にしない"); R.view(Bq, { code }); v = R.view(A, { code }); assert.equal(v.cur, 0); assert.equal(v.room.seats[1].away, true, "つづけて2回 時間切れ: るす番"); assert.equal(v.players[1].cpu, true);
+  // るす番の席は、待たずに、CPU として進む
+  const turn = v.turn; v = play(); assert.equal(v.cur, 0); assert.equal(v.turn, turn + 1, "A が終えると、B(るす番)と CPU 2人が、すぐ進む");
+  assert.equal(R.act(Bq, { code, a: "roll", seq: v.seq }).stale, true, "るす番の間は、操作できない");
+  // もどる
+  v = R.back(Bq, { code }); assert.equal(v.room.seats[1].away, undefined); assert.equal(v.players[1].cpu, false); v = play(); assert.equal(v.cur, 1, "もどったら、B の番で止まる");
+  let b = R.act(Bq, { code, a: "roll", seq: v.seq }); assert.equal(b.stale, undefined); assert.equal(b.wait.type, "pick");
+  // 席を立つ(試合中): 番の途中なら、のこりは おまかせ。そのあと、るす番
+  b = R.leave(Bq, { code }); assert.equal(b.room.seats[1].away, true); assert.equal(b.cur, 0); R.back(Bq, { code });
+  // 画面から、はなれた席: 番が来たとき、しばらく画面が来ていなければ、すぐ るす番
+  t += RK.goneMs + 1; v = play(); assert.equal(v.cur, 0); assert.equal(v.room.seats[1].away, true, "はなれた席は、待たずに るす番");
+  // 人が、だれもいなくなったら、止めておく(だれも見ていない試合を、CPU だけで進めない)
+  R.leave(A, { code }); const at = R.view(null, { code }); t += RK.turnMs * 5; const later = R.view(null, { code }); assert.equal(later.seq, at.seq, "止まっている"); assert.equal(later.turn, at.turn); assert.deepEqual(later.room.seats.map((s) => s && s.away), [true, true, null, null]);
+  v = R.back(A, { code }); assert.equal(v.room.seats[0].away, undefined); assert.equal(v.players[v.cur].cpu, false, "もどると、つづきから");
+  // おしまいまで: A は自分で、B は るす番
+  for (let k = 0; k < 400 && !v.over; k++) v = play();
+  assert.equal(v.over, true); assert.equal(v.room.phase, "over"); assert.ok(v.rank && v.rank.length === 4);
+  assert.equal(R.act(A, { code, a: "roll", seq: v.seq }).stale, true); assert.throws(() => R.again(Bq, { code }), (e) => e.status === 403, "もう1回は、作った人だけ");
+  // もう1回: 同じ部屋・同じ合言葉で、始める前にもどる。るす番のままの人の席は、空く
+  const again = R.again(A, { code }); assert.deepEqual([again.room.phase, again.room.n, again.room.code, again.sq], ["lobby", 0, code, undefined]); assert.deepEqual(again.room.seats.map((s) => s && s.name), ["AAAA…AAAA", null, null, null]);
+  R.sit(Bq, { code }); v = await R.start(A, { code, since: 0 }); assert.equal(v.room.phase, "play"); assert.equal(v.turn, 1); assert.deepEqual(v.players.map((p) => p.cpu), [false, false, true, true]);
 });

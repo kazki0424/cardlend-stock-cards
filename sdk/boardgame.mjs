@@ -76,6 +76,10 @@ export const BOARD = {
     wave: { base: 100, amp: [26, 13, 6], per: [2.7, 1.05, 0.45], len: 10, buyBy: 5, dt: 0.06, back: 1.2, ahead: 0.3, shiftFrom: 3, shiftTo: 7, shiftLen: 0.5, skill: [0.42, 0.46, 0.5], jit: 0.4 },
     bid: { n: 3, from: 1.5, to: 0.5, step: 0.1, stepMs: 700, cpuAt: 0.5, base: [0.66, 0.76, 0.86], town: 0.05, townMax: 0.15, noise: 0.1, gk: 0.85, gauge: 0.12, cap: 400, capGoal: 7000 } },
   ttlMs: 3 * 3600e3, maxGames: 3000, perMin: 90, pawnPerMin: 30,
+  // 通信対戦の部屋(screen134。本体のサーバーだけ)。codeLen: 合言葉の文字数。turnMs: 1つの番の持ち時間(過ぎたら、その番は、おまかせ)。miss: つづけて何回 時間切れになったら、るす番(CPU が代わる)にするか。
+  // goneMs: 画面から、はなれたと見なすまでの時間(番が来たとき、これより長く画面が来ていなければ、すぐ るす番。持ち時間より長くして、少し目をはなしただけの人の番は、取り上げない)。max: 同時に覚えておく部屋の数。logKeep: 覚えておくできごとの数(遅れた画面は、いまの盤だけを受け取る)。
+  // list: 観戦できる試合の一覧に出す数。eyeMs: 見ている人として数える時間。pollPerMin: 席の人が、1分に様子を見に来られる回数。watchPerMin: 観戦の人(1つの接続元)が、1分に見に来られる回数。actPerMin: 部屋を作る・すわるなどの操作
+  room: { codeLen: 6, turnMs: 120e3, miss: 2, goneMs: 150e3, max: 300, ttlMs: 3 * 3600e3, logKeep: 600, behind: 150, list: 8, eyeMs: 15e3, eyes: 400, pollPerMin: 100, watchPerMin: 400, actPerMin: 40 },
 };
 /** 前の盤(screen125 まで): 20マスの四角い盤。角は、スタート1 + できごと3。取引所と株は、無い。30ターンだけ。同じ決まりで動く(小さい盤として、テストでも使う) */
 export const BOARD_CLASSIC = { ...BOARD, squares: 20, corners: { 0: "start", 5: "event", 10: "event", 15: "event" }, areas: null, town: false, slot: null, takeArea: null, mini: null, areaMul: [1, 1, 1, 2, 3], areaBonus: 500, coins: 1000, laps: null, lengths: null, stock: null, coins: 1000, goal: 6000, mkt: { amp: 3, dayMax: 35, floor: 40, cap: 250, bet: 25, betMax: 200, cpuCall: 0.6 }, pay: { base: 200, perLevel: 100, valueRate: 0.1 },
@@ -101,26 +105,29 @@ export const boardArea = (i, C = BOARD) => (C.corners[i] ? -1 : C.areas ? C.area
  * マスの c24 は、きょうの24時間の値動き(色のもと)。ch は、盤の「きょう」の値動き(早送りの、その日の本物の値動き。値動きなしのときは c24 と同じ)。px は、盤の値段(はじめが 100)。line は、その移り変わり。
  * 返す state の intro は、はじめの日の値動きのできごと(サーバーが、始めた答えに付けて、1度だけ画面へ渡す)
  * mode: 長さ(ターン数。C.lengths にあるものだけ。無ければ、C.turns)。state の turns・goal・amp に、その長さの数字が入る
+ * seats: 通信対戦(screen134)の席。席ごとに、人なら { name, cards }、CPU なら null。渡さなければ、0番が人(「you」)で、のこりは CPU。人の名前は、画面に出す名前(「@」で始める)。町になる会社は、人が持ちこんだカードから、席の順に1枚ずつ
  */
-export function boardNew(rows, cards, rand, C = BOARD, win = null, mode = null) {
+export function boardNew(rows, cards, rand, C = BOARD, win = null, mode = null, seats = null) {
   const list = (rows || []).filter((r) => r && r.id && r.symbol); if (!list.length) throw new BoardError("株のデータを取れていないため、いまは始められません。少し待ってから、もう一度お試しください。", 503);
-  const want = (Array.isArray(cards) ? cards : []).map(String), town = !!(C.town && C.areas), seats = new Map(); // seats: マスの番号 → { r: 会社, m: 町の中の大きさ }
+  const hs = Array.isArray(seats) && seats.some(Boolean) ? Array.from({ length: C.players }, (_, i) => (seats[i] ? { name: String(seats[i].name || (i ? CPU_NAMES[i - 1] : "you")).slice(0, 24), cards: (Array.isArray(seats[i].cards) ? seats[i].cards : []).slice(0, 20).map(String) } : null)) : null; // 通信対戦: 人の席
+  const mix = []; if (hs) for (let k = 0; k < 20; k++) for (const h of hs) if (h && h.cards[k] != null) mix.push(h.cards[k]);
+  const want = hs ? mix : (Array.isArray(cards) ? cards : []).map(String), town = !!(C.town && C.areas), seats2 = new Map(); // seats2: マスの番号 → { r: 会社, m: 町の中の大きさ }
   let co = list; // 盤に出す会社
   if (town) {
     const by = new Map(list.map((r) => [r.id, r])); co = [];
     for (const id of want) { const r = by.get(id); if (r && !co.includes(r)) co.push(r); if (co.length >= C.areas.length) break; } // 持ちこんだカードの会社を、先に
     for (const r of shuffle(list, rand)) { if (co.length >= C.areas.length) break; if (!co.includes(r)) co.push(r); }
     for (const base = co.length; co.length < C.areas.length; ) co.push(co[co.length % base]); // 会社が足りないときは、同じ会社の町が2つ(順ぐりに)
-    C.areas.forEach((cells, a) => cells.forEach((i, j) => seats.set(i, { r: co[a], m: (C.slot || [])[j] ?? 1 })));
+    C.areas.forEach((cells, a) => cells.forEach((i, j) => seats2.set(i, { r: co[a], m: (C.slot || [])[j] ?? 1 })));
   } else {
     const n = C.squares - Object.keys(C.corners).length, pool = []; while (pool.length < n) pool.push(...shuffle(list, rand)); let si = 0;
-    for (let i = 0; i < C.squares; i++) if (!C.corners[i]) seats.set(i, { r: pool[si++], m: 1 });
+    for (let i = 0; i < C.squares; i++) if (!C.corners[i]) seats2.set(i, { r: pool[si++], m: 1 });
   }
-  const sq = Array.from({ length: C.squares }, (_, i) => { if (C.corners[i]) return { kind: C.corners[i] }; const { r, m } = seats.get(i); const c24 = Number.isFinite(r.ch24) ? Math.round(r.ch24 * 100) / 100 : 0; return { kind: "stock", id: r.id, symbol: r.symbol, name: r.name || r.symbol, k: kOf(r.k), m, c24, ch: c24, px: 100, line: [100], img: r.img || null, area: boardArea(i, C), owner: -1, lv: 0 }; });
+  const sq = Array.from({ length: C.squares }, (_, i) => { if (C.corners[i]) return { kind: C.corners[i] }; const { r, m } = seats2.get(i); const c24 = Number.isFinite(r.ch24) ? Math.round(r.ch24 * 100) / 100 : 0; return { kind: "stock", id: r.id, symbol: r.symbol, name: r.name || r.symbol, k: kOf(r.k), m, c24, ch: c24, px: 100, line: [100], img: r.img || null, area: boardArea(i, C), owner: -1, lv: 0 }; });
   const len = C.lengths && Object.hasOwn(C.lengths, String(mode)) ? C.lengths[String(mode)] : null, T = len ? Number(mode) : C.turns; // 決まりに無い長さ(おかしな文字も)は、ふつうの長さ
   const mk = (name, cpu, mine) => ({ name, cpu, coins: C.coins, pos: 0, lv: 1, hand: dealHand(co, mine, rand, C), nap: false, sale: false, reached: false, bet: null, sh: {} });
   const days = win && Array.isArray(win.days) && win.ch ? win.days.slice(0, T) : [];
-  const st = { v: 4, seq: 0, turn: 1, turns: T, goal: len ? len.goal : C.goal, amp: len && len.amp ? len.amp : C.mkt.amp, mode: len ? T : null, nf: {}, cur: 0, wait: null, sq, players: [mk("you", false, cards), ...CPU_NAMES.slice(0, C.players - 1).map((name) => mk(name, true, []))], star: null, over: false, bust: -1, win: -1, rank: null,
+  const st = { v: 4, seq: 0, turn: 1, turns: T, goal: len ? len.goal : C.goal, amp: len && len.amp ? len.amp : C.mkt.amp, mode: len ? T : null, nf: {}, cur: 0, wait: null, sq, players: hs ? hs.map((h, i) => mk(h ? h.name : i ? CPU_NAMES[i - 1] : "cpu0", !h, h ? h.cards : [])) : [mk("you", false, cards), ...CPU_NAMES.slice(0, C.players - 1).map((name) => mk(name, true, []))], star: null, over: false, bust: -1, win: -1, rank: null,
     mk: days.length ? { ...(C.mkt.loop && days.length < T ? { loop: true } : {}), days, ch: Object.fromEntries(Object.entries(win.ch).map(([id, v]) => [id, (Array.isArray(v) ? v : []).slice(0, T).map((x) => (Number.isFinite(x) ? x : 0))])) } : null, day: 0, intro: [] };
   tick(st, st.intro, C); // 1日めの値動き
   return st;
@@ -545,22 +552,33 @@ export function boardAct(st, action, rand, C = BOARD, now = Date.now()) {
   runCpu(st, rand, ev, C); st.seq++;
   return { events: ev, stale: false };
 }
+/**
+ * 人の番を、CPU のやり方で1つ進める(通信対戦で、持ち時間が切れたとき・るす番のとき。screen134)。サイコロを振る・目をえらぶ・買う・増資・買い取り・取引所(何もしない)。
+ * いまの番が CPU(るす番にした席)なら、CPU の番を進めるだけ。返すのは、boardAct と同じ形
+ */
+export function boardAuto(st, rand, C = BOARD, now = Date.now()) {
+  if (st.over) return { events: [], stale: true }; const pi = st.cur, p = st.players[pi], w = st.wait, keep = C.cpu[p.name]?.keep ?? 120;
+  if (w && w.type === "mini") return { events: [], stale: true }; // ミニゲームの途中は、ここでは進めない(通信対戦では、ミニゲームを出さない)
+  if (p.cpu) { const ev = []; st.now = now; runCpu(st, rand, ev, C); st.seq++; return { events: ev, stale: false }; }
+  const a = !w ? { a: "roll" } : w.type === "pick" ? { a: "pick", i: cpuPick(st, pi, w.dice, C) } : w.type === "buy" || w.type === "up" ? { a: p.coins - w.cost >= keep ? w.type : "pass" } : w.type === "take" ? { a: cpuTake(st, pi, w.sq, rand, C) ? "take" : "pass" } : { a: "pass" };
+  return boardAct(st, { ...a, seq: st.seq }, rand, C, now);
+}
 /** 画面に渡す形。マスごとに、いまの通行料・買う値段(自分の値引きこみ)・買い取りの値段・エリア・盤の値段(px)と、きょうまでの線(line)。人ごとに、コイン・総資産・順位・レベル・持ちこんだカード・予想。取引所のある盤では、会社ごとの株価(co)と、人ごとの持ち株(sh)・その価値(shares)も入る */
-export function boardView(st, C = BOARD, now = st.now ?? 0) {
-  const rank = boardRank(st, C), rk = new Map(rank.map((r) => [r.p, r]));
+export function boardView(st, C = BOARD, now = st.now ?? 0, me = 0) {
+  const rank = boardRank(st, C), rk = new Map(rank.map((r) => [r.p, r])), vw = Number.isInteger(me) && me >= 0 && me < st.players.length ? me : 0; // vw: だれの目で見るか(買う値段の値引き・持っているカード・株主の割引)。通信対戦では、その人の席。観戦は、0番
   const K = C.stock, co = K ? coIds(st).map((id) => { const s = coSq(st, id); return { id, symbol: s.symbol, name: s.name, k: s.k, img: s.img, ch: s.ch, sp: boardShare(st, id, C), sq: st.sq.map((x, n) => (x.kind === "stock" && x.id === id ? n : -1)).filter((n) => n >= 0), held: st.players.map((p) => p.sh[id] || 0) }; }) : null;
   return { seq: st.seq, turn: st.turn, turns: turnsOf(st, C), mode: st.mode ?? null, laps: C.laps || [0], town: !!(C.town && C.areas), cur: st.cur, over: st.over, bust: st.bust ?? -1, win: st.win ?? -1, goal: goalOf(st, C), stock: K ? { max: K.max, div: K.div, divCap: K.divCap, lvUp: K.lvUp, areaUp: K.areaUp || null, off: K.off || 0, offCap: K.offCap ?? 1, hot: K.hot, cold: K.cold } : null, co, areaMul: C.areaMul, areaBonus: C.areaBonus || 0, levelMul: C.levelMul, takeMul: C.takeMul, takeArea: C.takeArea || null, cardOff: C.cardOff, cardLevel: C.cardLevel, maxLevel: C.maxLevel, starMul: C.starMul,
     star: st.star && st.turn <= st.star.until ? { ...st.star } : null, wait: st.wait ? { ...st.wait } : null, now, mini: miniView(st, C, now),
     miniCfg: C.mini && C.stock ? { readyMs: C.mini.readyMs, graceMs: C.mini.graceMs, pick1Ms: C.mini.pick1Ms, pick2Ms: C.mini.pick2Ms, tickMs: C.mini.tickMs, first: C.mini.prize.first, second: C.mini.prize.second, lot: !!C.mini.prize.lot, pop: { a: C.mini.pop.a, k: C.mini.pop.k, max: C.mini.pop.max }, wave: { len: C.mini.wave.len, buyBy: C.mini.wave.buyBy, dt: C.mini.wave.dt }, bid: { from: C.mini.bid.from, step: C.mini.bid.step, steps: bidSteps(C.mini.bid), stepMs: C.mini.bid.stepMs } } : null,
     day: st.day || 0, mkt: st.mk ? { amp: st.amp ?? C.mkt.amp, bet: C.mkt.bet, betMax: C.mkt.betMax, ...(st.over ? reveal(st) : {}) } : null, // 使った期間(from・to)は、おしまいのあとにだけ入る。先の日の値動きは、入れない
-    sq: st.sq.map((s, i) => (s.kind !== "stock" ? { kind: s.kind } : { kind: "stock", id: s.id, symbol: s.symbol, name: s.name, k: s.k, m: pm(s), ch: s.ch, c24: s.c24 ?? s.ch, px: s.px ?? 100, line: [...(s.line || [100])], img: s.img, area: s.area, owner: s.owner, lv: s.lv, n: boardAreaCount(st, i), t1: Math.round(C.toll[s.k] * pxf(s) * 1000) / 1000, price: boardPrice(st, 0, i, C), value: boardValue(st, i, C), card: hasCard(st.players[0], s), toll: boardToll(st, i, C, Math.max(1, s.lv)), tolls: [1, 2, 3].slice(0, C.maxLevel).map((lv) => boardToll(st, i, C, lv)), home: boardHome(st, i, C), up: boardUpCost(st, i, C), take: boardTake(st, i, C), tm: boardTakeMul(st, i, C), off: boardOff(st, 0, i, C), star: starOn(st, s) })),
+    sq: st.sq.map((s, i) => (s.kind !== "stock" ? { kind: s.kind } : { kind: "stock", id: s.id, symbol: s.symbol, name: s.name, k: s.k, m: pm(s), ch: s.ch, c24: s.c24 ?? s.ch, px: s.px ?? 100, line: [...(s.line || [100])], img: s.img, area: s.area, owner: s.owner, lv: s.lv, n: boardAreaCount(st, i), t1: Math.round(C.toll[s.k] * pxf(s) * 1000) / 1000, price: boardPrice(st, vw, i, C), value: boardValue(st, i, C), card: hasCard(st.players[vw], s), toll: boardToll(st, i, C, Math.max(1, s.lv)), tolls: [1, 2, 3].slice(0, C.maxLevel).map((lv) => boardToll(st, i, C, lv)), home: boardHome(st, i, C), up: boardUpCost(st, i, C), take: boardTake(st, i, C), tm: boardTakeMul(st, i, C), off: boardOff(st, vw, i, C), star: starOn(st, s) })),
     players: st.players.map((p, i) => ({ name: p.name, cpu: p.cpu, coins: p.coins, pos: p.pos, lv: p.lv, pay: boardPay(st, i, C), nap: !!p.nap, sale: !!p.sale, reached: !!p.reached, bet: p.bet ? { ...p.bet } : null, bonus: boardBonus(st, i, C), shares: boardShares(st, i, C), sh: { ...p.sh }, areas: boardAreas(st, i), assets: rk.get(i).assets, rank: rk.get(i).rank, hand: p.hand.map((h) => ({ ...h })) })),
     rank: st.over ? st.rank : null };
 }
 
 /** 同じ決まりを、別の盤(C)で使うための組(小さい盤のテストなど)。中身は、上の関数に C を渡すだけ */
 export const boardWith = (C) => ({ BOARD: C, BoardError, boardAreaCount, boardAreas,
-  boardArea: (i, c = C) => boardArea(i, c), boardNew: (rows, cards, rand, c = C, win = null, mode = null) => boardNew(rows, cards, rand, c, win, mode),
+  boardArea: (i, c = C) => boardArea(i, c), boardNew: (rows, cards, rand, c = C, win = null, mode = null, seats = null) => boardNew(rows, cards, rand, c, win, mode, seats),
   boardPrice: (st, pi, i, c = C) => boardPrice(st, pi, i, c), boardUpCost: (st, i, c = C) => boardUpCost(st, i, c), boardToll: (st, i, c = C, lv) => boardToll(st, i, c, lv), boardHome: (st, i, c = C) => boardHome(st, i, c),
   boardValue: (st, i, c = C) => boardValue(st, i, c), boardTake: (st, i, c = C) => boardTake(st, i, c), boardBonus: (st, pi, c = C) => boardBonus(st, pi, c), boardShare: (st, id, c = C) => boardShare(st, id, c), boardShares: (st, pi, c = C) => boardShares(st, pi, c),
-  boardAssets: (st, pi, c = C) => boardAssets(st, pi, c), boardPay: (st, pi, c = C) => boardPay(st, pi, c), boardRank: (st, c = C) => boardRank(st, c), boardAct: (st, action, rand, c = C, now) => boardAct(st, action, rand, c, now), boardView: (st, c = C, now) => boardView(st, c, now) });
+  boardAssets: (st, pi, c = C) => boardAssets(st, pi, c), boardPay: (st, pi, c = C) => boardPay(st, pi, c), boardRank: (st, c = C) => boardRank(st, c), boardAct: (st, action, rand, c = C, now) => boardAct(st, action, rand, c, now), boardAuto: (st, rand, c = C, now) => boardAuto(st, rand, c, now), boardView: (st, c = C, now, me) => boardView(st, c, now, me) });
