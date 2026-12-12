@@ -72,9 +72,10 @@ function boardApi(src, { rand, now, C, ready, K = B.BOARD }) {
   const gate = () => { if (!src.on() || !G.on()) throw new TryError("ボードは、いま準備中です。", 404); };
   const tidy = (t) => { for (const [id, g] of games) if (t - g.at > K.ttlMs) games.delete(id); for (const id of [...games.keys()].slice(0, Math.max(0, games.size - K.maxGames + 1))) games.delete(id); };
   const find = (id) => { const g = games.get(String(id || "").slice(0, 40)); if (!g) throw new TryError("このゲームは、もう残っていません。新しく始めてください。", 404); return g; };
-  // ミニゲーム(screen130): 止めるスイッチ(G.mini() が false なら、これまでどおりカードだけ)。G.miniRate(): 手元の確かめ用に、起きる割合を付けかえる(本番では、渡さない)
+  // ミニゲーム(screen130): 止めるスイッチ(G.mini() が false なら、これまでどおりカードだけ)。G.miniRate(): 手元の確かめ用に、起きる割合を付けかえる(本番では、渡さない)。G.miniKinds(): 出す種類を、しぼる(無ければ、ぜんぶ)
   const KOFF = K.mini ? { ...K, mini: null } : K, KR = new Map();
-  const cfg = () => { if (!K.mini) return K; if (G.mini && !G.mini()) return KOFF; const r = G.miniRate ? G.miniRate() : null; if (typeof r !== "number" || !(r >= 0 && r <= 1)) return K; /* 決めていなければ(null)、決まりどおり */ if (!KR.has(r)) KR.set(r, { ...K, mini: { ...K.mini, rate: r } }); return KR.get(r); };
+  const cfg = () => { if (!K.mini) return K; if (G.mini && !G.mini()) return KOFF; const r = G.miniRate ? G.miniRate() : null, rate = typeof r === "number" && r >= 0 && r <= 1 ? r : null, ks = G.miniKinds ? G.miniKinds() : null, kinds = Array.isArray(ks) ? K.mini.kinds.filter((k) => ks.includes(k)) : null; /* 決めていなければ(null)、決まりどおり */
+    if (rate == null && !kinds) return K; const key = `${rate}|${kinds}`; if (!KR.has(key)) KR.set(key, { ...K, mini: { ...K.mini, ...(rate != null ? { rate } : {}), ...(kinds ? { kinds } : {}) } }); return KR.get(key); };
   const out = (id, g, extra, t = now()) => ({ id, ...B.boardView(g.st, cfg(), t), ...extra });
   const hist = () => (src.hist && (!src.histOn || src.histOn()) ? src.hist : null), enough = (h, rows) => h.have(rows) >= Math.max(1, Math.ceil(rows.length * S.HISTORY.minIds));
   return {
@@ -101,7 +102,7 @@ function boardApi(src, { rand, now, C, ready, K = B.BOARD }) {
     act(id, action) { gate(); const g = find(id), t = now(); g.at = t; const r = B.boardAct(g.st, action || {}, rand, cfg(), t); if (r.quiet) return { id: String(id), quiet: true, seq: g.st.seq, now: t, mini: B.boardMini(g.st, cfg(), t), events: [] }; // 様子を見に来ただけ: 軽い返事(盤の全部は、送らない)
       return out(String(id), g, { events: r.events, ...(r.stale ? { stale: true } : {}) }, t); },
     /** ミニゲームが、いま出せるか(止めるスイッチ) */
-    mini: () => !!cfg().mini,
+    mini: () => !!(cfg().mini && cfg().mini.kinds.length),
   };
 }
 

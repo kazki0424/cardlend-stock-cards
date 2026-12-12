@@ -359,6 +359,13 @@ button.gc-t{color:var(--ink);padding:0;cursor:pointer;width:100%}
 .bm-st{position:absolute;left:0;right:0;bottom:9px;margin:0;text-align:center;font-size:16px;font-weight:900;min-height:22px}.bm-st.big{inset:0;display:grid;place-content:center;justify-items:center;gap:8px;font:900 20px/1 var(--num)}.bm-pan{font:italic 900 58px/1 var(--num);color:var(--label);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill}
 .bs.calm .bm-bub{transform:none!important}.bs.calm .bm-bub.shk>div{animation:none;outline:6px dashed var(--label);outline-offset:5px}.bs.calm .bm-bub.pop>div{animation:none;opacity:0}
 @keyframes bmBar{to{transform:scaleX(0)}}@keyframes bmShk{25%{transform:translate(-4px,2px) rotate(-4deg)}75%{transform:translate(4px,-2px) rotate(4deg)}}@keyframes bmPop{to{transform:scale(1.8);opacity:0}}
+.bm-tm{display:none;height:9px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--wash)}.bm-tm u{display:block;height:100%;background:var(--label);transform-origin:0 50%}.k-wave .bm-tm,.k-bid .bm-tm{display:block}
+.bm-wv{position:absolute;inset:0;width:100%;height:100%}.bm-wv polyline{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.bm-wv line{stroke-width:2.5;stroke-dasharray:7 5;vector-effect:non-scaling-stroke}.bm-wv .b{stroke:#2F6BFF}.bm-wv .s{stroke:#F2800D}
+.bm-dot{position:absolute;left:96.67%;width:15px;height:15px;margin:-7.5px;border-radius:50%;background:var(--label);border:2.5px solid var(--ink)}
+.bm-n{position:relative;font:900 46px/1 var(--num);border:3px solid transparent;border-radius:14px;padding:4px 12px}.k-wave .bm-n{position:absolute;left:10px;top:10px;font-size:28px;background:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:3px 8px}.bm-n.low{background:var(--ink);color:#FFD21F}
+.bm-hd{position:absolute;left:8px;right:8px;top:10px;margin:0;display:flex;justify-content:center;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:13.5px;font-weight:900}.bm-it{display:inline-flex;align-items:center;gap:5px}.bm-it .gc-ml{width:22px;height:22px;font-size:11px}.bm-pz .bm-lp{margin-left:auto}
+.bm-p>span{width:100%}.bm-g{display:block;width:78%;height:12px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff}.bm-g u{display:block;height:100%;background:var(--pc)}.bm-g.hot{animation:bmShk .25s linear infinite}.bs.calm .bm-g.hot{animation:none;outline:3px dashed var(--label);outline-offset:2px}
+.k-wave .bm-st{left:50%;right:auto;transform:translateX(-50%);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:2px 10px;white-space:nowrap;font-size:14.5px}.k-wave .bm-st:empty{display:none}.bs-acts [data-bm]{white-space:nowrap;padding-left:4px;padding-right:4px}.bm-go.buy:not(:disabled){background:#2F6BFF}.bm-n.pp{animation:bmPp .28s ease-out}@keyframes bmPp{from{transform:scale(1.3)}}.bs.calm .bm-n.pp{animation:none}.bm-st>.av{width:34px;height:34px}
 .ci-mini{--cc:#FFD21F}
 @media (min-width:900px){.bs-top{padding-left:max(6px,calc(50vw - 380px));padding-right:max(6px,calc(50vw - 380px))}.bs-bot{left:50%;right:auto;width:520px;margin-left:-260px}}
 @media (max-width:359px){.bs-go{font-size:17px;min-height:56px}.bs-p b{font-size:10.5px}.bs-p b.lg{font-size:8.5px}.bs-p em{font-size:8px;gap:1px}.bs-p em svg{width:8px;height:8px}.bs-p{padding-left:2px;column-gap:2px}.bs-p .av{width:22px;height:22px}.ci-t{font-size:24px}.ci-row .av{width:64px;height:64px}.bs-x,.bs-ib{width:36px;height:36px}}
@@ -1170,7 +1177,8 @@ async function bdPlay(events, fin) {
       bdSnd(e.net < 0 ? "buy" : "coin"); say(`${nm(e.p)}<span>${e.list.some(([, n]) => n > 0) ? (e.list.some(([, n]) => n < 0) ? "株を売り買いした" : "株を買った") : "株を売った"}</span>${e.list.slice(0, 2).map(([id, n]) => `<b translate="no">${esc(bxSym(id))} ${n > 0 ? "+" : "−"}${Math.abs(n)}</b>`).join("")}${amt(e.net)}`); await wait(e.p === 0 ? 800 : 650); }
     else if (e.t === "div") { for (const f of e.pays) { P(f.p).coins = f.coins; bsFx(f.p, `+${money(f.gain)}`, "up"); } bsTop(); const mine = e.pays.find((f) => f.p === 0); if (mine) bdSnd("coin"); say(`<span>分け前</span>${sym(e.sq)}${e.pays.map((f) => bdAv(f.p)).join("")}${mine ? amt(mine.gain) : ""}`); await wait(mine ? 750 : 450); }
     else if (e.t === "shsell") { const p = P(e.p); p.coins = e.coins; p.sh = { ...(p.sh || {}) }; p.sh[e.id] = (p.sh[e.id] || 0) - e.n; if (p.sh[e.id] <= 0) delete p.sh[e.id]; bsTop(); bdSnd("toll"); say(`${nm(e.p)}<span>株を売った</span><b translate="no">${esc(e.symbol)} −${e.n}</b>${amt(e.gain)}`); await wait(750); }
-    else if (e.t === "mini") { if (e.ph === "in") { bdSnd("card"); say(`${nm(e.by)}<span>ミニゲーム</span>`); await bsCut("mini", { a: bdAv(e.by), t: `<span>ミニゲーム</span>`, s: `<span>売り抜け</span>`, ms: 1150 }); } }
+    else if (e.t === "mini") { if (e.ph === "in") { bdSnd("card"); say(`${nm(e.by)}<span>ミニゲーム</span>`); await bsCut("mini", { a: bdAv(e.by), t: `<span>ミニゲーム</span>`, s: `<span>${BMK[e.kind][0]}</span>`, ms: 1150 }); }
+      else if (e.ph === "end" && e.win) { const w = e.win, p = P(w.p); p.coins = w.coins; p.sh = { ...(p.sh || {}), [e.id]: ((p.sh || {})[e.id] || 0) + w.n }; bsTop(); bdSnd("coin"); bsFx(w.p, `−${money(w.px)}`, "dn"); say(`${nm(w.p)}<span>盤の株</span><b translate="no">${esc(e.symbol)} +${w.n}</b>${amt(-w.px)}`); await wait(w.p === 0 ? 1100 : 850); } } // 早押しせり: 買った人が、その値段を払って、盤の株を受け取る
     else if (e.t === "prize") { const p = P(e.p); // ミニゲームのごほうび: 盤のマス(1段で、その人のものになる)か、盤の株。コインは、動かない
       if (e.sq != null) { const s = BD.sq[e.sq]; s.owner = e.p; s.lv = e.lv; tolls(e); bsLook(e.sq); tile(e.sq, true); bdSnd("buy"); say(`${bmRk(e.place)}${nm(e.p)}<span>盤のマス</span>${sym(e.sq)}`); if (e.p === 0) await bsCut("buy", { a: `<span class="ci-bld p1">${bdBld(s.symbol, s.lv)}</span>`, t: `<span>ゲット</span>`, s: `<span translate="no">${esc(s.symbol)}</span>`, b: bdAv(0), ms: 900 }); else await wait(950); await pow(e); }
       else { p.sh = { ...(p.sh || {}), [e.id]: ((p.sh || {})[e.id] || 0) + e.n }; bxSp(e.id, e.sp); bsTop(); bdSnd("coin"); say(`${bmRk(e.place)}${nm(e.p)}<span>盤の株</span><b translate="no">${esc(e.symbol)} +${e.n}</b>`); await wait(e.p === 0 ? 1100 : 850); } }
@@ -1205,73 +1213,99 @@ async function bdStart() {
     if (intro.length) { if (!calm()) { bsWide(); await bdSleep(450); } await bdPlay(intro, BD); } // はじめの日の値動きを見せてから、自分の番
     else if (!calm()) { bsWide(); setTimeout(() => { if (BD && !bdAnim && !BS.drag) bsLook(BD.players[BD.cur].pos); }, 900); } } }
 }
-// ---- 出来事マスのミニゲーム(screen130): 売り抜け。4人で勝負して、順位で、盤のマスか盤の株をもらう(コインは、動かない)。
-//      時計は、サーバーのもの(返事の e に合わせる)。はじける時点・この先の震え・ほかの人がいつ売るかは、もらっていない。BM: いまの回(舞台)。PK: ごほうびえらびの持ち時間
+// ---- 出来事マスのミニゲーム(screen130・131): 売り抜け・波のり・早押しせり。だれが止まっても、4人で勝負する。売り抜けと波のりは、順位で、盤のマスか盤の株をもらう(コインは、動かない)。早押しせりは、買った人だけが、盤のコインで払う。
+//      時計は、サーバーのもの(返事の e に合わせる)。はじける時点・この先の震え・この先の波・ほかの人がいつ売り買いするか・ほかの人の限度は、もらっていない。BM: いまの回(舞台)。PK: もらうものをえらぶ持ち時間
 let BM = null, PK = null;
 const BM_I = `<svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><circle cx="10" cy="8" r="6.4" fill="#FFD21F" stroke="#16181D" stroke-width="2"/><path d="M10 14.5v4" stroke="#16181D" stroke-width="2" stroke-linecap="round"/></svg>`;
-const bmSend = (m) => tyApi(m === "tick" ? "/api/try/board?tick=1" : "/api/try/board", true, { do: "act", id: BD.id, a: "mini", m, seq: BD.seq }), bmE = () => performance.now() / 1000 - BM.off, bmX = (m) => `×${m.toFixed(2)}`, bmRk = (n) => `<u class="bm-rk r${n}">${n}位</u>`;
-const bmMul = (t) => { const c = BD.miniCfg.pop; return Math.min(c.max, Math.round((1 + c.a * Math.pow(Math.max(0, t), c.k)) * 100) / 100); }; // 倍率の式(決まりとして、もらっている)
+/** 種類ごとの、名前・入口のひとこと・舞台の札・舞台の中身・ボタン */
+const BMK = { pop: ["売り抜け", "ふくらむほど、高く売れる。はじけたら、順位なし。", "高く売った順", `<div class="bm-bub"><div><b translate="no"></b></div></div>`, "売る!"],
+  wave: ["波のり", "安いところで買い、高いところで売る。差の大きい順。", "差の大きい順", `<svg class="bm-wv" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true"><line class="b" x2="300"/><line class="s" x2="300"/><polyline/></svg><i class="bm-dot"></i><b class="bm-n" translate="no"></b>`, "買う!"],
+  bid: ["早押しせり", "値段が、だんだん下がる。先に押した人が、その値段(盤のコイン)で買う。", "先に押した人が買う", `<b class="bm-n" translate="no"></b>`, "買う!"] };
+const bmSend = (m) => tyApi(m === "tick" ? "/api/try/board?tick=1" : "/api/try/board", true, { do: "act", id: BD.id, a: "mini", m, seq: BD.seq }), bmE = () => performance.now() / 1000 - BM.off - BM.lag, bmX = (m) => `×${m.toFixed(2)}`, bmRk = (n) => `<u class="bm-rk r${n}">${n}位</u>`, bmSg = (n) => `${n < 0 ? "−" : "+"}${Math.abs(n)}`;
+const bmMul = (t) => { const c = BD.miniCfg.pop; return Math.min(c.max, Math.round((1 + c.a * Math.pow(Math.max(0, t), c.k)) * 100) / 100); }; // 売り抜けの倍率の式(決まりとして、もらっている)
+const bmCur = () => { const n = Math.max(0, bmE()) / BD.miniCfg.wave.dt, i = Math.floor(n), a = BM.S[i], b = BM.S[i + 1] ?? a; return a == null ? null : Math.round(a + (b - a) * (n - i)); }; // 波のりの、いまの値段(もらった値段の間を、つなぐ)
+const bmStep = (e) => { const c = BD.miniCfg.bid; return Math.max(0, Math.min(c.steps - 1, Math.floor((e * 1000) / c.stepMs))); }, bmBid = (k) => Math.round(BM.it.list * (BD.miniCfg.bid.from - BD.miniCfg.bid.step * k)); // 早押しせりの、いまの段と、その値段
+const bmIt = (it) => `<span class="bm-it" translate="no">${gcMiniLogo(bxCo(it.id) || {}, it.symbol)}<b>${esc(it.symbol)}</b></span><span>盤の株 ${it.n}株</span><span class="bm-lp"><span>定価</span> <b translate="no">${money(it.list)}</b></span>`;
 const pkStop = () => { if (PK) clearTimeout(PK.tm); PK = null; }, bmShut = () => { if (!BM) return; cancelAnimationFrame(BM.raf); clearTimeout(BM.lost); BM.el.remove(); BM = null; };
-/** 下の窓: ミニゲームの入口(あそぶ・カードを引く)と、ごほうびえらび。えらぶまで、ゲームは進まない */
+/** 下の窓: ミニゲームの入口(あそぶ・カードを引く)と、もらうものえらび。えらぶまで、ゲームは進まない */
 function bmAsk(w) {
   const c = BD.miniCfg; if (!c) return "";
-  if (w.phase === "entry") return `<div class="bs-ask" role="dialog" aria-label="ミニゲーム"><h3>${BM_I}<b>売り抜け</b><span class="bs-tg">4人で勝負</span></h3><p class="bm-how">ふくらむほど、高く売れる。はじけたら、順位なし。</p><div class="bm-pz"><div>${bmRk(1)}<span>盤のマス 1つ か、盤の株 ${c.first}株</span></div><div>${bmRk(2)}<span>盤の株 ${c.second}株</span></div></div><div class="bs-acts${w.card ? "" : " one"}">${w.card ? `<button type="button" data-bm="card">カードを引く</button>` : ""}<button type="button" class="k" data-bm="play">${w.card ? "あそぶ" : "はじめる"}</button></div></div>`;
+  if (w.phase === "entry") return `<div class="bs-ask" role="dialog" aria-label="ミニゲーム"><h3>${BM_I}<b>${BMK[w.kind][0]}</b><span class="bs-tg">4人で勝負</span></h3><p class="bm-how">${BMK[w.kind][1]}</p><div class="bm-pz">${w.item ? `<div>${bmIt(w.item)}</div>` : `<div>${bmRk(1)}<span>盤のマス 1つ か、盤の株 ${c.first}株</span></div><div>${bmRk(2)}<span>盤の株 ${c.second}株</span></div>`}</div><div class="bs-acts${w.card ? "" : " one"}">${w.card ? `<button type="button" data-bm="card">カードを引く</button>` : ""}<button type="button" class="k" data-bm="play">${w.card ? "あそぶ" : "はじめる"}</button></div></div>`;
   if (w.phase !== "pick" || !PK) return ""; const lot = w.place === 1 && w.lots.length > 0, tab = lot && PK.tab !== "sh" ? "lot" : "sh";
   return `<div class="bs-ask" role="dialog" aria-label="もらうもの"><h3>${bmRk(w.place)}<b>もらうもの</b><span class="bs-tg">会社を えらぶ</span></h3><i class="bm-bar"><u style="animation-duration:${PK.ms}ms;animation-delay:${Math.round(PK.t0 - performance.now())}ms"></u></i>${lot ? `<div class="bm-tab"><button type="button" data-bmtab="lot" aria-pressed="${tab === "lot"}">盤のマス 1つ</button><button type="button" data-bmtab="sh" aria-pressed="${tab === "sh"}">盤の株 ${w.n}株</button></div>` : `<p class="bm-how">盤の株 ${w.n}株</p>`}
     <div class="bm-co">${BD.co.map((x) => { const free = x.sq.filter((i) => w.lots.includes(i) && BD.sq[i].owner < 0).sort((p, q) => BD.sq[q].price - BD.sq[p].price)[0]; // 盤のマス: その町の、いちばん大きい空きマス
       return `<button type="button" ${tab === "lot" ? (free == null ? "disabled" : `data-bmlot="${free}"`) : `data-bmsh="${esc(x.id)}"`} translate="no"><span>${gcMiniLogo(x, x.symbol)}<b>${esc(x.symbol)}</b></span><i class="bm-pp">${x.sq.map((i) => `<u class="${BD.sq[i].owner >= 0 ? `p${BD.sq[i].owner + 1}` : ""}"></u>`).join("")}</i></button>`; }).join("")}</div></div>`;
 }
-/** ミニゲームの途中なら、その場面を出す(動いている間は、舞台。ごほうびえらびは、持ち時間を数え始める。切れたら、おまかせ) */
+/** ミニゲームの途中なら、その場面を出す(動いている間は、舞台。もらうものえらびは、持ち時間を数え始める。切れたら、おまかせ) */
 function bmWake() {
   const w = BD && !BD.over && !bdAnim && BD.wait && BD.wait.type === "mini" ? BD.wait : null; if (!w || w.phase !== "pick") pkStop(); if (!w || !BD.miniCfg || !BS.el || BS.el.hidden) return;
   if (w.phase === "run" && !BM) bmOpen();
   if (w.phase === "pick" && !PK) { const ms = w.place === 1 ? BD.miniCfg.pick1Ms : BD.miniCfg.pick2Ms; PK = { ms, t0: performance.now(), tab: "", tm: setTimeout(() => bdDo("mini", { m: "auto" }), ms) }; bsBot(); }
 }
-/** 売り抜けの舞台を出す。時計を合わせて、様子を取りに行き始める(0.2秒ごと) */
+/** ミニゲームの舞台を出す。時計を合わせて、様子を取りに行き始める(0.2秒ごと) */
 function bmOpen() {
-  const el = document.createElement("div"), m = BD.mini; el.className = "bm"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "売り抜け");
-  el.innerHTML = `<div class="bm-in"><h3>${BM_I}<b>売り抜け</b><span class="bs-tg">高く売った順</span></h3><div class="bm-ps">${BD.players.map((_, i) => `<div class="bm-p p${i + 1}">${bdAv(i)}<span></span></div>`).join("")}</div><div class="bm-box"><div class="bm-bub"><div><b translate="no"></b></div></div><p class="bm-st" aria-live="polite"></p></div><button type="button" class="bs-go bm-go">売る!</button></div>`;
-  BS.ov.appendChild(el); BM = { el, off: performance.now() / 1000 - (m ? m.e : -BD.miniCfg.readyMs / 1000), res: m ? m.res : [], shake: false, sold: null, end: false, key: "", bub: el.querySelector(".bm-bub"), num: el.querySelector(".bm-bub b"), st: el.querySelector(".bm-st"), go: el.querySelector(".bm-go"), ps: [...el.querySelectorAll(".bm-p")] };
-  BM.go.addEventListener("pointerdown", (e) => { e.preventDefault(); bmSell(); }); BM.go.addEventListener("click", bmSell); // 押した瞬間に送る(指を離すのを、待たない)。キーボードでも押せる
+  const el = document.createElement("div"), m = BD.mini, w = BD.wait, k = BMK[w.kind], q = (x) => el.querySelector(x); el.className = "bm"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "ミニゲーム");
+  el.innerHTML = `<div class="bm-in k-${w.kind}"><h3>${BM_I}<b>${k[0]}</b><span class="bs-tg">${k[2]}</span></h3><i class="bm-tm"><u></u></i><div class="bm-ps">${BD.players.map((_, i) => `<div class="bm-p p${i + 1}">${bdAv(i)}<span></span></div>`).join("")}</div><div class="bm-box">${w.item ? `<p class="bm-hd">${bmIt(w.item)}</p>` : ""}${k[3]}<p class="bm-st" aria-live="polite"></p></div><button type="button" class="bs-go bm-go${w.kind === "pop" ? "" : " buy"}">${k[4]}</button></div>`;
+  BS.ov.appendChild(el); BM = { el, kind: w.kind, it: w.item, off: performance.now() / 1000 - (m ? m.e : -BD.miniCfg.readyMs / 1000), lag: BD.miniCfg.graceMs / 1000, rtt: 9, m: m || { res: [] }, S: [], end: false, key: "", bub: q(".bm-bub"), num: q(".bm-bub b,.bm-n"), ln: q("polyline"), lb: q(".bm-wv .b"), ls: q(".bm-wv .s"), dot: q(".bm-dot"), tm: q(".bm-tm u"), st: q(".bm-st"), go: q(".bm-go"), ps: [...el.querySelectorAll(".bm-p")] };
+  if (m && m.n0 != null) m.px.forEach((p, i) => { BM.S[m.n0 + i] = p; });
+  BM.go.addEventListener("pointerdown", (e) => { e.preventDefault(); bmPress(); }); BM.go.addEventListener("click", bmPress); // 押した瞬間に送る(指を離すのを、待たない)。キーボードでも押せる
   BM.go.focus({ preventScroll: true }); bmDraw(); bmTick();
 }
-/** 舞台をかく(毎こま): ふくらみと倍率。売った人・震え・ことばは、変わったときだけ書きかえる */
+/** 舞台をかく(毎こま)。動くもの(ふくらみ・線・数字)は毎こま、ことばと札は、変わったときだけ書きかえる */
 function bmDraw() {
-  const g = BM; if (!g || g.end) return; const e = bmE(), m = bmMul(e), me = g.res[0], out = !!me || g.sold != null, mx = me ? me.m : g.sold != null ? bmMul(g.sold) : 0;
-  g.num.textContent = e < 0 ? "" : bmX(m); g.bub.style.transform = `scale(${(0.5 + Math.min(1, (m - 1) / 2) * 0.5).toFixed(3)})`; g.bub.style.filter = `hue-rotate(${-Math.round((m - 1) * 22)}deg)`; // ふくらむほど、赤くなる
-  const key = `${e < 0}|${g.shake}|${mx}|${g.res.map((r) => (r ? r.m : "")).join()}`, tk = Math.floor(m * 10), n = g.res.filter(Boolean).length; if (e >= 0 && tk !== g.tk) { g.tk = tk; if (!out) bdSnd("tk", m - 1); } if (n > (g.n || 0)) bdSnd("hop"); g.n = n;
-  if (key !== g.key) { g.key = key; g.bub.classList.toggle("shk", g.shake && e >= 0); g.go.disabled = e < 0 || out; g.st.innerHTML = e < 0 ? `<span>よーい</span>` : out ? `<span>売った</span> <b translate="no">${bmX(mx)}</b>` : "";
-    g.ps.forEach((el, i) => { const r = i === 0 && !me && mx ? { m: mx } : g.res[i]; el.classList.toggle("sold", !!r); el.lastChild.innerHTML = r ? `<b translate="no">${bmX(r.m)}</b>` : ""; }); }
+  const g = BM; if (!g || g.end) return; const e = bmE(), c = BD.miniCfg, res = g.m.res || [], me = res[0]; let key = `${e < 0}`, off = e < 0, st = "", lab = "", chip = () => "", n = 0;
+  if (g.kind === "pop") { const m = bmMul(e), out = !!me || g.sold != null, mx = me ? me.m : g.sold != null ? bmMul(g.sold) : 0, tk = Math.floor(m * 10); n = res.filter(Boolean).length; // 売り抜け: ふくらむほど、赤くなる
+    g.num.textContent = e < 0 ? "" : bmX(m); g.bub.style.transform = `scale(${(0.5 + Math.min(1, (m - 1) / 2) * 0.5).toFixed(3)})`; g.bub.style.filter = `hue-rotate(${-Math.round((m - 1) * 22)}deg)`; g.bub.classList.toggle("shk", !!g.m.shake && e >= 0);
+    if (e >= 0 && tk !== g.tk) { g.tk = tk; if (!out) bdSnd("tk", m - 1); } key += `|${mx}|${res.map((r) => (r ? r.m : "")).join()}`; off = off || out; st = out ? `<span>売った</span> <b translate="no">${bmX(mx)}</b>` : "";
+    chip = (i) => { const r = i === 0 && !me && mx ? { m: mx } : res[i]; return r ? `<b translate="no">${bmX(r.m)}</b>` : ""; }; }
+  else if (g.kind === "wave") { const W = c.wave, cur = bmCur(), b = me ? me.b : g.b, s = me && me.s != null ? me.s : g.s, t = Math.max(0, e) / W.dt, Y = (p) => ((155 - p) / 110) * 150; n = res.reduce((a, r) => a + (r ? (r.s != null ? 2 : 1) : 0), 0); // 波のり: 直前の3秒の線と、いまの値段。買値(青)と売値(橙)の線
+    g.tm.style.transform = `scaleX(${Math.max(0, Math.min(1, 1 - e / W.len))})`;
+    if (cur != null) { let pts = ""; for (let i = Math.max(0, Math.floor(t) - 50); i <= t; i++) if (g.S[i] != null) pts += `${(290 - (t - i) * 5.8).toFixed(1)},${Y(g.S[i]).toFixed(1)} `; g.ln.setAttribute("points", `${pts}290,${Y(cur).toFixed(1)}`); g.dot.style.top = `${(Y(cur) / 1.5).toFixed(1)}%`; g.num.textContent = cur; }
+    g.dot.hidden = cur == null; [[g.lb, b], [g.ls, s]].forEach(([l, v]) => { l.style.display = v == null ? "none" : ""; if (v != null) { l.setAttribute("y1", Y(v)); l.setAttribute("y2", Y(v)); } });
+    key += `|${b}|${s}|${res.map((r) => (r ? `${r.b}/${r.s ?? ""}` : "")).join()}`; off = off || s != null; lab = b == null ? "買う!" : "売る!"; st = b == null ? "" : `<span>買値</span> <b translate="no">${b}</b> <span>差</span> <b translate="no" class="bm-d"></b>`;
+    chip = (i) => { const r = i === 0 ? (b == null ? null : { b, s }) : res[i]; return r ? `<b translate="no">${r.s != null ? bmSg(r.s - r.b) : r.b}</b>` : ""; };
+    requestAnimationFrame(() => { const d = BM === g && g.st.querySelector(".bm-d"); if (d && b != null) d.textContent = bmSg((s ?? cur ?? b) - b); }); }
+  else { const B = c.bid, k = bmStep(e), px = bmBid(k), gz = g.m.g || [], can = BD.players[0].coins >= px; // 早押しせり: いまの値段(定価より安くなったら、色が変わる)と、ほかの人の買う気
+    g.tm.style.transform = `scaleX(${Math.max(0, Math.min(1, 1 - (e * 1000) / (B.steps * B.stepMs)))})`; g.num.textContent = money(px); g.num.classList.toggle("low", px < g.it.list); if (k !== g.k) { g.k = k; if (e >= 0) { bdSnd("tk", 1 - k / 10); g.num.classList.remove("pp"); void g.num.offsetWidth; g.num.classList.add("pp"); } } // 1段下がるたびに、音と、はずみ
+    key += `|${k}|${can}|${!!g.pend}|${gz.map((x) => (x == null ? "" : Math.round(x * 25))).join()}`; off = off || !can || !!g.pend; st = `<span>定価より</span> <b translate="no">${bmSg(px - g.it.list)}</b>`;
+    chip = (i) => (i === 0 ? `<b translate="no">${money(BD.players[0].coins)}</b>` : `<i class="bm-g${gz[i] > 0.75 ? " hot" : ""}"><u style="width:${Math.round((gz[i] || 0) * 100)}%"></u></i>`); }
+  if (n > (g.n || 0)) bdSnd("hop"); g.n = n; // ほかの人が動いた音
+  if (key !== g.key) { g.key = key; g.go.disabled = off; if (lab && lab !== g.lab) { g.lab = lab; g.go.innerHTML = `<span>${lab}</span>`; g.go.classList.toggle("buy", lab === "買う!"); } g.st.innerHTML = e < 0 ? `<span>よーい</span>` : st;
+    g.ps.forEach((el, i) => { const h = chip(i); el.classList.toggle("sold", !!h && g.kind !== "bid"); el.lastChild.innerHTML = h; }); }
   g.raf = requestAnimationFrame(bmDraw);
 }
-/** 様子を取りに行く(だれが売ったか・震え・終わったか)。画面を閉じている間は、休む */
+/** 様子を取りに行く(だれが動いたか・震え・値段・終わったか)。画面を閉じている間は、休む */
 async function bmTick() {
   const g = BM; if (!g || g.end) return; const t = performance.now();
-  if (!BS.el.hidden) try { bmTake(await bmSend("tick")); } catch (e) { if (e.status === 404) return void bmLost(); }
+  if (!BS.el.hidden) try { const j = await bmSend("tick"); g.rtt = Math.min(g.rtt, (performance.now() - t) / 1000); g.lag = BD.miniCfg.graceMs / 1000 - g.rtt; bmTake(j); } catch (e) { if (e.status === 404) return void bmLost(); } // 見せる時計は、「いま押したら、サーバーが判定する時点」(猶予から、通信の往復を引いた分だけ、おくらせる)。見た数字と、結果が、そろう
   if (BM === g && !g.end) setTimeout(bmTick, Math.max(40, BD.miniCfg.tickMs - (performance.now() - t)));
 }
-/** サーバーの返事を受ける: 時計を合わせ(いちばん早く届いた返事に)、ほかの人の様子を写す。終わっていたら、結果へ */
+/** サーバーの返事を受ける: 時計を合わせ(いちばん早く届いた返事に)、いまの様子を写す。終わっていたら、結果へ */
 function bmTake(j) {
   const g = BM; if (!g || g.end || !j) return; if (j.seq > BD.seq) BD.seq = j.seq;
   if (j.events && j.events.length) return void bmEnd(j); const m = j.mini; if (!m) { g.lost = g.lost || setTimeout(bmLost, 900); return; } // もう終わっているのに、結果が来ていない: 少し待って、だめなら読み直す
-  g.off = Math.min(g.off, performance.now() / 1000 - m.e); g.shake = m.shake; g.res = m.res;
+  g.off = Math.min(g.off, performance.now() / 1000 - m.e); g.m = m; if (m.n0 != null) m.px.forEach((p, i) => { g.S[m.n0 + i] = p; });
 }
-/** 「売る!」: 押した時点を、すぐ送る。売れたかどうかは、サーバーが決める(はじけたあとなら、売れない) */
-function bmSell() {
-  const g = BM; if (!g || g.end || g.sold != null || g.res[0] || bmE() < 0) return; g.sold = bmE(); bdSnd("coin");
-  bmSend("sell").then(bmTake, () => { if (BM === g) g.sold = null; }); // 届かなかったら、もう一度押せる
+/** ボタン(売る!・買う!): 押した時点を、すぐ送る。どうなったかは、サーバーが決める(はじけたあと・ほかの人が買ったあとなら、間に合わない) */
+function bmPress() {
+  const g = BM, now = performance.now(); if (!g || g.end || g.go.disabled || g.lock > now || bmE() < 0) return; const me = (g.m.res || [])[0]; let m = "sell";
+  if (g.kind === "pop") { if (g.sold != null || me) return; g.sold = bmE(); }
+  else if (g.kind === "wave") { if ((me ? me.b : g.b) == null) { m = "buy"; g.b = bmCur(); } else if ((me && me.s != null) || g.s != null) return; else g.s = bmCur(); g.lock = now + 300; } // 買ってすぐの押しは、受けない(2度押しで、売ってしまわないように)
+  else { if (g.pend) return; m = "buy"; g.pend = true; } // 返事が来るまで、つぎの押しは、受けない
+  bdSnd("coin"); bmSend(m).then((j) => { g.pend = false; bmTake(j); }, () => { if (BM !== g) return; g.pend = false; if (g.kind === "pop") g.sold = null; else if (m === "buy") g.b = null; else g.s = null; }); // 届かなかったら、もう一度押せる
 }
 /** 結果を受け取りそこねた(通信が切れたなど): いまの盤を読み直して、つづける */
 async function bmLost() {
   const g = BM; if (!g || g.end) return; g.end = true; bmShut(); try { BD = await tyApi("/api/try/board", true, { do: "view", id: BD.id }); } catch {} bsSync(); bmWake();
 }
-/** 終わり: はじける(全員が売っていれば、はじけない)。順位を見せてから、ごほうびと、つづきのできごとへ */
+/** 終わり。売り抜け・波のり: 順位を見せる(売り抜けは、はじける。全員が売っていれば、はじけない)。早押しせり: だれが、いくらで買ったか。そのあと、もらうものと、つづきのできごとへ */
 async function bmEnd(j) {
-  const g = BM, e = j.events[0]; g.end = true; clearTimeout(g.lost); cancelAnimationFrame(g.raf); g.bub.classList.remove("shk"); g.go.disabled = true;
-  if (e.order.length < e.res.length) { g.bub.classList.add("pop"); bdSnd("bust"); g.st.className = "bm-st big"; g.st.innerHTML = `<b class="bm-pan">パン!</b><b translate="no">${bmX(e.pop)}</b>`; } else g.st.innerHTML = `<span>全員 売った</span>`; // 全員が売ったときは、はじけない(ふうせんは、そのまま)
-  g.ps.forEach((el, i) => { const r = e.order.indexOf(i); el.className = `bm-p p${i + 1}${r < 0 ? " out" : r < 2 ? " win" : " sold"}`; el.lastChild.innerHTML = r < 0 ? `<span>はじけた</span>` : `${bmRk(r + 1)}<b translate="no">${bmX(e.res[i])}</b>`; });
-  if (e.order[0] === 0) bdSnd("win"); await new Promise((res) => { const t = setTimeout(res, BS.fast ? 1500 : 2800); g.el.onclick = () => { clearTimeout(t); res(); }; });
-  bmShut(); try { await bdPlay(j.events.slice(1), j); } finally { bdAnim = false; BS.walk = -1; bsSync(); bmWake(); }
+  const g = BM, e = j.events[0], ord = e.order || [], w = e.win, pop = e.kind === "pop"; g.end = true; clearTimeout(g.lost); cancelAnimationFrame(g.raf); g.go.disabled = true;
+  if (e.kind === "bid") { g.st.className = "bm-st big"; g.num.hidden = true; g.st.innerHTML = w ? `${w.p ? bdAv(w.p) : ""}<b class="bm-pan">${w.p ? "買った" : "買えた!"}</b><b translate="no">${money(w.px)}</b>` : `<span>だれも買わなかった</span>`; if (w) g.ps[w.p].classList.add("win"); }
+  else { if (pop) { g.bub.classList.remove("shk"); if (ord.length < e.res.length) { g.bub.classList.add("pop"); bdSnd("bust"); g.st.className = "bm-st big"; g.st.innerHTML = `<b class="bm-pan">パン!</b><b translate="no">${bmX(e.pop)}</b>`; } else g.st.innerHTML = `<span>全員 売った</span>`; } // 全員が売ったときは、はじけない(ふうせんは、そのまま)
+    g.ps.forEach((el, i) => { const r = ord.indexOf(i), v = pop ? (e.res[i] == null ? "" : bmX(e.res[i])) : bmSg(e.res[i].d); el.className = `bm-p p${i + 1}${r < 0 ? " out" : r < 2 ? " win" : " sold"}`; el.lastChild.innerHTML = (r < 0 ? (pop ? `<span>はじけた</span>` : "") : bmRk(r + 1)) + (v ? `<b translate="no">${v}</b>` : ""); }); }
+  if (ord[0] === 0 || (w && w.p === 0)) bdSnd("win"); await new Promise((res) => { const t = setTimeout(res, BS.fast ? 1500 : 2800); g.el.onclick = () => { clearTimeout(t); res(); }; });
+  bmShut(); try { await bdPlay(j.events.slice(e.kind === "bid" ? 0 : 1), j); } finally { bdAnim = false; BS.walk = -1; bsSync(); bmWake(); }
 }
 /** 操作を1つ送る(サイコロ・えらぶ・買う・増資・買い取る・見送る・売る・予想)。2度押しても、進むのは1回(サーバーが、番号で見分ける) */
 async function bdDo(a, more) {
@@ -1325,7 +1359,7 @@ function bsWho(pi) {
 function bdRule() {
   if (!G || G.off) return; gsDrop(); const li = (n, t) => `<li><i>${n}</i><span>${t}</span></li>`;
   const rp = BD ? BD.mkt : G.replay, lens = Object.entries(G.lens || {});
-  body.innerHTML = `<h3 id="dlgTitle">ボードの決まり</h3><ul class="bd-rule">${li(1, "4人で、44マスの地図(縦長の8の字)を回ります。総資産(コイン + マスの価値 + 株)が目標に届いて、スタートに戻った人が勝ちです。")}${li(2, "毎ターン、サイコロを2つ振って、どちらで進むかをえらびます(ひとりだけ最下位の人は、3つ)。")}${li(3, "株のマスに止まると、買えます。買うと、その会社の建物が建ちます。値段と通行料は、その銘柄の、きょうの色(24時間の値動きの大きさ)で決まります。")}${li(4, "地図は、6つの町に分かれています。1つの町は、道なりの6マスが、ぜんぶ同じ会社です。おくへ行くほど、値段も通行料も高くなります(いちばんおくが、本社)。持ちこんだカードの会社が、町になります。")}${li(5, "カードがある銘柄のマスは、2割引きで買えて、はじめから2段になります。カードは、減りません。")}${li(6, "同じ町のマスを3つ持つと、パワーアップで、通行料が1.5倍。4つ・5つで2倍になります。減ると、元にもどります。6マス全部を持つと制覇で、3倍になり、持っている間、総資産に 600 が足されます。")}${li(7, "自分のマスに止まると、コインをもらえて、増資もできます(3段まで。建物が大きくなります)。")}${li(8, "ほかの人のマスでは、通行料を払います。払ったあと、割高な値段で、そのマスを買い取れます。持ち主がその町に多く持っているほど、買い取りは高くなります(全部そろえた町は、4倍)。")}${li(9, "スタートは、8の字のまん中です。1周に2回通ります。通るたびに、レベルが上がって、給料をもらえます。")}${li(10, "「できごと」のマスでは、カードを1枚引きます。")}${li(11, "取引所(スタートと、上下の端)に止まると、ニュースが1つ出て、そのあと、盤に出ている会社の株を売り買いできます。盤の中だけの株で、実際の株ではありません。")}${li(12, "株価は、その会社のマスに持ち主がついたり、増資されたり、1人が町をそろえたりすると上がり、手放されると下がります。値動きと、ニュースでも変わります。")}${li(13, "通行料が払われるたびに、その会社の株を持つ人に、分け前のコインが出ます(1株につき通行料の 0.5%。合わせて 30% まで)。株を持っている会社のマスでは、払う通行料が安くなります(1株につき 3%。45% まで)。")}${li(14, "通行料を払えないときは、先に株を売り、それでも足りなければ、自分のマスを半額で手放して払います。それでも足りないと倒産で、その場でゲームが終わります。えらんだターン数で、だれも目標に届かなければ、総資産の多い順です。")}${rp ? `${li(15, "1ターンは、実際の1日です。毎ターン、株のマスの値段が、その日の実際の値動き(盤の上では、大きくして効かせます)で動きます。どの期間かは、終わるまでひみつです。")}${li(16, "自分の番のはじめに、マスを押すと、いまの価値で売ったり、予想(上がる・下がる)を1つ置いたりできます。")}${(BD ? BD.miniCfg : G.mini) ? li(17, "「できごと」のマスは、2回に1回くらい、カードのかわりに、4人のミニゲーム(売り抜け)になります。高く売った順に、1位は、盤のマス1つか盤の株3株、2位は、盤の株1株をもらえます。はじけるまでに売らなかった人は、順位なしです。コインは、動きません。") : ""}` : ""}</ul>
+  body.innerHTML = `<h3 id="dlgTitle">ボードの決まり</h3><ul class="bd-rule">${li(1, "4人で、44マスの地図(縦長の8の字)を回ります。総資産(コイン + マスの価値 + 株)が目標に届いて、スタートに戻った人が勝ちです。")}${li(2, "毎ターン、サイコロを2つ振って、どちらで進むかをえらびます(ひとりだけ最下位の人は、3つ)。")}${li(3, "株のマスに止まると、買えます。買うと、その会社の建物が建ちます。値段と通行料は、その銘柄の、きょうの色(24時間の値動きの大きさ)で決まります。")}${li(4, "地図は、6つの町に分かれています。1つの町は、道なりの6マスが、ぜんぶ同じ会社です。おくへ行くほど、値段も通行料も高くなります(いちばんおくが、本社)。持ちこんだカードの会社が、町になります。")}${li(5, "カードがある銘柄のマスは、2割引きで買えて、はじめから2段になります。カードは、減りません。")}${li(6, "同じ町のマスを3つ持つと、パワーアップで、通行料が1.5倍。4つ・5つで2倍になります。減ると、元にもどります。6マス全部を持つと制覇で、3倍になり、持っている間、総資産に 600 が足されます。")}${li(7, "自分のマスに止まると、コインをもらえて、増資もできます(3段まで。建物が大きくなります)。")}${li(8, "ほかの人のマスでは、通行料を払います。払ったあと、割高な値段で、そのマスを買い取れます。持ち主がその町に多く持っているほど、買い取りは高くなります(全部そろえた町は、4倍)。")}${li(9, "スタートは、8の字のまん中です。1周に2回通ります。通るたびに、レベルが上がって、給料をもらえます。")}${li(10, "「できごと」のマスでは、カードを1枚引きます。")}${li(11, "取引所(スタートと、上下の端)に止まると、ニュースが1つ出て、そのあと、盤に出ている会社の株を売り買いできます。盤の中だけの株で、実際の株ではありません。")}${li(12, "株価は、その会社のマスに持ち主がついたり、増資されたり、1人が町をそろえたりすると上がり、手放されると下がります。値動きと、ニュースでも変わります。")}${li(13, "通行料が払われるたびに、その会社の株を持つ人に、分け前のコインが出ます(1株につき通行料の 0.5%。合わせて 30% まで)。株を持っている会社のマスでは、払う通行料が安くなります(1株につき 3%。45% まで)。")}${li(14, "通行料を払えないときは、先に株を売り、それでも足りなければ、自分のマスを半額で手放して払います。それでも足りないと倒産で、その場でゲームが終わります。えらんだターン数で、だれも目標に届かなければ、総資産の多い順です。")}${rp ? `${li(15, "1ターンは、実際の1日です。毎ターン、株のマスの値段が、その日の実際の値動き(盤の上では、大きくして効かせます)で動きます。どの期間かは、終わるまでひみつです。")}${li(16, "自分の番のはじめに、マスを押すと、いまの価値で売ったり、予想(上がる・下がる)を1つ置いたりできます。")}${(BD ? BD.miniCfg : G.mini) ? li(17, "「できごと」のマスは、2回に1回くらい、カードのかわりに、4人のミニゲームになります。「売り抜け」と「波のり」は、順位を競います。1位は、盤のマス1つか盤の株3株、2位は、盤の株1株をもらえます(コインは、動きません)。「早押しせり」は、下がっていく値段で、盤の株を買います。買った人だけが、その値段を、盤のコインで払います。") : ""}` : ""}</ul>
     ${lens.length ? `<p class="ty-h2">長さと目標</p><div class="bd-kv">${lens.map(([n, g]) => `<div><span><span>${BD_LN[n] || ""}</span> <span translate="no">${n}</span> <span>ターン</span></span><b translate="no">${money(g)}</b></div>`).join("")}</div>` : ""}
     <p class="gc-box gc-w">お試しです。ごほうびは、つきません。コインは、盤の中だけのものです。ポイントは、動きません。</p>${gcCg(G.asOf)}${tipClose}`;
   $("#dlgClose").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;

@@ -11,6 +11,7 @@
 //   APP_URL            「ゲームへ」のボタンの行き先(はじめは https://cardlend.io/app)
 //   COINGECKO_BASE     接続先の付けかえ(手元の確かめ用の見本サーバー。ふだんは使わない)
 //   MINI=off           ボードのミニゲームを止める(出来事マスは、カードだけになる)
+//   MINI_KINDS         出すミニゲームの種類を、しぼる(例: pop,wave。pop = 売り抜け・wave = 波のり・bid = 早押しせり)
 //   MINI_RATE          ミニゲームが起きる割合の付けかえ(0〜1。手元の確かめ用。ふだんは使わない)
 //   LEAGUE_GUEST       週のリーグに、ゲスト(このブラウザの印)で出られるようにする。手元で動かすときは、はじめから入(PUBLIC=1 のときは、"1" と書いたときだけ)。
 //                      公開しているサイト(cardlend.io)では、ゲストは無く、ウォレットでログインした人だけが出られる
@@ -68,7 +69,7 @@ function nightWake() { if (NIGHT_ON && lineup.length) night.ensure(lineup).catch
 const LEAGUE_ON = process.env.LEAGUE !== "off", GUEST = process.env.LEAGUE_GUEST === "1" || (!PUBLIC && process.env.LEAGUE_GUEST !== "0"), BOOT_SECRET = randomBytes(32).toString("hex");
 const core = tryApi({ cg, lineup: () => lineup, asOf: () => data.lightAt, logos: () => process.env.LOGOS !== "off", on: () => true, view: new Map(), app: APP_URL,
   seen: () => { seenAt = Date.now(); if (seenAt - data.lightAt >= S.STOCK_DATA.lightMs) tick(); nightWake(); },
-  night, nightOn: () => NIGHT_ON, board: { on: () => process.env.BOARD !== "off", mini: () => process.env.MINI !== "off", miniRate: () => (process.env.MINI_RATE ? Number(process.env.MINI_RATE) : null) }, hist: histKeeper(cg), histOn: () => process.env.REPLAY !== "off", // 値動きの早送り(screen124): 日ごとの値段は、動いている間だけ覚える
+  night, nightOn: () => NIGHT_ON, board: { on: () => process.env.BOARD !== "off", mini: () => process.env.MINI !== "off", miniRate: () => (process.env.MINI_RATE ? Number(process.env.MINI_RATE) : null), miniKinds: () => (process.env.MINI_KINDS ? String(process.env.MINI_KINDS).split(",").map((x) => x.trim()) : null) }, hist: histKeeper(cg), histOn: () => process.env.REPLAY !== "off", // 値動きの早送り(screen124): 日ごとの値段は、動いている間だけ覚える
   rule: () => ({ minLiq: S.STOCK_DATA.minLiq, minVol: S.STOCK_DATA.minVol, hour: S.STOCK_DATA.refreshHourJst }),
   price: (id) => { const r = data.rows.find((x) => x.id === id); return r && r.price > 0 ? r.price : 0; },
   league: { on: () => LEAGUE_ON, state: { weeks: {} }, save: () => {}, secret: BOOT_SECRET } });
