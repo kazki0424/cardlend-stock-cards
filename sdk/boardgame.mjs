@@ -78,8 +78,9 @@ export const BOARD = {
   ttlMs: 3 * 3600e3, maxGames: 3000, perMin: 90, pawnPerMin: 30,
   // 通信対戦の部屋(screen134。本体のサーバーだけ)。codeLen: 合言葉の文字数。turnMs: 1つの番の持ち時間(過ぎたら、その番は、おまかせ)。miss: つづけて何回 時間切れになったら、るす番(CPU が代わる)にするか。
   // goneMs: 画面から、はなれたと見なすまでの時間(番が来たとき、これより長く画面が来ていなければ、すぐ るす番。持ち時間より長くして、少し目をはなしただけの人の番は、取り上げない)。max: 同時に覚えておく部屋の数。logKeep: 覚えておくできごとの数(遅れた画面は、いまの盤だけを受け取る)。
-  // list: 観戦できる試合の一覧に出す数。eyeMs: 見ている人として数える時間。pollPerMin: 席の人が、1分に様子を見に来られる回数。watchPerMin: 観戦の人(1つの接続元)が、1分に見に来られる回数。actPerMin: 部屋を作る・すわるなどの操作
-  room: { codeLen: 6, turnMs: 120e3, miss: 2, goneMs: 150e3, max: 300, ttlMs: 3 * 3600e3, logKeep: 600, behind: 150, list: 8, eyeMs: 15e3, eyes: 400, pollPerMin: 100, watchPerMin: 400, actPerMin: 40 },
+  // list: 観戦できる試合の一覧に出す数。eyeMs: 見ている人として数える時間。pollPerMin: 席の人が、1分に様子を見に来られる回数(ミニゲームの間は、0.2秒ごとに来る)。watchPerMin: 観戦の人(1つの接続元)が、1分に見に来られる回数。actPerMin: 部屋を作る・すわるなどの操作
+  // ミニゲーム(通信対戦。screen136): readyMs: 「よーい」の長さ(みんなの画面に届くまでの分、ひとりのときより長い)。readyWaitMs: みんなの画面が入口まで来るのを待つ、いちばん長い時間。lagMs: 画面が来ている人と見なす間(この人たちの「用意できた」を待つ)。pickMs: もらうものを、えらばない人を待つ、いちばん長い時間(ふつうは、画面が 8秒・5秒で「おまかせ」を送る)
+  room: { codeLen: 6, turnMs: 120e3, miss: 2, goneMs: 150e3, max: 300, ttlMs: 3 * 3600e3, logKeep: 600, behind: 150, list: 8, eyeMs: 15e3, eyes: 400, pollPerMin: 600, watchPerMin: 1500, actPerMin: 40, readyMs: 3000, readyWaitMs: 10e3, lagMs: 10e3, pickMs: 20e3 },
 };
 /** 前の盤(screen125 まで): 20マスの四角い盤。角は、スタート1 + できごと3。取引所と株は、無い。30ターンだけ。同じ決まりで動く(小さい盤として、テストでも使う) */
 export const BOARD_CLASSIC = { ...BOARD, squares: 20, corners: { 0: "start", 5: "event", 10: "event", 15: "event" }, areas: null, town: false, slot: null, takeArea: null, mini: null, areaMul: [1, 1, 1, 2, 3], areaBonus: 500, coins: 1000, laps: null, lengths: null, stock: null, coins: 1000, goal: 6000, mkt: { amp: 3, dayMax: 35, floor: 40, cap: 250, bet: 25, betMax: 200, cpuCall: 0.6 }, pay: { base: 200, perLevel: 100, valueRate: 0.1 },
@@ -384,17 +385,17 @@ const wavePx = (G, t, W) => { const k = Math.min(1, Math.max(0, (t - G.tc) / W.s
 const waveAt = (G, t, W) => wavePx(G, Math.round(Math.min(W.len, Math.max(0, t)) / W.dt) * W.dt, W);
 /** 波のりの筋書き(始まるときに、サーバーが決める): 波のずれ・ずれを変える時点・CPU が買う時点と売る時点 */
 function wavePlan(st, rand, C) {
-  const W = C.mini.wave, u = () => rand(10000) / 10000, G = { phi: [u(), u(), u()].map((x) => r3(x * 2 * Math.PI)), tc: r3(W.shiftFrom + u() * (W.shiftTo - W.shiftFrom)), dph: r3((0.4 + 0.6 * u()) * Math.PI * (u() < 0.5 ? -1 : 1)), me: { b: null, s: null }, cpu: {} };
+  const W = C.mini.wave, u = () => rand(10000) / 10000, G = { phi: [u(), u(), u()].map((x) => r3(x * 2 * Math.PI)), tc: r3(W.shiftFrom + u() * (W.shiftTo - W.shiftFrom)), dph: r3((0.4 + 0.6 * u()) * Math.PI * (u() < 0.5 ? -1 : 1)), hum: {}, cpu: {} }; // hum: 人ごとの、買った時点・売った時点(席の番号 → { b, s })
   const N = Math.round(W.len / W.dt), S = Array.from({ length: N + 1 }, (_, n) => wavePx(G, n * W.dt, W)), range = Math.max(...S) - Math.min(...S), nb = Math.floor(W.buyBy / W.dt), gap = Math.ceil(0.3 / W.dt);
-  st.players.forEach((p, i) => { if (!p.cpu) return; const want = range * W.skill[nerveOf(p, C, W.skill.length)] * (1 + (u() * 2 - 1) * W.jit); let best = null;
+  st.players.forEach((p, i) => { if (!p.cpu) { G.hum[i] = { b: null, s: null }; return; } const want = range * W.skill[nerveOf(p, C, W.skill.length)] * (1 + (u() * 2 - 1) * W.jit); let best = null;
     for (let b = gap; b <= nb; b++) for (let e = b + gap; e <= N; e++) { const d = Math.abs(S[e] - S[b] - want); if (!best || d < best.d) best = { d, b, e }; } // ねらう差に、いちばん近い買い時と売り時
     G.cpu[i] = { b: r3(best.b * W.dt), s: r3(Math.min(W.len, best.e * W.dt)) }; });
   return G;
 }
 /** 波のり: いま(e 秒)までに、だれが、いつ買って、いつ売ったか(まだなら null)。人は、押さなければ、buyBy 秒で買い、len 秒で売る(猶予がすぎてから、そう扱う。fin: 終わりの集計では、猶予なし) */
 const waveBS = (st, e, C, fin) => { const W = C.mini.wave, G = st.mini, g = fin ? 0 : C.mini.graceMs / 1000;
-  return st.players.map((p, i) => { if (p.cpu) { const c = G.cpu[i]; return { b: ge(e, c.b) ? c.b : null, s: ge(e, c.s) ? c.s : null }; }
-    const b = G.me.b ?? (ge(e, W.buyBy + g) ? W.buyBy : null); return { b, s: b == null ? null : G.me.s ?? (ge(e, W.len + g) ? W.len : null) }; }); };
+  return st.players.map((p, i) => { if (G.bot[i]) { const c = G.cpu[i]; return { b: ge(e, c.b) ? c.b : null, s: ge(e, c.s) ? c.s : null }; }
+    const m = G.hum[i], b = m.b ?? (ge(e, W.buyBy + g) ? W.buyBy : null); return { b, s: b == null ? null : m.s ?? (ge(e, W.len + g) ? W.len : null) }; }); };
 /** 早押しせりの段の数と、その段の値段 */
 const bidSteps = (B) => Math.round((B.from - B.to) / B.step) + 1, bidPx = (list, k, B) => Math.round(list * (B.from - B.step * k));
 /** 早押しせりの売り物(入口を出すときに決める): 会社(だれかが、その町にマスを持つ会社から。無ければ、どれか)・株数・定価。4人とも、いちばん下の値段を払えないなら、出さない(null) */
@@ -415,10 +416,11 @@ function bidPlan(st, rand, C, it) {
 /** 「あそぶ」: 筋書きを決めて、「よーい」のあとに始める */
 function miniGo(st, rand, ev, C) {
   const w = st.wait, M = C.mini, t0 = st.now + M.readyMs, plan = w.kind === "wave" ? wavePlan(st, rand, C) : w.kind === "bid" ? bidPlan(st, rand, C, w.item) : { ...popPlan(st, rand, C), sold: {} };
-  st.mini = { kind: w.kind, by: w.by, t0, ...plan }; st.wait = { type: "mini", kind: w.kind, phase: "run", by: w.by, t0, ...(w.item ? { item: w.item } : {}) }; ev.push({ t: "mini", ph: "go", kind: w.kind, by: w.by, t0 });
+  st.mini = { kind: w.kind, by: w.by, t0, bot: st.players.map((p) => !!p.cpu), ...plan }; st.wait = { type: "mini", kind: w.kind, phase: "run", by: w.by, t0, // bot: 始まった時に CPU だった席(筋書きを持つ)。通信対戦で、途中で るす番になっても、その回は、そのまま
+    ...(w.item ? { item: w.item } : {}) }; ev.push({ t: "mini", ph: "go", kind: w.kind, by: w.by, t0 });
 }
 /** いま(始まってから e 秒)、だれが売ったか(売った時点の秒。まだなら null) */
-const popSold = (st, e) => st.players.map((p, i) => { const at = p.cpu ? st.mini.cpu[i] : st.mini.sold[i]; return at != null && at <= e ? at : null; });
+const popSold = (st, e) => st.players.map((p, i) => { const at = st.mini.bot[i] ? st.mini.cpu[i] : st.mini.sold[i]; return at != null && at <= e ? at : null; });
 /** ごほうびを渡す。c: { sq }(空きマス。1段で、その人のものになる)か { id }(その会社の株) */
 function miniGive(st, pi, place, c, ev, C) {
   const M = C.mini, p = st.players[pi];
@@ -438,13 +440,13 @@ function miniPrizes(st, place, ev, C) {
   for (let k = place; k <= 2; k++) { const pi = G.order[k - 1]; if (pi == null) break;
     if (st.players[pi].cpu) { miniGive(st, pi, k, miniAuto(st, pi, k, C), ev, C); continue; }
     const lots = k === 1 && M.prize.lot ? st.sq.map((s, i) => (s.kind === "stock" && s.owner < 0 ? i : -1)).filter((i) => i >= 0) : [];
-    st.wait = { type: "mini", kind: G.kind, phase: "pick", by: G.by, place: k, n: k === 1 ? M.prize.first : M.prize.second, lots, ...(G.popM != null ? { pop: G.popM } : {}), res: G.res, order: G.order }; return; } // えらぶまで、進まない(時間切れは、画面が「おまかせ」を送る)
+    st.wait = { type: "mini", kind: G.kind, phase: "pick", by: G.by, who: pi, place: k, n: k === 1 ? M.prize.first : M.prize.second, lots, ...(G.popM != null ? { pop: G.popM } : {}), res: G.res, order: G.order }; return; } // えらぶまで、進まない(時間切れは、画面が「おまかせ」を送る)
   st.miniLast = G.kind; st.mini = null; st.wait = null; next(st, ev, C);
 }
 /** ミニゲームが終わった。売り抜け・波のり: 順位を決めて(並んだら、止まった人 → 人 → 席の順)、ごほうびへ。早押しせり: 買った人が、その値段を払って、株を受け取る */
 function miniEnd(st, ev, C) {
   const G = st.mini, M = C.mini, first = (i) => (i === G.by ? 0 : 1) * 10 + (st.players[i].cpu ? 1 : 0) * 5 + i * 0.1, rank = (score) => score.map((v, i) => ({ v, i })).filter((x) => x.v != null).sort((a, b) => b.v - a.v || first(a.i) - first(b.i)).map((x) => x.i);
-  if (G.kind === "bid") { const B = M.bid, hi = st.players.findIndex((p) => !p.cpu), w = G.me ? { p: hi, k: G.me.k } : G.win != null ? { p: G.win, k: G.kc } : null;
+  if (G.kind === "bid") { const B = M.bid, w = G.me ? { p: G.me.p, k: G.me.k } : G.win != null ? { p: G.win, k: G.kc } : null; // 人が先に押していれば、その人(G.me)。そうでなければ、買う CPU
     if (w) { const p = st.players[w.p], have = p.sh[G.id] || 0; w.px = bidPx(G.list, w.k, B); w.n = Math.max(0, Math.min(G.n, C.stock.max - have)); p.coins -= w.px; setSh(p, G.id, have + w.n); w.coins = p.coins; }
     ev.push({ t: "mini", ph: "end", kind: G.kind, by: G.by, id: G.id, symbol: G.symbol, n: G.n, list: G.list, win: w }); st.miniLast = G.kind; st.mini = null; st.wait = null; return next(st, ev, C); }
   if (G.kind === "wave") { const W = M.wave; G.res = waveBS(st, Infinity, C, true).map((x) => { const b = waveAt(G, x.b, W), e = waveAt(G, x.s, W); return { b, s: e, d: e - b }; }); G.order = rank(G.res.map((x) => (x.d > 0 ? x.d : null))); // 差が 0 以下の人は、順位なし
@@ -452,9 +454,12 @@ function miniEnd(st, ev, C) {
   const P = M.pop, at = popSold(st, G.T); G.res = at.map((t) => (t == null ? null : popMul(t, P))); G.popM = popMul(G.T, P); G.order = rank(at); // 売り抜け: 売った倍率の高い順。はじけた人は、順位なし
   ev.push({ t: "mini", ph: "end", kind: G.kind, by: G.by, pop: G.popM, res: G.res, order: G.order }); miniPrizes(st, 1, ev, C);
 }
-/** ミニゲームの途中の操作。action: { a: "mini", m: "play" | "card" | "tick" | "sell" | "buy" | "lot"(sq) | "shares"(co = 会社の ID) | "auto" }。会社は co で受ける(id は、窓口でゲームの番号に使っている)。何も変わらなかったとき(様子を見に来ただけ)は、true を返す */
-function miniAct(st, action, rand, ev, C) {
-  const w = st.wait, M = C.mini, d = action && action.m, hi = st.players.findIndex((p) => !p.cpu);
+/**
+ * ミニゲームの途中の操作。action: { a: "mini", m: "play" | "card" | "tick" | "sell" | "buy" | "lot"(sq) | "shares"(co = 会社の ID) | "auto" }。会社は co で受ける(id は、窓口でゲームの番号に使っている)。何も変わらなかったとき(様子を見に来ただけ)は、true を返す。
+ * who: 押した人の席(通信対戦。screen136)。渡さなければ、ただ1人の人(ひとりで遊ぶとき)。売る・買うは、その人の分だけが変わる。もらうものをえらべるのは、その順位の人だけ
+ */
+function miniAct(st, action, rand, ev, C, who) {
+  const w = st.wait, M = C.mini, d = action && action.m, hi = Number.isInteger(who) && st.players[who] ? who : st.players.findIndex((p) => !p.cpu);
   if (!M) { miniCancel(st, rand, ev, C); return false; } // 途中で、スイッチを切った: カードに戻す
   if (!action || action.a !== "mini") throw new BoardError("ミニゲームの途中です。");
   if (w.phase === "entry") {
@@ -465,25 +470,29 @@ function miniAct(st, action, rand, ev, C) {
   if (w.phase === "run") {
     const G = st.mini, g = M.graceMs / 1000, e = (st.now - G.t0) / 1000, at = Math.max(0, e - g); let changed = false, done = false; // 押した時点(at)は、届いた時刻から、猶予の分だけ前
     if (d !== "tick" && d !== "sell" && d !== "buy") throw new BoardError("いまは、ミニゲームのボタンだけ、押せます。");
+    const mine = d !== "tick" && hi >= 0 && !G.bot[hi]; // 押せるのは、始まった時に、人だった席だけ
     if (G.kind === "wave") { const W = M.wave;
-      if (d === "buy") { if (e >= 0 && G.me.b == null) { G.me.b = r3(Math.min(at, W.buyBy)); changed = true; } } // 買う: buyBy 秒をすぎていたら、その時点で買ったことになる
-      else if (d === "sell" && G.me.s == null) { const b = G.me.b ?? (ge(at, W.buyBy) ? W.buyBy : null); if (b != null && at > b + 1e-9) { G.me.b = b; G.me.s = r3(Math.min(at, W.len)); changed = true; } } // 売る: 買ったあとだけ
+      const m = mine ? G.hum[hi] : null;
+      if (!m) { /* 見に来ただけ・押せない席 */ }
+      else if (d === "buy") { if (e >= 0 && m.b == null) { m.b = r3(Math.min(at, W.buyBy)); changed = true; } } // 買う: buyBy 秒をすぎていたら、その時点で買ったことになる
+      else if (d === "sell" && m.s == null) { const b = m.b ?? (ge(at, W.buyBy) ? W.buyBy : null); if (b != null && at > b + 1e-9) { m.b = b; m.s = r3(Math.min(at, W.len)); changed = true; } } // 売る: 買ったあとだけ
       done = ge(e, W.len + g) || waveBS(st, e, C).every((x) => x.s != null); }
     else if (G.kind === "bid") { const B = M.bid, end = G.tc ?? (G.K * B.stepMs) / 1000; // CPU が買う時点(だれも買わないなら、さいごの段の終わり)
-      if (d === "buy" && e >= 0 && !ge(at, end)) { const k = Math.min(G.K - 1, Math.floor((at * 1000 + 1e-6) / B.stepMs)), p = st.players[hi]; if (p.coins >= bidPx(G.list, k, B) && (p.sh[G.id] || 0) < C.stock.max) { G.me = { k }; changed = true; } } // コインが足りない間は、押せない
+      if (mine && !G.me && d === "buy" && e >= 0 && !ge(at, end)) { const k = Math.min(G.K - 1, Math.floor((at * 1000 + 1e-6) / B.stepMs)), p = st.players[hi]; if (p.coins >= bidPx(G.list, k, B) && (p.sh[G.id] || 0) < C.stock.max) { G.me = { p: hi, k }; changed = true; } } // コインが足りない間は、押せない。先に届いた人が、買う
       done = !!G.me || ge(e, end + g); }
-    else { if (d === "sell" && e >= 0 && G.sold[hi] == null && !ge(at, G.T)) { G.sold[hi] = r3(at); changed = true; } // はじけたあとなら、売れない
+    else { if (mine && d === "sell" && e >= 0 && G.sold[hi] == null && !ge(at, G.T)) { G.sold[hi] = r3(at); changed = true; } // はじけたあとなら、売れない
       done = ge(e, G.T + g) || popSold(st, e).every((t) => t != null); } // はじけた(猶予の分だけ待つ)か、全員が売った
     if (done) { miniEnd(st, ev, C); return false; }
     return !changed;
   }
   if (w.phase === "pick") {
-    const sq = Number(action.sq), id = String(action.co ?? ""); let c = null;
-    if (d === "auto") c = miniAuto(st, hi, w.place, C); // おまかせ(時間切れ)
+    const sq = Number(action.sq), id = String(action.co ?? ""), pk = w.who ?? hi; let c = null; // pk: えらぶ人(その順位の人)
+    if (d === "tick") return true; if (Number.isInteger(who) && who !== pk) throw new BoardError("いまは、操作できません。");
+    if (d === "auto") c = miniAuto(st, pk, w.place, C); // おまかせ(時間切れ)
     else if (d === "lot" && w.place === 1 && Number.isInteger(sq) && w.lots.includes(sq) && st.sq[sq].kind === "stock" && st.sq[sq].owner < 0) c = { sq };
     else if (d === "shares" && coIds(st).includes(id)) c = { id };
-    else if (d === "tick") return true; else throw new BoardError("盤のマスか、盤の株を、えらんでください。");
-    const place = w.place; miniGive(st, hi, place, c, ev, C); miniPrizes(st, place + 1, ev, C); return false;
+    else throw new BoardError("盤のマスか、盤の株を、えらんでください。");
+    const place = w.place; miniGive(st, pk, place, c, ev, C); miniPrizes(st, place + 1, ev, C); return false;
   }
   throw new BoardError("いまは、操作できません。");
 }
@@ -494,7 +503,7 @@ function miniView(st, C, now) {
   if (G.kind === "wave") { const W = M.wave, n0 = Math.max(0, Math.ceil((e - W.back) / W.dt)), n1 = Math.min(Math.round(W.len / W.dt), Math.floor((e + W.ahead) / W.dt)); // 値段は、いまの少し前から、0.3秒先まで
     return { ...head, n0, px: Array.from({ length: Math.max(0, n1 - n0 + 1) }, (_, k) => wavePx(G, (n0 + k) * W.dt, W)), res: waveBS(st, e, C).map((x) => (x.b == null ? null : { b: waveAt(G, x.b, W), ...(x.s != null ? { s: waveAt(G, x.s, W) } : {}) })) }; }
   if (G.kind === "bid") { const B = M.bid, k = Math.max(0, Math.min(G.K - 1, Math.floor((e * 1000 + 1e-6) / B.stepMs))), p0 = bidPx(G.list, 0, B), pk = bidPx(G.list, k, B); // CPU が買ったことは、猶予がすぎるまで、知らせない(そのときは、もう終わっている)
-    return { ...head, k, pr: pk, g: st.players.map((p, i) => (p.cpu ? r3(Math.max(0.04, Math.min(0.97, (G.lim[i] >= p0 ? 1 : (p0 - pk) / (p0 - G.lim[i])) * B.gk + G.nz[k][i]))) : null)) }; }
+    return { ...head, k, pr: pk, g: st.players.map((p, i) => (G.bot[i] ? r3(Math.max(0.04, Math.min(0.97, (G.lim[i] >= p0 ? 1 : (p0 - pk) / (p0 - G.lim[i])) * B.gk + G.nz[k][i]))) : null)) }; }
   const P = M.pop, pop = ge(e, G.T + g), sold = popSold(st, Math.min(e, G.T)); // はじけたことは、猶予の時間がすぎるまで、知らせない(知ってから押しても、間に合わないように)。本物の震えも、それまで続ける
   return { ...head, shake: !pop && ((G.tell && e >= G.tell[0]) || (G.fake && e >= G.fake[0] && e < G.fake[1])) ? true : false, pop, res: sold.map((t) => (t != null ? { m: popMul(t, P) } : pop ? { out: true } : null)) };
 }
@@ -525,11 +534,11 @@ function runCpu(st, rand, ev, C) { let guard = 0; while (!st.over && !st.wait &&
  * 人の操作を1つ進める。action: { a: "roll" | "pick"(i: サイコロの番号) | "buy" | "up" | "take" | "pass" | "sell"(sq: マス) | "bet"(sq: マス, dir: 1 上がる・-1 下がる・0 はずす) | "trade"(orders: [[銘柄の ID, 株数], …]。取引所で), seq }。seq は、画面が見ている番号(2度押しや、古い画面からの操作は、何もしないで stale を返す)。
  * 返すのは { events, stale }。state は、その場で書きかえる
  */
-export function boardAct(st, action, rand, C = BOARD, now = Date.now()) {
+export function boardAct(st, action, rand, C = BOARD, now = Date.now(), who) {
   const ev = [], a = action && action.a; st.now = now; // いまの時刻(ミニゲームの時計。サーバーが渡す)
   if (st.over || Number(action && action.seq) !== st.seq) return { events: ev, stale: true };
   if (st.wait && st.wait.type === "mini") { // ミニゲームの途中(CPU の番で始まったものも、人が操作する)。様子を見に来ただけなら、番号(seq)は進めない
-    if (miniAct(st, action, rand, ev, C)) return { events: ev, stale: false, quiet: true };
+    if (miniAct(st, action, rand, ev, C, who)) return { events: ev, stale: false, quiet: true };
     runCpu(st, rand, ev, C); st.seq++; return { events: ev, stale: false };
   }
   const pi = st.cur, p = st.players[pi], w = st.wait; if (p.cpu) throw new BoardError("いまは、操作できません。");
@@ -581,4 +590,4 @@ export const boardWith = (C) => ({ BOARD: C, BoardError, boardAreaCount, boardAr
   boardArea: (i, c = C) => boardArea(i, c), boardNew: (rows, cards, rand, c = C, win = null, mode = null, seats = null) => boardNew(rows, cards, rand, c, win, mode, seats),
   boardPrice: (st, pi, i, c = C) => boardPrice(st, pi, i, c), boardUpCost: (st, i, c = C) => boardUpCost(st, i, c), boardToll: (st, i, c = C, lv) => boardToll(st, i, c, lv), boardHome: (st, i, c = C) => boardHome(st, i, c),
   boardValue: (st, i, c = C) => boardValue(st, i, c), boardTake: (st, i, c = C) => boardTake(st, i, c), boardBonus: (st, pi, c = C) => boardBonus(st, pi, c), boardShare: (st, id, c = C) => boardShare(st, id, c), boardShares: (st, pi, c = C) => boardShares(st, pi, c),
-  boardAssets: (st, pi, c = C) => boardAssets(st, pi, c), boardPay: (st, pi, c = C) => boardPay(st, pi, c), boardRank: (st, c = C) => boardRank(st, c), boardAct: (st, action, rand, c = C, now) => boardAct(st, action, rand, c, now), boardAuto: (st, rand, c = C, now) => boardAuto(st, rand, c, now), boardView: (st, c = C, now, me) => boardView(st, c, now, me) });
+  boardAssets: (st, pi, c = C) => boardAssets(st, pi, c), boardPay: (st, pi, c = C) => boardPay(st, pi, c), boardRank: (st, c = C) => boardRank(st, c), boardAct: (st, action, rand, c = C, now, who) => boardAct(st, action, rand, c, now, who), boardAuto: (st, rand, c = C, now) => boardAuto(st, rand, c, now), boardView: (st, c = C, now, me) => boardView(st, c, now, me) });
